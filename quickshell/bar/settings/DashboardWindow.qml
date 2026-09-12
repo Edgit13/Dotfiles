@@ -40,6 +40,13 @@ PanelWindow {
     property int brightnessVal: 50
     property bool btOn: false
 
+    // вибрана дата календаря (YYYY-MM-DD); за замовчуванням — сьогодні
+    property string selectedDateStr: {
+        const t = new Date()
+        return t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0")
+            + "-" + String(t.getDate()).padStart(2, "0")
+    }
+
     Timer {
         interval: 1000
         repeat: true
@@ -71,6 +78,16 @@ PanelWindow {
         stdout: StdioCollector {
             onStreamFinished: win.btOn = (text.trim() === "unblocked")
         }
+    }
+    Process {
+        id: notifProc
+        command: ["swaync-client", "-t"]
+        running: false
+    }
+    Process {
+        id: dndProc
+        command: ["swaync-client", "-d"]
+        running: false
     }
     Process {
         id: btSetProc
@@ -109,10 +126,14 @@ PanelWindow {
         const out = []
         for (let i = 0; i < 42; i++) {
             const day = new Date(y, m, 1 - startOffset + i)
+            const ds = day.getFullYear() + "-" + String(day.getMonth() + 1).padStart(2, "0")
+                + "-" + String(day.getDate()).padStart(2, "0")
             out.push({
                 day: day.getDate(),
                 inMonth: day.getMonth() === m,
-                isToday: day.toDateString() === todayStr
+                isToday: day.toDateString() === todayStr,
+                dateStr: ds,
+                isSelected: ds === win.selectedDateStr
             })
         }
         return out
@@ -122,6 +143,15 @@ PanelWindow {
         const d = win.viewDate
         // новий об'єкт Date -> binding гарантовано переобчислиться
         win.viewDate = new Date(d.getFullYear(), d.getMonth() + delta, 1)
+    }
+
+    function addTaskForSelected() {
+        const title = taskTitleInput.text.trim()
+        if (title.length === 0)
+            return
+        const time = taskTimeInput.text.trim().length > 0 ? taskTimeInput.text.trim() : "18:00"
+        TasksStore.add(win.selectedDateStr, time, title)
+        taskTitleInput.text = ""
     }
 
     function weekdayName(index) {
@@ -285,6 +315,61 @@ PanelWindow {
             }
         }
 
+        component DashAction: Rectangle {
+            id: daRoot
+            property string icon: ""
+            property string title: ""
+            property string actionText: "Open"
+            signal action()
+
+            Layout.fillWidth: true
+            implicitHeight: 40
+            radius: 12
+            color: Qt.rgba(Colors.bg2.r, Colors.bg2.g, Colors.bg2.b, 0.6)
+
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 12
+                anchors.rightMargin: 12
+                spacing: 10
+
+                Text {
+                    text: daRoot.icon
+                    color: Colors.grey1
+                    font { family: "Material Symbols Rounded"; pixelSize: 18 }
+                }
+                Text {
+                    Layout.fillWidth: true
+                    text: daRoot.title
+                    color: Colors.fg
+                    font { family: "SF Pro Display"; pixelSize: 12; weight: 500 }
+                }
+                Rectangle {
+                    implicitWidth: daBtnText.implicitWidth + 18
+                    implicitHeight: 22
+                    radius: 7
+                    color: daHover.hovered
+                        ? Qt.rgba(Colors.accent.r, Colors.accent.g, Colors.accent.b, 0.28)
+                        : Qt.rgba(Colors.accent.r, Colors.accent.g, Colors.accent.b, 0.15)
+                    border.width: 1
+                    border.color: Colors.accent
+                    Text {
+                        id: daBtnText
+                        anchors.centerIn: parent
+                        text: daRoot.actionText
+                        color: Colors.accent
+                        font { family: "SF Pro Display"; pixelSize: 11; weight: 600 }
+                    }
+                    HoverHandler { id: daHover }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: daRoot.action()
+                    }
+                }
+            }
+        }
+
         // ---------------- content ----------------
         RowLayout {
             anchors.fill: parent
@@ -398,6 +483,20 @@ PanelWindow {
                             onToggled: win.toggleBt()
                         }
 
+                        DashAction {
+                            icon: String.fromCodePoint(0xe7f4)
+                            title: "Notification panel (swaync)"
+                            actionText: "Open"
+                            onAction: { notifProc.running = true }
+                        }
+
+                        DashAction {
+                            icon: String.fromCodePoint(0xf1c1)
+                            title: "Do not disturb"
+                            actionText: "Toggle"
+                            onAction: { dndProc.running = true }
+                        }
+
                         Item { Layout.fillHeight: true }
                     }
                 }
@@ -472,6 +571,165 @@ PanelWindow {
                             }
                         }
 
+                        // ---- tasks for selected day ----
+                        Rectangle {
+                            Layout.fillWidth: true
+                            Layout.topMargin: 6
+                            Layout.preferredHeight: 1
+                            color: Qt.rgba(Colors.fg.r, Colors.fg.g, Colors.fg.b, 0.1)
+                        }
+
+                        Text {
+                            text: "TASKS — " + win.selectedDateStr
+                            color: Colors.accent
+                            font { family: "SF Pro Display"; pixelSize: 10; weight: 700 }
+                        }
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 6
+
+                            Rectangle {
+                                implicitWidth: 52
+                                implicitHeight: 24
+                                radius: 6
+                                color: Colors.bg1
+                                border.color: Colors.bg3
+                                TextInput {
+                                    id: taskTimeInput
+                                    anchors.fill: parent
+                                    verticalAlignment: TextInput.AlignVCenter
+                                    horizontalAlignment: TextInput.AlignHCenter
+                                    color: Colors.accent
+                                    font { family: "SF Mono"; pixelSize: 11 }
+                                    Text {
+                                        text: "18:00"
+                                        color: Colors.grey1
+                                        anchors.centerIn: parent
+                                        visible: !parent.text
+                                    }
+                                    Keys.onReturnPressed: win.addTaskForSelected()
+                                }
+                            }
+
+                            Rectangle {
+                                Layout.fillWidth: true
+                                implicitHeight: 24
+                                radius: 6
+                                color: Colors.bg1
+                                border.color: Colors.bg3
+                                TextInput {
+                                    id: taskTitleInput
+                                    anchors.fill: parent
+                                    anchors.leftMargin: 8
+                                    verticalAlignment: TextInput.AlignVCenter
+                                    color: Colors.fg
+                                    font { family: "SF Pro Display"; pixelSize: 11 }
+                                    clip: true
+                                    Text {
+                                        text: "Task for this day..."
+                                        color: Colors.grey1
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        visible: !parent.text
+                                    }
+                                    Keys.onReturnPressed: win.addTaskForSelected()
+                                }
+                            }
+
+                            Rectangle {
+                                implicitWidth: 40
+                                implicitHeight: 24
+                                radius: 6
+                                color: Qt.rgba(Colors.accent.r, Colors.accent.g, Colors.accent.b, 0.18)
+                                border.width: 1
+                                border.color: Colors.accent
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: "Add"
+                                    color: Colors.accent
+                                    font { family: "SF Pro Display"; pixelSize: 11; weight: 600 }
+                                }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: win.addTaskForSelected()
+                                }
+                            }
+                        }
+
+                        Repeater {
+                            model: TasksStore.tasksFor(win.selectedDateStr)
+                            Rectangle {
+                                required property var modelData
+                                required property int index
+                                Layout.fillWidth: true
+                                implicitHeight: 26
+                                radius: 6
+                                color: Colors.bg1
+
+                                RowLayout {
+                                    anchors.fill: parent
+                                    anchors.leftMargin: 8
+                                    anchors.rightMargin: 8
+                                    spacing: 8
+
+                                    Rectangle {
+                                        implicitWidth: 40
+                                        implicitHeight: 18
+                                        radius: 4
+                                        color: Colors.bg3
+                                        Text {
+                                            anchors.centerIn: parent
+                                            text: modelData.time || "--:--"
+                                            color: Colors.accent
+                                            font { family: "SF Mono"; pixelSize: 10 }
+                                        }
+                                    }
+
+                                    Text {
+                                        Layout.fillWidth: true
+                                        text: modelData.title
+                                        color: modelData.done ? Colors.grey1 : Colors.fg
+                                        elide: Text.ElideRight
+                                        font { family: "SF Pro Display"; pixelSize: 11 }
+                                    }
+
+                                    Text {
+                                        text: "\u2713"
+                                        color: doneHover.hovered ? Colors.accent : Colors.grey1
+                                        font { family: "SF Pro Display"; pixelSize: 12 }
+                                        HoverHandler { id: doneHover }
+                                        MouseArea {
+                                            anchors.fill: parent
+                                            anchors.margins: -4
+                                            cursorShape: Qt.PointingHandCursor
+                                            onClicked: TasksStore.toggleDone(win.selectedDateStr, index)
+                                        }
+                                    }
+
+                                    Text {
+                                        text: "\u00d7"
+                                        color: delHover.hovered ? Colors.red : Colors.grey1
+                                        font { family: "SF Pro Display"; pixelSize: 12 }
+                                        HoverHandler { id: delHover }
+                                        MouseArea {
+                                            anchors.fill: parent
+                                            anchors.margins: -4
+                                            cursorShape: Qt.PointingHandCursor
+                                            onClicked: TasksStore.remove(win.selectedDateStr, index)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        Text {
+                            visible: TasksStore.tasksFor(win.selectedDateStr).length === 0
+                            text: "No tasks for this day."
+                            color: Colors.grey1
+                            font { family: "SF Pro Display"; pixelSize: 10 }
+                        }
+
                         Repeater {
                             model: win.calendarCells
                             Rectangle {
@@ -480,8 +738,12 @@ PanelWindow {
                                 Layout.preferredHeight: 34
                                 color: modelData.isToday
                                     ? Qt.rgba(Colors.accent.r, Colors.accent.g, Colors.accent.b, 0.25)
-                                    : "transparent"
+                                    : (modelData.isSelected
+                                        ? Qt.rgba(Colors.fg.r, Colors.fg.g, Colors.fg.b, 0.08)
+                                        : "transparent")
                                 radius: 8
+                                border.width: modelData.isSelected && !modelData.isToday ? 1 : 0
+                                border.color: Colors.accent
 
                                 Text {
                                     anchors.centerIn: parent
@@ -490,6 +752,15 @@ PanelWindow {
                                         : (modelData.inMonth ? Colors.fg : Colors.grey1)
                                     opacity: modelData.inMonth ? 1.0 : 0.45
                                     font { family: "SF Pro Display"; pixelSize: 12; weight: modelData.isToday ? 700 : 400 }
+                                }
+
+                                MouseArea {
+                                    anchors.fill: parent
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        if (modelData.inMonth)
+                                            win.selectedDateStr = modelData.dateStr
+                                    }
                                 }
                             }
                         }
