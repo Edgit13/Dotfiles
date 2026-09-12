@@ -43,9 +43,11 @@ ShellRoot {
         Layout.alignment: Qt.AlignVCenter
         text: glyph
         color: iconHover.hovered ? hoverColor : Colors.grey1
+        scale: iconHover.hovered ? 1.18 : 1.0
         font { family: "Material Symbols Rounded"; pixelSize: 15 }
 
-        Behavior on color { ColorAnimation { duration: 120 } }
+        Behavior on color { ColorAnimation { duration: Anim.ms(120) } }
+        Behavior on scale { NumberAnimation { duration: Anim.ms(170); easing.type: Easing.OutBack; easing.overshoot: 1.6 } }
 
         HoverHandler { id: iconHover }
 
@@ -265,22 +267,22 @@ ShellRoot {
                     loops: Animation.Infinite
                     NumberAnimation { target: pillGlow; property: "opacity";
                         to: Config.get("pill", "glowMaxOpacity");
-                        duration: Config.get("pill", "glowBreathDuration") / 2; easing.type: Easing.InOutSine }
+                        duration: Anim.ms(Config.get("pill", "glowBreathDuration") / 2); easing.type: Easing.InOutSine }
                     NumberAnimation { target: pillGlow; property: "opacity";
                         to: Config.get("pill", "glowMinOpacity");
-                        duration: Config.get("pill", "glowBreathDuration") / 2; easing.type: Easing.InOutSine }
+                        duration: Anim.ms(Config.get("pill", "glowBreathDuration") / 2); easing.type: Easing.InOutSine }
                 }
                 QtObject {
                     id: pillGlow
                     property real opacity: Config.get("pill", "glowMinOpacity")
                 }
 
-                Behavior on width  { NumberAnimation { duration: Config.get("pill", "morphDuration"); easing.type: Easing.OutBack; easing.overshoot: Config.get("pill", "morphOvershoot") } }
-                Behavior on height { NumberAnimation { duration: Config.get("pill", "morphDuration"); easing.type: Easing.OutBack; easing.overshoot: Config.get("pill", "morphOvershoot") } }
-                Behavior on radius { NumberAnimation { duration: Config.get("pill", "radiusTransitionDuration") } }
-                Behavior on scale  { NumberAnimation { duration: Config.get("pill", "scaleDuration"); easing.type: Easing.OutBack; easing.overshoot: Config.get("pill", "scaleOvershoot") } }
-                Behavior on border.width { NumberAnimation { duration: Config.get("pill", "borderTransitionDuration") } }
-                Behavior on border.color { ColorAnimation  { duration: Config.get("pill", "borderTransitionDuration") } }
+                Behavior on width  { NumberAnimation { duration: Anim.ms(Config.get("pill", "morphDuration")); easing.type: Easing.OutBack; easing.overshoot: Config.get("pill", "morphOvershoot") } }
+                Behavior on height { NumberAnimation { duration: Anim.ms(Config.get("pill", "morphDuration")); easing.type: Easing.OutBack; easing.overshoot: Config.get("pill", "morphOvershoot") } }
+                Behavior on radius { NumberAnimation { duration: Anim.ms(Config.get("pill", "radiusTransitionDuration")) } }
+                Behavior on scale  { NumberAnimation { duration: Anim.ms(Config.get("pill", "scaleDuration")); easing.type: Easing.OutBack; easing.overshoot: Config.get("pill", "scaleOvershoot") } }
+                Behavior on border.width { NumberAnimation { duration: Anim.ms(Config.get("pill", "borderTransitionDuration")) } }
+                Behavior on border.color { ColorAnimation  { duration: Anim.ms(Config.get("pill", "borderTransitionDuration")) } }
 
                 MouseArea {
                     anchors.fill: parent
@@ -302,7 +304,7 @@ ShellRoot {
                     visible: root.activeSurface === "idle"
                     opacity: visible ? 1 : 0
 
-                    Behavior on opacity { NumberAnimation { duration: 150 } }
+                    Behavior on opacity { NumberAnimation { duration: Anim.ms(150) } }
 
                     Clock {
                         id: idleClock
@@ -318,7 +320,7 @@ ShellRoot {
                     visible: root.activeSurface === "hover"
                     opacity: visible ? 1 : 0
 
-                    Behavior on opacity { NumberAnimation { duration: 150 } }
+                    Behavior on opacity { NumberAnimation { duration: Anim.ms(150) } }
 
                     Workspaces { Layout.alignment: Qt.AlignVCenter }
 
@@ -361,7 +363,9 @@ ShellRoot {
                     anchors.fill: parent; anchors.margins: Config.get("surfaces", "margins")
                     active: root.activeSurface === "wallpaper"
                     opacity: active ? 1 : 0
-                    Behavior on opacity { NumberAnimation { duration: 150 } }
+                    scale: active ? 1.0 : 0.985
+                    Behavior on opacity { NumberAnimation { duration: Anim.ms(150) } }
+                    Behavior on scale { NumberAnimation { duration: Anim.ms(200); easing.type: Easing.OutCubic } }
                     sourceComponent: WallpaperSurface {}
                 }
 
@@ -369,7 +373,9 @@ ShellRoot {
                     anchors.fill: parent; anchors.margins: Config.get("surfaces", "margins")
                     active: root.activeSurface === "media"
                     opacity: active ? 1 : 0
-                    Behavior on opacity { NumberAnimation { duration: 150 } }
+                    scale: active ? 1.0 : 0.985
+                    Behavior on opacity { NumberAnimation { duration: Anim.ms(150) } }
+                    Behavior on scale { NumberAnimation { duration: Anim.ms(200); easing.type: Easing.OutCubic } }
                     sourceComponent: MediaSurface {}
                 }
 
@@ -377,7 +383,9 @@ ShellRoot {
                     anchors.fill: parent; anchors.margins: Config.get("surfaces", "margins")
                     active: root.activeSurface === "power"
                     opacity: active ? 1 : 0
-                    Behavior on opacity { NumberAnimation { duration: 150 } }
+                    scale: active ? 1.0 : 0.985
+                    Behavior on opacity { NumberAnimation { duration: Anim.ms(150) } }
+                    Behavior on scale { NumberAnimation { duration: Anim.ms(200); easing.type: Easing.OutCubic } }
                     sourceComponent: PowerSurface {}
                 }
 
@@ -385,7 +393,9 @@ ShellRoot {
                     anchors.fill: parent; anchors.margins: Config.get("surfaces", "margins")
                     active: root.activeSurface === "mixer"
                     opacity: active ? 1 : 0
-                    Behavior on opacity { NumberAnimation { duration: 150 } }
+                    scale: active ? 1.0 : 0.985
+                    Behavior on opacity { NumberAnimation { duration: Anim.ms(150) } }
+                    Behavior on scale { NumberAnimation { duration: Anim.ms(200); easing.type: Easing.OutCubic } }
                     sourceComponent: MixerSurface {}
                 }
 
@@ -393,7 +403,9 @@ ShellRoot {
                     anchors.fill: parent; anchors.margins: Config.get("surfaces", "margins")
                     active: root.activeSurface === "clipboard"
                     opacity: active ? 1 : 0
-                    Behavior on opacity { NumberAnimation { duration: 150 } }
+                    scale: active ? 1.0 : 0.985
+                    Behavior on opacity { NumberAnimation { duration: Anim.ms(150) } }
+                    Behavior on scale { NumberAnimation { duration: Anim.ms(200); easing.type: Easing.OutCubic } }
                     sourceComponent: ClipboardSurface {}
                 }
 
@@ -401,7 +413,9 @@ ShellRoot {
                     anchors.fill: parent; anchors.margins: Config.get("surfaces", "margins")
                     active: root.activeSurface === "launcher"
                     opacity: active ? 1 : 0
-                    Behavior on opacity { NumberAnimation { duration: 150 } }
+                    scale: active ? 1.0 : 0.985
+                    Behavior on opacity { NumberAnimation { duration: Anim.ms(150) } }
+                    Behavior on scale { NumberAnimation { duration: Anim.ms(200); easing.type: Easing.OutCubic } }
                     sourceComponent: LauncherSurface {}
                     onLoaded: item.appLaunched.connect(function() {
                         if (Config.get("behavior", "closeOnLaunch"))
@@ -413,7 +427,9 @@ ShellRoot {
                     anchors.fill: parent; anchors.margins: Config.get("surfaces", "margins")
                     active: root.activeSurface === "wifi"
                     opacity: active ? 1 : 0
-                    Behavior on opacity { NumberAnimation { duration: 150 } }
+                    scale: active ? 1.0 : 0.985
+                    Behavior on opacity { NumberAnimation { duration: Anim.ms(150) } }
+                    Behavior on scale { NumberAnimation { duration: Anim.ms(200); easing.type: Easing.OutCubic } }
                     sourceComponent: WifiSurface {}
                 }
 
@@ -421,7 +437,9 @@ ShellRoot {
                     anchors.fill: parent; anchors.margins: Config.get("surfaces", "margins")
                     active: root.activeSurface === "settings"
                     opacity: active ? 1 : 0
-                    Behavior on opacity { NumberAnimation { duration: 150 } }
+                    scale: active ? 1.0 : 0.985
+                    Behavior on opacity { NumberAnimation { duration: Anim.ms(150) } }
+                    Behavior on scale { NumberAnimation { duration: Anim.ms(200); easing.type: Easing.OutCubic } }
                     // required property передається ІНЛАЙН при конструюванні —
                     // присвоєння в onLoaded давало warning про required prop.
                     sourceComponent: SettingsSurface { rootWindow: root }
@@ -431,7 +449,9 @@ ShellRoot {
                     anchors.fill: parent; anchors.margins: Config.get("surfaces", "margins")
                     active: root.activeSurface === "link"
                     opacity: active ? 1 : 0
-                    Behavior on opacity { NumberAnimation { duration: 150 } }
+                    scale: active ? 1.0 : 0.985
+                    Behavior on opacity { NumberAnimation { duration: Anim.ms(150) } }
+                    Behavior on scale { NumberAnimation { duration: Anim.ms(200); easing.type: Easing.OutCubic } }
                     sourceComponent: LinkSurface {}
                 }
             }
