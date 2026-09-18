@@ -1,48 +1,44 @@
+import "root:/"
 import Quickshell
 import QtQuick
 import QtQuick.Layouts
 
+// Workspaces module — Material 3.
+// ЧЕСНА межа: активний воркспейс — локальна властивість (compositor IPC
+// не підключений, як і в оригіналі); клік оновлює підсвітку.
 RowLayout {
     id: root
-    spacing: 6
+    spacing: Config.get("workspaces", "spacing")
 
-    property int workspaceCount: 9
     property int activeWorkspace: 1
 
     Repeater {
-        model: root.workspaceCount
-
+        model: Config.get("workspaces", "count")
         Rectangle {
-            id: wsButton
             required property int index
+            Layout.preferredWidth: Config.get("workspaces", "buttonWidth")
+            Layout.preferredHeight: Config.get("workspaces", "buttonHeight")
+            radius: Config.get("workspaces", "radius")
 
-            property int workspaceId: index + 1
-            property bool isActive: root.activeWorkspace === workspaceId
-
-            implicitWidth: 24
-            implicitHeight: 22
-            Layout.alignment: Qt.AlignVCenter
-            radius: GameModeState.active ? 0 : 6
-            color: isActive ? Colors.bg3 : Colors.bg2
-
-            Behavior on color {
-                ColorAnimation { duration: 150 }
-            }
-
-            Behavior on radius {
-                NumberAnimation { duration: 150 }
-            }
+            readonly property bool active: index + 1 === root.activeWorkspace
+            color: active ? M3.primaryContainer
+                : (hover.hovered ? M3.hoverOf(M3.surfaceContainerHigh) : M3.surfaceContainer)
+            Behavior on color { ColorAnimation { duration: M3.durFast } }
 
             Text {
                 anchors.centerIn: parent
-                text: wsButton.workspaceId
-                color: wsButton.isActive ? Colors.accent : Colors.fg
+                visible: Config.get("workspaces", "showNumbers")
+                text: index + 1
+                color: active ? M3.onPrimaryContainer : M3.onSurfaceVariant
+                font: M3.labelLarge
+                Behavior on color { ColorAnimation { duration: M3.durFast } }
+            }
 
-                font {
-                    family: "SF Mono"
-                    pixelSize: 14
-                    weight: 500
-                }
+            HoverHandler { id: hover }
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.activeWorkspace = index + 1
             }
         }
     }

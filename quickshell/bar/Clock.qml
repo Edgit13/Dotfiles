@@ -1,20 +1,27 @@
-pragma ComponentBehavior: Bound
-
+import "root:/"
 import Quickshell
 import QtQuick
 
-Text {
-    text: Qt.formatDateTime(clock.date, "hh:mm")
-    color: Colors.accent
-    font {
-        family: "SF Mono"
-        letterSpacing: -0.5
-        pixelSize: 15
-        weight: 600
-    }
+// Clock module — Material 3 (mono, onSurfaceVariant / accent секунди).
+Item {
+    id: root
+    implicitWidth: timeText.implicitWidth
+    implicitHeight: timeText.implicitHeight
 
-    SystemClock {
-        id: clock
-        precision: SystemClock.Minutes
+    property bool showSeconds: false
+
+    Text {
+        id: timeText
+        anchors.centerIn: parent
+        text: Qt.formatTime(new Date(), root.showSeconds ? "hh:mm:ss" : "hh:mm")
+        color: M3.onSurfaceVariant
+        font: M3.monoLarge
+
+        Timer {
+            interval: 1000
+            repeat: true
+            running: true
+            onTriggered: timeText.text = Qt.formatTime(new Date(), root.showSeconds ? "hh:mm:ss" : "hh:mm")
+        }
     }
 }
