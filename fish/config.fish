@@ -69,3 +69,4 @@ set -gx BROWSER /usr/bin/firefox
 
 # Added by Antigravity CLI installer
 set -gx PATH "/home/user/.local/bin" $PATH
+set -gx PATH ~/.npm-global/bin $PATH
