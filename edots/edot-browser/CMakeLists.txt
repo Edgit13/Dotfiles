@@ -37,7 +37,11 @@ endif()
 add_executable(edot-browser
     src/main.cpp
     src/browser_window.cpp   src/browser_window.h
-    src/app_settings.cpp     src/app_settings.h
+    src/app_settings.cpp
+    src/i18n.cpp
+    src/newtab_page.cpp     src/app_settings.h
+    src/i18n.h
+    src/newtab_page.h
     src/data_store.cpp       src/data_store.h
     src/theme.cpp            src/theme.h
     src/image_providers.cpp  src/image_providers.h  src/icon_paths.h

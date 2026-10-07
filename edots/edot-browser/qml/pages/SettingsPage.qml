@@ -17,7 +17,7 @@ Item {
         var m = []
         var e = settings.engines
         for (var i = 0; i < e.length; ++i) m.push({ value: e[i].url, label: e[i].name })
-        m.push({ value: "__custom__", label: "Інша..." })
+        m.push({ value: "__custom__", label: i18n.s.engine_other })
         return m
     }
     readonly property bool engineIsPreset: {
@@ -43,14 +43,14 @@ Item {
             y: 32
             spacing: 8
 
-            Text { text: "Параметри"; color: c.on_surface; font.pixelSize: 28; Layout.bottomMargin: 4 }
+            Text { text: i18n.s.set_title; color: c.on_surface; font.pixelSize: 28; Layout.bottomMargin: 4 }
 
             // ================= Загальні
-            SectionTitle { text: "Загальні" }
+            SectionTitle { text: i18n.s.sec_general }
             Card {
                 SettingRow {
-                    title: "Домашня сторінка"
-                    desc: "Відкривається кнопкою «Додому»"
+                    title: i18n.s.set_homepage
+                    desc: i18n.s.set_homepage_desc
                     M3Field {
                         width: 280
                         text: v.homepage
@@ -61,8 +61,8 @@ Item {
                     }
                 }
                 SettingRow {
-                    title: "Пошукова система"
-                    desc: "Для запитів з адресного рядка"
+                    title: i18n.s.set_engine
+                    desc: i18n.s.set_engine_desc
                     M3Select {
                         model: page.engineModel
                         currentValue: page.customEngine ? "__custom__" : v.search_engine
@@ -74,8 +74,8 @@ Item {
                 }
                 SettingRow {
                     visible: page.customEngine
-                    title: "Власна пошукова система"
-                    desc: "Адреса, що закінчується запитом, або з %s"
+                    title: i18n.s.set_custom_engine
+                    desc: i18n.s.set_custom_engine_desc
                     M3Field {
                         width: 280
                         placeholder: "https://example.com/search?q="
@@ -84,42 +84,118 @@ Item {
                     }
                 }
                 SettingRow {
-                    title: "Під час запуску"
+                    title: i18n.s.set_startup
                     M3Select {
-                        model: [{ value: "homepage", label: "Домашня сторінка" },
-                                { value: "restore", label: "Продовжити з місця зупинки" }]
+                        model: [{ value: "homepage", label: i18n.s.startup_homepage },
+                                { value: "restore", label: i18n.s.startup_restore }]
                         currentValue: v.startup
                         onActivated: function(value) { settings.set("startup", value) }
                     }
                 }
                 SettingRow {
-                    title: "Нова вкладка"
+                    title: i18n.s.nt_mode
                     divider: false
                     M3Select {
-                        model: [{ value: "homepage", label: "Домашня сторінка" },
-                                { value: "blank", label: "Порожня сторінка" }]
+                        model: [{ value: "newtab", label: i18n.s.nt_speed },
+                                { value: "homepage", label: i18n.s.nt_home },
+                                { value: "blank", label: i18n.s.nt_blank }]
                         currentValue: v.new_tab
                         onActivated: function(value) { settings.set("new_tab", value) }
+                    }
+                }
+                SettingRow {
+                    title: i18n.s.set_language
+                    desc: i18n.s.set_language_desc
+                    M3Select {
+                        model: [{ value: "system", label: i18n.s.lang_system },
+                                { value: "uk", label: i18n.s.lang_uk },
+                                { value: "en", label: i18n.s.lang_en }]
+                        currentValue: v.language
+                        onActivated: function(value) { i18n.setLanguage(value) }
+                    }
+                }
+            }
+
+
+            // ================= Нова вкладка
+            SectionTitle { text: i18n.s.sec_newtab }
+            Card {
+                SettingRow {
+                    title: i18n.s.nt_show_search
+                    M3Switch { checked: v.newtab_show_search; onToggled: function(value) { settings.set("newtab_show_search", value) } }
+                }
+                SettingRow {
+                    title: i18n.s.nt_show_greeting
+                    M3Switch { checked: v.newtab_show_greeting; onToggled: function(value) { settings.set("newtab_show_greeting", value) } }
+                }
+                SettingRow {
+                    title: i18n.s.nt_show_date
+                    M3Switch { checked: v.newtab_show_date; onToggled: function(value) { settings.set("newtab_show_date", value) } }
+                }
+                SettingRow {
+                    title: i18n.s.nt_show_weather
+                    M3Switch { checked: v.newtab_show_weather; onToggled: function(value) { settings.set("newtab_show_weather", value) } }
+                }
+                SettingRow {
+                    title: i18n.s.nt_city
+                    desc: i18n.s.nt_city_hint
+                    M3Field {
+                        width: 200
+                        placeholder: "Kyiv"
+                        text: v.newtab_city
+                        onEditingFinished: settings.set("newtab_city", text.trim())
+                    }
+                }
+                SettingRow {
+                    title: i18n.s.nt_show_tiles
+                    M3Switch { checked: v.newtab_show_tiles; onToggled: function(value) { settings.set("newtab_show_tiles", value) } }
+                }
+                SettingRow {
+                    title: i18n.s.nt_tiles_count
+                    M3Select {
+                        implicitWidth: 100
+                        model: [4, 6, 8, 10, 12].map(function(n) { return { value: n, label: String(n) } })
+                        currentValue: v.newtab_tiles_count
+                        onActivated: function(value) { settings.set("newtab_tiles_count", value) }
+                    }
+                }
+                SettingRow {
+                    title: i18n.s.nt_greeting_text
+                    desc: i18n.s.nt_greeting_hint
+                    M3Field {
+                        width: 280
+                        text: v.newtab_greeting
+                        onEditingFinished: settings.set("newtab_greeting", text.trim())
+                    }
+                }
+                SettingRow {
+                    title: i18n.s.nt_bg
+                    desc: i18n.s.nt_bg_hint
+                    divider: false
+                    M3Field {
+                        width: 140
+                        placeholder: "#10131a"
+                        text: v.newtab_bg
+                        onEditingFinished: settings.set("newtab_bg", text.trim())
                     }
                 }
             }
 
             // ================= Вигляд
-            SectionTitle { text: "Вигляд" }
+            SectionTitle { text: i18n.s.sec_look }
             Card {
                 SettingRow {
-                    title: "Тема"
-                    desc: "Dotfiles бере кольори з colors.json" + (theme.dotfilesFound ? "" : " (файл не знайдено - стандартна палітра)")
-                          + "; темна та світла генеруються з акценту"
+                    title: i18n.s.set_theme
+                    desc: i18n.s.set_theme_desc + (theme.dotfilesFound ? "" : " (файл не знайдено - стандартна палітра)")
                     Segmented {
-                        model: [{ key: "dotfiles", label: "Dotfiles" }, { key: "dark", label: "Темна" }, { key: "light", label: "Світла" }]
+                        model: [{ key: "dotfiles", label: "Dotfiles" }, { key: "dark", label: i18n.s.seg_dark }, { key: "light", label: i18n.s.seg_light }]
                         current: v.theme_mode
                         onPicked: function(key) { settings.set("theme_mode", key) }
                     }
                 }
                 SettingRow {
-                    title: "Акцентний колір"
-                    desc: v.theme_mode === "dotfiles" ? "Недоступно, поки тема береться з Dotfiles" : "Схема Material 3 будується від обраного кольору"
+                    title: i18n.s.set_accent
+                    desc: v.theme_mode === "dotfiles" ? i18n.s.accent_desc_dotfiles : i18n.s.accent_desc
                     Row {
                         spacing: 2
                         enabled: v.theme_mode !== "dotfiles"
@@ -142,13 +218,13 @@ Item {
                     }
                 }
                 SettingRow {
-                    title: "Анімації"
-                    desc: "Плавні переходи та рух елементів"
+                    title: i18n.s.set_anim
+                    desc: i18n.s.set_anim_desc
                     M3Switch { checked: v.enable_animations; onToggled: function(value) { settings.set("enable_animations", value) } }
                 }
                 SettingRow {
-                    title: "Масштаб сторінок"
-                    desc: "Типовий для нових вкладок"
+                    title: i18n.s.set_zoom
+                    desc: i18n.s.set_zoom_desc
                     divider: false
                     M3Select {
                         implicitWidth: 140
@@ -160,18 +236,18 @@ Item {
             }
 
             // ================= Конфіденційність
-            SectionTitle { text: "Конфіденційність і безпека" }
+            SectionTitle { text: i18n.s.sec_privacy }
             Card {
                 SettingRow {
-                    title: "Зберігати історію"
-                    desc: "Відвідані сторінки з'являються в розділі «Історія»"
+                    title: i18n.s.save_history
+                    desc: i18n.s.save_history_desc
                     M3Switch { checked: v.save_history; onToggled: function(value) { settings.set("save_history", value) } }
                 }
                 SettingRow {
-                    title: "Фільтри реклами та трекерів"
+                    title: i18n.s.filters
                     desc: "Завантажено списків: " + browser.filterLists + (browser.filtersBusy ? " · оновлення..." : "")
                     M3Button {
-                        text: browser.filtersBusy ? "Оновлення..." : "Оновити"
+                        text: browser.filtersBusy ? i18n.s.btn_updating : i18n.s.btn_update
                         kind: "tonal"
                         icon: "refresh"
                         enabled: !browser.filtersBusy
@@ -179,27 +255,27 @@ Item {
                     }
                 }
                 SettingRow {
-                    title: "Історія переглядів"
-                    M3Button { text: "Очистити"; kind: "tonal"; onClicked: confirm.openFor("history") }
+                    title: i18n.s.clear_history
+                    M3Button { text: i18n.s.btn_clear; kind: "tonal"; onClicked: confirm.openFor("history") }
                 }
                 SettingRow {
-                    title: "Куки та кеш"
-                    desc: "Вихід із сайтів, очищення збережених файлів"
-                    M3Button { text: "Очистити"; kind: "tonal"; onClicked: confirm.openFor("web") }
+                    title: i18n.s.clear_web
+                    desc: i18n.s.clear_web_desc
+                    M3Button { text: i18n.s.btn_clear; kind: "tonal"; onClicked: confirm.openFor("web") }
                 }
                 SettingRow {
                     title: "Закладки"
                     divider: false
-                    M3Button { text: "Видалити"; kind: "danger"; onClicked: confirm.openFor("bookmarks") }
+                    M3Button { text: i18n.s.btn_delete; kind: "danger"; onClicked: confirm.openFor("bookmarks") }
                 }
             }
 
             // ================= Дозволи сайтів
-            SectionTitle { text: "Дозволи сайтів" }
+            SectionTitle { text: i18n.s.sec_sites }
             Card {
                 SettingRow {
-                    title: "Довірені та заблоковані сайти"
-                    desc: "Довірені обходять фільтри. Заблоковані не завантажуються взагалі. Правило діє і на піддомени."
+                    title: i18n.s.sites_title
+                    desc: i18n.s.sites_desc
                 }
                 RowLayout {
                     Layout.fillWidth: true
@@ -228,10 +304,10 @@ Item {
             }
 
             // ================= Про програму
-            SectionTitle { text: "Про програму" }
+            SectionTitle { text: i18n.s.sec_about }
             Card {
                 SettingRow { title: "edot Browser"; desc: browser.versionInfo }
-                SettingRow { title: "Папка даних"; desc: browser.dataFolder; divider: false }
+                SettingRow { title: i18n.s.about_data; desc: browser.dataFolder; divider: false }
             }
         }
     }
@@ -241,9 +317,9 @@ Item {
         id: confirm
         property string kind: ""
         readonly property var texts: ({
-            history:   ["Очистити історію?", "Усі відвідані сторінки буде видалено."],
-            web:       ["Очистити куки та кеш?", "Ви вийдете з облікових записів на сайтах."],
-            bookmarks: ["Видалити всі закладки?", "Цю дію не можна скасувати."]
+            history:   [i18n.s.dlg_history_t, i18n.s.dlg_history_b],
+            web:       [i18n.s.dlg_web_t, i18n.s.dlg_web_b],
+            bookmarks: [i18n.s.dlg_bookmarks_t, i18n.s.dlg_bookmarks_b]
         })
         function openFor(k) {
             kind = k

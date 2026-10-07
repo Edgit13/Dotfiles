@@ -15,6 +15,7 @@ class QTabWidget;
 class AppSettings;
 class DataStore;
 class FilterUpdater;
+class I18n;
 class PopupWindow;
 class RoundedFrame;
 class Snackbar;
@@ -142,6 +143,7 @@ private:
     AppSettings* m_settings = nullptr;
     DataStore* m_store = nullptr;
     FilterUpdater* m_updater = nullptr;
+    I18n* m_i18n = nullptr;
 
     QWidget* m_root = nullptr;
     QQuickWidget* m_rail = nullptr;

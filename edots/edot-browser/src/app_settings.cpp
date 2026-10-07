@@ -26,12 +26,22 @@ AppSettings::AppSettings(QObject* parent) : QObject(parent) {
         {"homepage", "https://www.google.com/"},
         {"search_engine", kEngines[0].url},
         {"startup", "homepage"},     // homepage | restore
-        {"new_tab", "homepage"},     // homepage | blank
+        {"new_tab", "newtab"},       // newtab | homepage | blank
         {"zoom", 100},
         {"theme_mode", "dotfiles"},  // dotfiles | dark | light
         {"accent", "#9ccbfb"},
         {"enable_animations", true},
         {"save_history", true},
+        {"language", "system"},      // system | uk | en
+        {"newtab_show_search", true},
+        {"newtab_show_greeting", true},
+        {"newtab_show_date", true},
+        {"newtab_show_weather", true},
+        {"newtab_show_tiles", true},
+        {"newtab_tiles_count", 8},
+        {"newtab_greeting", ""},
+        {"newtab_city", ""},
+        {"newtab_bg", ""},
     };
     load();
 }

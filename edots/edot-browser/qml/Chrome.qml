@@ -109,7 +109,7 @@ Rectangle {
             icon: "add"
             size: 32
             iconSize: 20
-            tip: "Нова вкладка (Ctrl+T)"
+            tip: i18n.s.tip_new_tab
             onClicked: browser.newTab()
         }
     }
@@ -121,14 +121,14 @@ Rectangle {
         height: 52
         spacing: 2
 
-        IconButton { icon: "arrow_back"; enabled: browser.canGoBack; tip: "Назад (Alt+←)"; onClicked: browser.back() }
-        IconButton { icon: "arrow_forward"; enabled: browser.canGoForward; tip: "Вперед (Alt+→)"; onClicked: browser.forward() }
+        IconButton { icon: "arrow_back"; enabled: browser.canGoBack; tip: i18n.s.tip_back; onClicked: browser.back() }
+        IconButton { icon: "arrow_forward"; enabled: browser.canGoForward; tip: i18n.s.tip_forward; onClicked: browser.forward() }
         IconButton {
             icon: browser.loading ? "close" : "refresh"
-            tip: browser.loading ? "Зупинити" : "Оновити (Ctrl+R)"
+            tip: browser.loading ? i18n.s.tip_stop : i18n.s.tip_reload
             onClicked: browser.loading ? browser.stop() : browser.reload()
         }
-        IconButton { icon: "home"; tip: "Додому"; onClicked: browser.goHome() }
+        IconButton { icon: "home"; tip: i18n.s.tip_home; onClicked: browser.goHome() }
 
         Item { Layout.preferredWidth: 6 }
 
@@ -173,7 +173,7 @@ Rectangle {
                     Text {
                         visible: address.text.length === 0 && !address.activeFocus
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "Пошук або адреса сайту"
+                        text: i18n.s.addr_placeholder
                         color: c.on_surface_variant
                         font.pixelSize: 14
                     }
@@ -220,8 +220,8 @@ Rectangle {
                         }
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: browser.permission === "trusted" ? "Довірений"
-                                : browser.permission === "blocked" ? "Заблокований" : "Типово"
+                            text: browser.permission === "trusted" ? i18n.s.perm_trusted
+                                : browser.permission === "blocked" ? i18n.s.perm_blocked : i18n.s.perm_default
                             color: chip.fg
                             font.pixelSize: 12
                             font.weight: Font.Medium
@@ -243,7 +243,7 @@ Rectangle {
                     size: 32
                     iconSize: 22
                     iconColor: browser.bookmarked ? c.primary : c.on_surface_variant
-                    tip: browser.bookmarked ? "Видалити із закладок (Ctrl+D)" : "Додати в закладки (Ctrl+D)"
+                    tip: browser.bookmarked ? i18n.s.tip_unbookmark : i18n.s.tip_bookmark
                     onClicked: browser.toggleBookmark()
                 }
             }
@@ -253,7 +253,7 @@ Rectangle {
         IconButton {
             id: menuBtn
             icon: "more_vert"
-            tip: "Меню"
+            tip: i18n.s.tip_menu
             onClicked: {
                 var p = menuBtn.mapToItem(null, menuBtn.width, menuBtn.height + 4)
                 browser.openPopup("menu", p.x, p.y)

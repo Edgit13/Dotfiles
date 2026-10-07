@@ -4,6 +4,8 @@
 #include "data_store.h"
 #include "filter_updater.h"
 #include "image_providers.h"
+#include "i18n.h"
+#include "newtab_page.h"
 #include "popup_window.h"
 #include "rounded_frame.h"
 #include "snackbar.h"
@@ -74,11 +76,14 @@ BrowserWindow::BrowserWindow(QWidget* p) : QMainWindow(p) {
     m_settings = new AppSettings(this);
     m_store = new DataStore(this);
     m_theme->load(m_settings->values());
+    m_i18n = new I18n(m_settings, this);
 
     connect(m_settings, &AppSettings::changed, this, [this](const QString& key) {
         if (key == "theme_mode" || key == "accent" || key == "enable_animations") {
             m_theme->load(m_settings->values());
             applyTheme();
+        } else if (key.startsWith("newtab_") || key == "language") {
+            if (auto* v = currentView(); v && v->url().scheme() == "edot") v->reload();
         } else if (key == "zoom") {
             const double z = m_settings->value("zoom").toInt() / 100.0;
             for (int i = 0; i < m_tabs->count(); ++i)
@@ -133,6 +138,11 @@ void BrowserWindow::setupProfile() {
 
     m_interceptor = new RequestInterceptor(m_profile);
     m_profile->setUrlRequestInterceptor(m_interceptor);
+    auto* newtab = new NewTabPage(m_theme, m_settings, m_store, m_i18n, m_profile);
+    m_profile->installUrlSchemeHandler("edot", newtab);
+    connect(newtab, &NewTabPage::weatherUpdated, this, [this] {
+        if (auto* v = currentView(); v && v->url().scheme() == "edot") v->reload();
+    });
     connect(m_profile, &QWebEngineProfile::downloadRequested, this, &BrowserWindow::onDownload);
 }
 
@@ -145,6 +155,7 @@ QQuickWidget* BrowserWindow::makeQuick(const QString& qml, const QString& area, 
     ctx->setContextProperty("theme", m_theme);
     ctx->setContextProperty("settings", m_settings);
     ctx->setContextProperty("store", m_store);
+    ctx->setContextProperty("i18n", m_i18n);
     ctx->setContextProperty("uiArea", area);
     w->setSource(QUrl(qml));
     if (w->status() == QQuickWidget::Error)
@@ -355,9 +366,15 @@ void BrowserWindow::addTab(const QUrl& url, bool activate) {
 }
 
 void BrowserWindow::newTab() {
-    const bool blank = m_settings->value("new_tab").toString() == "blank";
-    addTab(blank ? QUrl("about:blank") : QUrl::fromUserInput(m_settings->homepage()));
-    if (blank) emit focusAddressRequested();
+    const QString mode = m_settings->value("new_tab").toString();
+    if (mode == "blank") {
+        addTab(QUrl("about:blank"));
+        emit focusAddressRequested();
+    } else if (mode == "homepage") {
+        addTab(QUrl::fromUserInput(m_settings->homepage()));
+    } else {
+        addTab(QUrl("edot://newtab"));
+    }
 }
 
 void BrowserWindow::closeTab(int index) {
@@ -390,7 +407,7 @@ QVariantList BrowserWindow::tabs() const {
         if (!v) continue;
         QString title = v->title();
         if (title.isEmpty() || title.startsWith("about:")) title = v->url().host();
-        if (title.isEmpty()) title = "Нова вкладка";
+        if (title.isEmpty()) title = m_i18n->tr("tab_new");
         const bool hasIcon = v->property("edotHasIcon").toBool();
         result.append(QVariantMap{
             {"index", i},
@@ -408,7 +425,7 @@ QVariantList BrowserWindow::tabs() const {
 // ============================================================ navigation
 
 QUrl BrowserWindow::resolveInput(const QString& text) const {
-    static const QStringList schemes = {"http://", "https://", "about:", "file:", "chrome://", "view-source:"};
+    static const QStringList schemes = {"http://", "https://", "about:", "file:", "chrome://", "view-source:", "edot:"};
     for (const QString& s : schemes)
         if (text.startsWith(s)) return QUrl(text);
 
@@ -461,7 +478,7 @@ void BrowserWindow::showSection(const QString& name) {
 
 void BrowserWindow::toggleBookmark() {
     const QString url = currentUrl();
-    if (url.isEmpty() || url.startsWith("about:")) return;
+    if (url.isEmpty() || url.startsWith("about:") || url.startsWith("edot:")) return;
     if (m_store->isBookmarked(url)) {
         m_store->removeBookmarkByUrl(url);
         m_snackbar->showMessage("Видалено із закладок");
@@ -646,7 +663,7 @@ void BrowserWindow::closeEvent(QCloseEvent* e) {
     for (int i = 0; m_tabs && i < m_tabs->count(); ++i)
         if (auto* v = viewAt(i)) {
             const QString u = v->url().toString();
-            if (!u.isEmpty() && !u.startsWith("about:")) urls.append(u);
+            if (u.startsWith("http://") || u.startsWith("https://")) urls.append(u);
         }
     QDir().mkpath(configDir());
     QFile f(sessionFile());

@@ -8,9 +8,9 @@ Rectangle {
     color: c.surface
 
     readonly property var items: [
-        { key: "browser",   icon: "public",    label: "Браузер" },
-        { key: "bookmarks", icon: "bookmarks", label: "Закладки" },
-        { key: "history",   icon: "history",   label: "Історія" }
+        { key: "browser",   icon: "public",    label: i18n.s.rail_browser },
+        { key: "bookmarks", icon: "bookmarks", label: i18n.s.rail_bookmarks },
+        { key: "history",   icon: "history",   label: i18n.s.rail_history }
     ]
 
     Column {
@@ -31,7 +31,7 @@ Rectangle {
     RailItem {
         anchors { bottom: parent.bottom; bottomMargin: 12 }
         icon: "settings"
-        label: "Параметри"
+        label: i18n.s.rail_settings
         selected: browser.section === "settings"
         onClicked: browser.showSection("settings")
     }
