@@ -104,6 +104,7 @@ Singleton {
     readonly property real s12: 12
     readonly property real s16: 16
     readonly property real s24: 24
+    readonly property real s32: 32
 
     readonly property real rXS: 4
     readonly property real rS: 8
