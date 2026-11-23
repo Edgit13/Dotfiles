@@ -147,7 +147,7 @@ mkdir -p "$STATE_DIR" 2>/dev/null || STATE_DIR="${TMPDIR:-/tmp}"
 LOG_FILE="$STATE_DIR/install-$(date +%Y%m%d-%H%M%S).log"
 START_TS=$SECONDS; START_ISO="$(date -Is 2>/dev/null || date)"
 REPORT_ON=0; SUDO_KA_PID=""
-if command -v tee >/dev/null 2>&1; then
+if [ "$SHOW_HW" -eq 0 ] && command -v tee >/dev/null 2>&1; then
   exec > >(tee -a "$LOG_FILE") 2>&1
   ln -sf "$LOG_FILE" "$STATE_DIR/latest.log" 2>/dev/null || true
 else
@@ -295,18 +295,19 @@ TWEAK_ZRAM=0; TWEAK_TRIM=0; TWEAK_PPD=0; TWEAK_BT=0
 TWEAK_SYSCTL=0; TWEAK_IOSCHED=0; TWEAK_THERMAL=0; TWEAK_NVIDIA=0
 HW_VM_KIND=""; HW_AVX2=0; HW_VRAM_MB=0; HW_TIER="mid"; HW_EFFECTS="balanced"
 HW_LLM_MODEL=""; HW_LLM_SIZE=""; HW_LLM_BUDGET_MB=0; HW_LLM_ACCEL="cpu"
-HW_ZRAM_MAX_RAM_MB=16500; HW_PKGS=()
+HW_ZRAM_MAX_RAM_MB=16500; HW_PKGS=(); HW_PKGS_GEN=(); MICROCODE_LABEL=""
 
 detect_hardware() {
   HW_ARCH="$(uname -m 2>/dev/null || echo unknown)"
   HW_KERNEL="$(uname -r 2>/dev/null || echo unknown)"
   HW_DISTRO="$( . /etc/os-release 2>/dev/null; printf '%s' "${PRETTY_NAME:-${NAME:-Linux}}" )"
 
-  local k v
+  local k v key
   while IFS=':' read -r k v; do
-    case "$k" in
-      vendor_id)    [ -z "$HW_CPU_VENDOR" ] && HW_CPU_VENDOR="${v# }" ;;
-      "model name") [ -z "$HW_CPU_MODEL" ]  && HW_CPU_MODEL="${v# }" ;;
+    key="${k//[[:space:]]/}"          # "model name\t" -> "modelname"
+    case "$key" in
+      vendor_id) [ -z "$HW_CPU_VENDOR" ] && HW_CPU_VENDOR="${v# }" ;;
+      modelname) [ -z "$HW_CPU_MODEL" ]  && HW_CPU_MODEL="${v# }" ;;
     esac
   done < /proc/cpuinfo 2>/dev/null
 
@@ -370,6 +371,7 @@ detect_hardware() {
   HW_UEFI=0; [ -d /sys/firmware/efi ] && HW_UEFI=1
 
   local root_src root_base rot
+  HW_DISK_KIND="unknown"
   root_src=$(findmnt -n -o SOURCE / 2>/dev/null || true)
   root_src="${root_src%%\[*}"
   root_base=$(lsblk -no PKNAME "$root_src" 2>/dev/null | head -1 || true)
@@ -391,6 +393,15 @@ detect_hardware() {
     AuthenticAMD) MICROCODE_PKG="amd-ucode" ;;
     *)            MICROCODE_PKG="" ;;
   esac
+  # Package name the current distro actually uses (arch keeps the plain name).
+  MICROCODE_LABEL="$MICROCODE_PKG"
+  if [ -n "$MICROCODE_PKG" ]; then
+    case "$HW_CPU_VENDOR" in
+      GenuineIntel) MICROCODE_LABEL="$(hw_pkgname microcode-intel)" ;;
+      AuthenticAMD) MICROCODE_LABEL="$(hw_pkgname microcode-amd)" ;;
+    esac
+    [ -n "$MICROCODE_LABEL" ] || MICROCODE_LABEL="$MICROCODE_PKG"
+  fi
 
   BUILD_JOBS=1
   if [ "$HW_RAM_MB" -ge 1536 ]; then BUILD_JOBS=$(( HW_RAM_MB / 1536 )); fi
@@ -486,7 +497,7 @@ print_hardware_text() {
   kv "Machine" "$([ "$HW_LAPTOP" -eq 1 ] && echo laptop || echo desktop) · $([ "$HW_UEFI" -eq 1 ] && echo UEFI || echo BIOS) · $([ "$HW_VM" -eq 1 ] && echo "virtual (${HW_VM_KIND:-vm})" || echo physical)"
   kv "Profile" "tier $HW_TIER · effects $HW_EFFECTS"
   kv "Local AI" "$ai"
-  kv "Tuning"  "microcode ${MICROCODE_PKG:-unknown} · GPUs $gpu_hint · build jobs $BUILD_JOBS"
+  kv "Tuning"  "microcode ${MICROCODE_LABEL:-${MICROCODE_PKG:-unknown}} · GPUs $gpu_hint · build jobs $BUILD_JOBS"
 }
 
 print_hardware_json() {
@@ -504,7 +515,7 @@ print_hardware_json() {
     "$(json_string "$HW_DISK_KIND")" "$HW_DISK_FREE_GB" "$HW_DISK_TOTAL_GB"
   printf '  "machine": {"laptop": %s, "uefi": %s, "virtual": %s, "vm_kind": %s},\n' \
     "$(json_bool "$HW_LAPTOP")" "$(json_bool "$HW_UEFI")" "$(json_bool "$HW_VM")" "$(json_string "$HW_VM_KIND")"
-  printf '  "tuning": {"microcode": %s, "build_jobs": %d},\n' "$(json_string "$MICROCODE_PKG")" "$BUILD_JOBS"
+  printf '  "tuning": {"microcode": %s, "build_jobs": %d},\n' "$(json_string "${MICROCODE_LABEL:-$MICROCODE_PKG}")" "$BUILD_JOBS"
   printf '  "profile": {"tier": %s, "effects": %s, "llm": {"model": %s, "size": %s, "budget_mb": %d, "accel": %s}}\n' \
     "$(json_string "$HW_TIER")" "$(json_string "$HW_EFFECTS")" "$(json_string "$HW_LLM_MODEL")" \
     "$(json_string "$HW_LLM_SIZE")" "$HW_LLM_BUDGET_MB" "$(json_string "$HW_LLM_ACCEL")"
@@ -547,7 +558,7 @@ banner() {
 
 plan_item() { printf '  %s%s%s %-8s %s\n' "$C_ACCENT" "$I_INFO" "$C_RESET" "$1" "$2"; }
 print_plan() {
-  local cpu="${MICROCODE_PKG:-no microcode package}" mem disk
+  local cpu="${MICROCODE_LABEL:-no microcode package}" mem disk
   [ "$HW_LAPTOP" -eq 1 ] && [ "$HW_CPU_VENDOR" = GenuineIntel ] && [ "$HW_VM" -eq 0 ] && cpu="$cpu + thermald"
   printf '  %sTuned for this machine%s\n' "$C_BOLD" "$C_RESET"
   plan_item "CPU" "$cpu"
@@ -555,7 +566,11 @@ print_plan() {
   if [ "$TWEAKS" -ne 1 ]; then
     plan_item "Tuning" "disabled (--no-tweaks)"
   else
-    if [ "$HW_RAM_MB" -le "$HW_ZRAM_MAX_RAM_MB" ]; then mem="zram (zstd) · swappiness 150"
+    if [ "$HW_RAM_MB" -le "$HW_ZRAM_MAX_RAM_MB" ]; then
+      case "$OS" in
+        arch|fedora|suse|gentoo) mem="zram (zstd) · swappiness 150" ;;
+        *) mem="swappiness tuning · zram via zram-tools" ;;
+      esac
     else mem="$(( (HW_RAM_MB + 512) / 1024 )) GB — no zram needed · swappiness 10"; fi
     plan_item "Memory" "$mem"
     if [ "$HW_VM" -eq 1 ]; then disk="virtual disk — scheduler untouched"
@@ -589,8 +604,13 @@ resolve_nvidia() {
   if [ "$NVIDIA_MODE" = auto ]; then
     if [ "$AUTO" -eq 1 ] || [ "$UI_TTY" -ne 1 ]; then
       NVIDIA_MODE=open
-      c_warn "NVIDIA: installing nvidia-open-dkms (Turing or newer)."
-      c_warn "         Older cards: --nvidia=proprietary; skip: --nvidia=none."
+      if [ "$OS" = arch ]; then
+        c_warn "NVIDIA: installing nvidia-open-dkms (Turing or newer)."
+        c_warn "         Older cards: --nvidia=proprietary; skip: --nvidia=none."
+      else
+        c_warn "NVIDIA: open driver selected (Turing or newer) — install it with your distro."
+        c_warn "         Older cards: --nvidia=proprietary; skip: --nvidia=none."
+      fi
     else
       local a
       rd "NVIDIA GPU detected — driver [O]pen (Turing+) / [P]roprietary / [S]kip? [O/p/s]: " a
@@ -607,7 +627,9 @@ resolve_nvidia() {
 
 choose_hw_pkgs() {
   HW_PKGS=()
+  MICROCODE_LABEL=""
   [ -n "$MICROCODE_PKG" ] && [ "$HW_VM" -eq 0 ] && HW_PKGS+=("$MICROCODE_PKG")
+  MICROCODE_LABEL="$MICROCODE_PKG"
   HW_PKGS+=(mesa vulkan-icd-loader)
   GPU_PKG_SUMMARY="mesa"
   local v dkms=0
@@ -659,6 +681,88 @@ choose_hw_pkgs() {
   HW_PKGS=("${out[@]}")
 }
 
+# Hardware logical name → distro package. Defined before the generic path's
+# pkgname() because the plan is printed before that function exists.
+hw_pkgname() {
+  local k="$1"
+  case "$OS:$k" in
+    debian:microcode-intel) echo intel-microcode ;;        debian:microcode-amd) echo amd64-microcode ;;
+    fedora:microcode-intel) echo microcode_ctl ;;          fedora:microcode-amd) echo linux-firmware ;;
+    suse:microcode-intel) echo ucode-intel ;;              suse:microcode-amd) echo ucode-amd ;;
+    gentoo:microcode-intel) echo sys-firmware/intel-microcode ;; gentoo:microcode-amd) echo sys-firmware/amd-ucode ;;
+    debian:mesa) echo libgl1-mesa-dri ;;                   fedora:mesa) echo mesa-dri-drivers ;;
+    suse:mesa) echo Mesa ;;                                gentoo:mesa) echo media-libs/mesa ;;
+    debian:vulkan|suse:vulkan) echo libvulkan1 ;;          fedora:vulkan) echo vulkan-loader ;;
+    gentoo:vulkan) echo media-libs/vulkan-loader ;;
+    debian:vulkan-intel|fedora:vulkan-intel) echo mesa-vulkan-drivers ;;
+    suse:vulkan-intel) echo libvulkan_intel ;;             gentoo:vulkan-intel) echo media-libs/mesa ;;
+    debian:vulkan-amd|fedora:vulkan-amd) echo mesa-vulkan-drivers ;;
+    suse:vulkan-amd) echo libvulkan_radeon ;;              gentoo:vulkan-amd) echo media-libs/mesa ;;
+    debian:va-intel) echo "intel-media-va-driver|intel-media-va-driver-non-free" ;;
+    fedora:va-intel) echo intel-media-driver ;;            suse:va-intel) echo libva-intel-media-driver ;;
+    gentoo:va-intel) echo media-libs/libva-intel-media-driver ;;
+    debian:va-intel-legacy) echo i965-va-driver ;;         fedora:va-intel-legacy) echo libva-intel-driver ;;
+    suse:va-intel-legacy) echo libva-intel-driver ;;       gentoo:va-intel-legacy) echo media-libs/libva-intel-driver ;;
+    debian:va-amd|fedora:va-amd) echo mesa-va-drivers ;;   suse:va-amd) echo Mesa-libva ;;
+    gentoo:va-amd) echo media-libs/mesa ;;
+    debian:sof-firmware) echo firmware-sof-signed ;;       gentoo:sof-firmware) echo sys-firmware/sof-firmware ;;
+    gentoo:alsa-ucm-conf) echo media-libs/alsa-ucm-conf ;;
+    gentoo:thermald) echo sys-power/thermald ;;            gentoo:switcheroo-control) echo sys-power/switcheroo-control ;;
+    debian:zram) echo zram-tools ;;                        fedora:zram|suse:zram) echo zram-generator ;;
+    gentoo:zram) echo sys-apps/zram-generator ;;
+    gentoo:qemu-guest-agent) echo app-emulation/qemu-guest-agent ;;
+    gentoo:spice-vdagent) echo app-emulation/spice-vdagent ;;
+    gentoo:pciutils) echo sys-apps/pciutils ;;
+  esac
+}
+
+choose_hw_pkgs_generic() {
+  HW_PKGS_GEN=()
+  MICROCODE_LABEL=""
+  case "$HW_CPU_VENDOR" in
+    GenuineIntel) [ "$HW_VM" -eq 0 ] && { HW_PKGS_GEN+=(microcode-intel); MICROCODE_LABEL="$(hw_pkgname microcode-intel)"; } ;;
+    AuthenticAMD) [ "$HW_VM" -eq 0 ] && { HW_PKGS_GEN+=(microcode-amd);   MICROCODE_LABEL="$(hw_pkgname microcode-amd)"; } ;;
+  esac
+  HW_PKGS_GEN+=(mesa vulkan)
+  GPU_PKG_SUMMARY="mesa+vulkan"
+  local v
+  for v in "${hw_gpu_vendors[@]}"; do
+    case "$v" in
+      intel)
+        HW_PKGS_GEN+=(vulkan-intel va-intel va-intel-legacy)
+        GPU_PKG_SUMMARY="$GPU_PKG_SUMMARY+vulkan-intel"
+        ;;
+      amd)
+        HW_PKGS_GEN+=(vulkan-amd va-amd)
+        GPU_PKG_SUMMARY="$GPU_PKG_SUMMARY+vulkan-amd"
+        ;;
+      nvidia)
+        case "$NVIDIA_MODE" in
+          open|proprietary) GPU_PKG_SUMMARY="$GPU_PKG_SUMMARY · nvidia: install manually" ;;
+        esac
+        ;;
+    esac
+  done
+  [ "${#hw_gpu_vendors[@]}" -ge 2 ] && [ "$HW_VM" -eq 0 ] && HW_PKGS_GEN+=(switcheroo-control)
+  if [ "$HW_VM" -eq 1 ]; then
+    case "$HW_VM_KIND" in
+      kvm|qemu) HW_PKGS_GEN+=(qemu-guest-agent spice-vdagent) ;;
+    esac
+  fi
+  if [ "$HW_LAPTOP" -eq 1 ] && [ "$HW_VM" -eq 0 ]; then
+    HW_PKGS_GEN+=(sof-firmware alsa-ucm-conf)
+    [ "$HW_CPU_VENDOR" = GenuineIntel ] && HW_PKGS_GEN+=(thermald)
+  fi
+  [ "$HW_RAM_MB" -le "$HW_ZRAM_MAX_RAM_MB" ] && [ "$TWEAKS" -eq 1 ] && HW_PKGS_GEN+=(zram)
+  command -v lspci >/dev/null 2>&1 || HW_PKGS_GEN+=(pciutils)
+
+  local out=() p
+  for p in "${HW_PKGS_GEN[@]}"; do
+    case " ${out[*]} " in *" $p "*) ;; *) out+=("$p") ;; esac
+  done
+  HW_PKGS_GEN=("${out[@]}")
+}
+
 setup_tuning() {
   section "System tuning"
   if [ "$TWEAKS" -ne 1 ]; then c_info "Skipped (--no-tweaks)."; return 0; fi
@@ -667,9 +771,16 @@ setup_tuning() {
   if swapon --show=NAME --noheadings 2>/dev/null | grep -q 'zram'; then
     TWEAK_ZRAM=1; c_ok "zram swap already active"
   elif [ "$HW_RAM_MB" -le "$HW_ZRAM_MAX_RAM_MB" ]; then
-    if [ -f /etc/systemd/zram-generator.conf ]; then
+    if [ "$OS" = debian ]; then
+      # Debian/Ubuntu ship zram-tools; its defaults already use zstd.
+      if pkg_installed zram-tools; then
+        enable_unit zramswap.service && TWEAK_ZRAM=1
+      else
+        c_info "zram: install zram-tools to get compressed swap"
+      fi
+    elif [ -f /etc/systemd/zram-generator.conf ]; then
       c_info "zram config already exists — leaving it untouched"
-    elif ! pacman -Qi zram-generator >/dev/null 2>&1 && [ "$DRY" != 1 ]; then
+    elif ! pkg_installed zram-generator && [ "$DRY" != 1 ]; then
       c_warn "zram-generator not installed — zram skipped"
     elif [ "$DRY" = 1 ]; then
       c_dry "write /etc/systemd/zram-generator.conf and start zram0"
@@ -711,17 +822,17 @@ ACTION=="add|change", KERNEL=="sd[a-z]", ATTR{queue/rotational}=="1", ATTR{queue
   if [ "$HW_DISK_KIND" = "ssd" ] || [ "$HW_DISK_KIND" = "nvme" ]; then
     enable_unit fstrim.timer && TWEAK_TRIM=1
   fi
-  enable_unit paccache.timer "paccache.timer (package cache cleanup)" || true
+  [ "$OS" = arch ] && enable_unit paccache.timer "paccache.timer (package cache cleanup)" || true
 
   # ── power: tlp wins if the user already has it; skipped in VMs ──
   if [ "$HW_VM" -eq 1 ]; then
     c_info "Virtual machine — power management skipped"
-  elif pacman -Qi tlp >/dev/null 2>&1; then
+  elif pkg_installed tlp; then
     c_info "tlp is installed — leaving power management to it"
   else
     enable_unit power-profiles-daemon.service && TWEAK_PPD=1
   fi
-  if pacman -Qi thermald >/dev/null 2>&1; then
+  if pkg_installed thermald; then
     enable_unit thermald.service && TWEAK_THERMAL=1
   fi
 
@@ -733,7 +844,7 @@ ACTION=="add|change", KERNEL=="sd[a-z]", ATTR{queue/rotational}=="1", ATTR{queue
   fi
 
   # ── hybrid graphics / VM guest services ──
-  pacman -Qi switcheroo-control >/dev/null 2>&1 && enable_unit switcheroo-control.service
+  pkg_installed switcheroo-control && enable_unit switcheroo-control.service
   if [ "$HW_VM" -eq 1 ]; then
     local u
     for u in qemu-guest-agent.service spice-vdagentd.service vboxservice.service vmtoolsd.service; do
@@ -744,7 +855,8 @@ ACTION=="add|change", KERNEL=="sd[a-z]", ATTR{queue/rotational}=="1", ATTR{queue
   fi
 
   # ── NVIDIA: Wayland modeset + suspend/resume hooks ──
-  if [ "$NVIDIA_MODE" != "none" ]; then
+  if [ "$NVIDIA_MODE" != "none" ] \
+     && { [ "$OS" = arch ] || command -v nvidia-smi >/dev/null 2>&1 || modinfo nvidia >/dev/null 2>&1; }; then
     local nv_conf u
     nv_conf='# Managed by Edots — NVIDIA on Wayland
 options nvidia_drm modeset=1 fbdev=1
@@ -757,13 +869,17 @@ options nvidia NVreg_PreserveVideoMemoryAllocations=1'
         log_cmd sudo systemctl enable "$u.service" && c_ok "$u.service enabled"
       fi
     done
+  elif [ "$NVIDIA_MODE" != "none" ]; then
+    c_info "NVIDIA: driver not installed yet — modprobe options and suspend units skipped"
   fi
 
   # ── microcode needs to be in the initrd; the package only drops the image ──
-  if [ -n "$MICROCODE_PKG" ] && [ "$HW_VM" -eq 0 ] && [ -f "/boot/${MICROCODE_PKG}.img" ]; then
+  if [ -n "$MICROCODE_PKG" ] && [ "$HW_VM" -eq 0 ] && [ "$OS" = arch ] && [ -f "/boot/${MICROCODE_PKG}.img" ]; then
     c_ok "microcode image present: /boot/${MICROCODE_PKG}.img"
-  elif [ -n "$MICROCODE_PKG" ] && [ "$HW_VM" -eq 0 ] && pacman -Qi "$MICROCODE_PKG" >/dev/null 2>&1; then
+  elif [ -n "$MICROCODE_PKG" ] && [ "$HW_VM" -eq 0 ] && [ "$OS" = arch ] && pkg_installed "$MICROCODE_PKG"; then
     c_warn "$MICROCODE_PKG installed but /boot/${MICROCODE_PKG}.img is missing — check the bootloader initrd"
+  elif [ -n "$MICROCODE_PKG" ] && [ "$HW_VM" -eq 0 ]; then
+    c_info "microcode: make sure ${MICROCODE_LABEL:-$MICROCODE_PKG} lands in the initramfs (rebuild it once)"
   fi
 }
 
@@ -889,6 +1005,18 @@ enable_unit() {
   fi
   if log_cmd sudo systemctl enable --now "$u"; then c_ok "$l enabled"; return 0; fi
   c_warn "$l did not start"; return 1
+}
+
+# pkg_installed <name> — is a package already installed on this distro?
+pkg_installed() {
+  [ -n "${1:-}" ] || return 1
+  case "$OS" in
+    arch)        pacman -Qi "$1" >/dev/null 2>&1 ;;
+    debian)      dpkg -s "$1" >/dev/null 2>&1 ;;
+    fedora|suse) rpm -q "$1" >/dev/null 2>&1 ;;
+    gentoo)      [ -d "/var/db/pkg/$1" ] || qlist -I "$1" >/dev/null 2>&1 ;;
+    *)           return 1 ;;
+  esac
 }
 
 tune_pacman() {
@@ -1074,7 +1202,13 @@ resolve_nvidia
 init_groups
 banner
 check_hardware
-if [ "$OS" = arch ]; then choose_hw_pkgs; print_plan; fi
+case "$OS" in
+  arch) choose_hw_pkgs ;;
+  debian|fedora|suse|gentoo) choose_hw_pkgs_generic ;;
+esac
+case "$OS" in
+  arch|debian|fedora|suse|gentoo) [ "$NODEPS" -eq 0 ] && print_plan ;;
+esac
 
 if [ "$AUTO" -eq 0 ] && [ "$UI_TTY" -eq 1 ]; then
   if [ "$OS" = arch ] && [ "$NODEPS" -eq 0 ]; then pick_groups; fi
@@ -1088,7 +1222,7 @@ fi
 REPORT_ON=1
 case "$OS" in
   arch) if [ "$NODEPS" = 1 ]; then STEP_TOTAL=3; else STEP_TOTAL=9; group_on ai && STEP_TOTAL=10; fi ;;
-  debian|fedora|suse|gentoo) if [ "$NODEPS" = 1 ]; then STEP_TOTAL=3; else STEP_TOTAL=5; fi ;;
+  debian|fedora|suse|gentoo) if [ "$NODEPS" = 1 ]; then STEP_TOTAL=3; else STEP_TOTAL=6; fi ;;
   *) STEP_TOTAL=0 ;;
 esac
 
@@ -1728,7 +1862,9 @@ install_arch() {
 # ════════════════════════ DEBIAN / FEDORA / openSUSE / GENTOO ════════════════════════
 # Логічна назва → пакет дистрибутива. «a|b» = пробувати по черзі. Порожньо = нема в репозиторіях → вручну.
 pkgname() {
-  local k="$1"
+  local k="$1" hw
+  hw="$(hw_pkgname "$k")"                # hardware keys live above (see choose_hw_pkgs_generic)
+  [ -n "$hw" ] && { printf '%s\n' "$hw"; return 0; }
   case "$OS:$k" in
     debian:nm) echo network-manager ;;           fedora:nm) echo NetworkManager ;;     suse:nm) echo NetworkManager ;;
     gentoo:nm) echo net-misc/networkmanager ;;
@@ -1790,6 +1926,13 @@ install_generic() {
               fonts-mono quickshell mangowm awww matugen fonts-icons)
   local OPT=(fish neovim fastfetch)
   local list=("${CORE[@]}"); [ "$MINIMAL" = 0 ] && list+=("${OPT[@]}")
+  list+=("${HW_PKGS_GEN[@]}")
+  local out=() p
+  for p in "${list[@]}"; do
+    case " ${out[*]} " in *" $p "*) ;; *) out+=("$p") ;; esac
+  done
+  list=("${out[@]}")
+  [ "${#HW_PKGS_GEN[@]}" -gt 0 ] && c_info "Hardware extras: ${HW_PKGS_GEN[*]}"
 
   local k name
   c_info "Installing ${#list[@]} packages..."
@@ -1812,6 +1955,15 @@ install_generic() {
     [ -n "$k" ] && FAILED+=("manual:$k")
   done
   c_warn "SF Pro Display — proprietary, install manually if you want it."
+  if [ "$NVIDIA_MODE" != none ] && [[ " ${hw_gpu_vendors[*]} " == *" nvidia "* ]]; then
+    case "$OS" in
+      debian) c_warn "NVIDIA: sudo ubuntu-drivers autoinstall   (or the nvidia-driver package)" ;;
+      fedora) c_warn "NVIDIA: enable RPM Fusion, then sudo dnf install akmod-nvidia" ;;
+      suse)   c_warn "NVIDIA: sudo zypper install nvidia-video-G06" ;;
+      gentoo) c_warn "NVIDIA: sudo emerge x11-drivers/nvidia-drivers" ;;
+    esac
+  fi
+  setup_tuning
   section "Login shell"
   ensure_fish_shell
   post_install
@@ -1852,9 +2004,27 @@ else
   done
 fi
 kv "Packages" "${#PKG_INSTALLED[@]} installed · ${#PKG_PRESENT[@]} already present · ${#PKG_SKIPPED[@]} skipped"
-kv "Profile"  "tier $HW_TIER · effects $HW_EFFECTS"
-kv "Report"   "$STATE_DIR/install-report.json"
-kv "Hardware" "$STATE_DIR/hardware.json"
+kv "Profile"  "tier $HW_TIER · effects $HW_EFFECTS · LLM ${HW_LLM_MODEL:-none}"
+if [ "$TWEAKS" -eq 1 ]; then
+  tw=()
+  [ "$TWEAK_ZRAM" = 1 ]    && tw+=(zram)
+  [ "$TWEAK_TRIM" = 1 ]    && tw+=(fstrim)
+  [ "$TWEAK_SYSCTL" = 1 ]  && tw+=(sysctl)
+  [ "$TWEAK_IOSCHED" = 1 ] && tw+=(io-sched)
+  [ "$TWEAK_PPD" = 1 ]     && tw+=(power)
+  [ "$TWEAK_THERMAL" = 1 ] && tw+=(thermald)
+  [ "$TWEAK_BT" = 1 ]      && tw+=(bluetooth)
+  [ "$TWEAK_NVIDIA" = 1 ]  && tw+=(nvidia)
+  kv "Tuning" "${tw[*]:-nothing to change}"
+else
+  kv "Tuning" "skipped (--no-tweaks)"
+fi
+if [ "$DRY" = 1 ]; then
+  kv "Report" "dry-run — nothing written"
+else
+  kv "Report" "$STATE_DIR/install-report.json"
+  kv "Hardware" "$STATE_DIR/hardware.json"
+fi
 [ -n "${LOG_FILE:-}" ] && kv "Log" "$STATE_DIR/latest.log"
 hr
 echo "Next steps:"
