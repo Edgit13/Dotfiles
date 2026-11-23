@@ -57,6 +57,12 @@
               <strong>30 GB free disk</strong>. 2 GB works only with swap/zram and heavy swapping —
               <code>yay</code> (Go) and <code>matugen</code> (Rust) are built from source, and the
               installer caps build jobs below 4 GB.</li>
+          <li><strong>Hardware-aware:</strong> the installer reads the CPU, GPU, RAM, disk and
+              form factor first. Microcode, Mesa + Vulkan and VA-API drivers, laptop firmware
+              (<code>sof-firmware</code>, <code>alsa-ucm-conf</code>, <code>thermald</code>),
+              VM guest tools and NVIDIA are added only when the machine has them. The same profile
+              drives zram, swappiness, the I/O scheduler, TRIM and power tuning.
+              <code>./install.sh --hardware</code> shows it and exits.</li>
           <li><strong>Quickshell</strong> with Io, Wayland, Services, Networking, UPower, Pipewire and Mpris.</li>
           <li><strong>MangoWM</strong> (<code>mangowm-git</code>) — the shell talks to its JSON <code>mmsg</code> IPC.</li>
           <li><strong>Fonts:</strong> JetBrainsMono Nerd Font, Material Symbols Rounded, Google Sans Flex.
@@ -89,15 +95,24 @@ cd ~/Dotfiles
           <tr><td><code>--no-deps</code></td><td>Skip packages and only deploy configs plus the finishing steps.</td></tr>
           <tr><td><code>--dry-run</code></td><td>Print the plan and change nothing. Not available for the NixOS path.</td></tr>
           <tr><td><code>--restore</code></td><td>Remove the symlinks and restore the latest <code>~/.config-backup-*</code>.</td></tr>
+          <tr><td><code>--hardware [--json]</code></td><td>Print CPU, GPU, memory, disk, tier and tuning, then exit. <code>--json</code> emits schema 2.</td></tr>
+          <tr><td><code>--nvidia=open|proprietary|none</code></td><td>NVIDIA driver. Default in <code>--auto</code>: <code>open</code> (Turing or newer); <code>--no-nvidia</code> is a shortcut for <code>none</code>.</td></tr>
+          <tr><td><code>--no-tweaks</code></td><td>Skip zram, sysctl, I/O scheduler, TRIM, power-profiles-daemon and Bluetooth tuning.</td></tr>
+          <tr><td><code>--with=a,b</code>, <code>--without=a,b</code></td><td>Enable or disable optional groups: files, browsers, media, terminals, shell, gaming, flatpak, bluetooth, ocr, ai.</td></tr>
           <tr><td><code>--disk=</code>, <code>--user=</code>, <code>--password=</code></td><td>NixOS auto-installer only.</td></tr>
         </table>
 
         <h3>What the installer does</h3>
         <ol>
+          <li>Profiles the machine (CPU, GPU, RAM, disk, laptop/VM/UEFI), prints the plan, warns when
+              below the minimums and picks build jobs from available memory.</li>
           <li>Clones the repo and <code>Rice-Wallpapers</code> into <code>~/Pictures/Wallpapers</code>.</li>
-          <li>Installs packages from pacman and the AUR, bootstrapping <code>yay</code> when needed.</li>
+          <li>Installs packages from pacman and the AUR, bootstrapping <code>yay</code> when needed —
+              including the hardware packages the profile selected.</li>
           <li>Installs Google Sans Flex.</li>
           <li>Runs <code>./sync.sh install</code> — symlinks configs into <code>~/.config</code> and installs the <code>edots</code> command.</li>
+          <li>Applies tuning: zram when RAM is tight, swappiness, I/O scheduler per disk type, TRIM,
+              power profiles, Bluetooth only with an adapter, and NVIDIA Wayland options when relevant.</li>
           <li>Sets <strong>fish</strong> as the login shell (<code>chsh</code>, adding it to <code>/etc/shells</code> when needed).</li>
           <li>Registers and starts the <code>swayidle</code> user service.</li>
           <li>Builds <code>lockscreen/pam-auth</code>.</li>
@@ -105,6 +120,9 @@ cd ~/Dotfiles
           <li>Builds the wallpaper colour index (needs python-pillow).</li>
           <li>Links the Firefox chrome files into the profile Firefox actually launches.</li>
         </ol>
+        <p>Every run writes a transcript to <code>~/.local/state/edots/install-&lt;timestamp&gt;.log</code>
+          and two JSON files: <code>install-report.json</code> (mode, packages, failures, tweaks) and
+          <code>hardware.json</code> (CPU/GPU/RAM/disk, UI tier, local-model fit).</p>
       </div>
 
       <div class="note">
@@ -121,9 +139,11 @@ cd ~/Dotfiles
       <div class="prose">
         <pre><code>edots reload          # restart the bar
 edots doctor          # packages, fonts, symlinks, services, palette
+edots hardware        # CPU, GPU, memory, disk and tuning (--json)
 edots settings        # open Settings (Super+A)</code></pre>
         <p><code>edots doctor</code> verifies packages, fonts, config symlinks, the running bar,
-          systemd services, the palette and the Firefox chrome. It also has a JSON mode for scripts.</p>
+          systemd services, the palette and the Firefox chrome. Both it and
+          <code>edots hardware</code> have a JSON mode for scripts and for the bar assistant.</p>
         <p>Wallpaper colours need an index. The installer runs it once; later use
           <strong>Settings → Wallpapers → Analyze wallpapers</strong>. It writes
           <code>~/.cache/quickshell/wallpaper-colors.json</code> and never touches your images.</p>

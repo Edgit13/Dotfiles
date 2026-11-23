@@ -151,6 +151,7 @@ Two designs — **Material 3 Expressive** and **Nothing** — one palette from y
 ## 📦 Requirements
 
 - **Minimum:** x86_64 with 2 cores, **4 GB RAM** and **30 GB free disk**. 2 GB runs only with swap/zram and heavy swapping, because `yay` (Go) and `matugen` (Rust) are built from source; `install.sh` warns and caps build jobs below 4 GB.
+- **Hardware-aware:** the installer reads the CPU, GPU, RAM, disk and form factor first. It adds the matching microcode, Mesa + Vulkan and VA-API drivers, laptop firmware (`sof-firmware`, `alsa-ucm-conf`, `thermald`), VM guest tools and NVIDIA (open or proprietary) only when the machine actually has them, then tunes zram, swappiness, the I/O scheduler, TRIM and power profiles. `./install.sh --hardware` prints this profile without changing anything.
 - **[Quickshell](https://quickshell.org)** with Io / Wayland / Services / Networking / UPower / Pipewire / Mpris
 - **[MangoWM](https://github.com/DreamMaoMao/mangowc)** (`mangowm-git`) — uses the JSON `mmsg` IPC (`get` / `watch` / `dispatch`)
 - **Fonts:** `SF Pro Display` (optional, proprietary), `SF Mono`, `JetBrainsMono Nerd Font`, `Material Symbols Rounded`, `Google Sans Flex`
@@ -195,8 +196,28 @@ edots doctor
 ```
 
 `edots doctor` verifies packages, fonts, config symlinks, the running bar, systemd services,
-the palette and the Firefox chrome. `./install.sh --auto` runs without prompts
-(NixOS bootstrap and unattended Arch); `--dry-run` changes nothing.
+the palette and the Firefox chrome.
+
+The installer profiles the machine before it installs anything: `./install.sh --hardware`
+(or `--hardware --json`) prints the same data and exits. The profile decides the packages
+(microcode, Mesa/Vulkan/VA-API, laptop firmware, VM guest tools, NVIDIA), the zram and
+swappiness settings, the I/O scheduler and the local-model size.
+
+Useful flags: `--auto` (no prompts, aliases `--quickstart` / `--yes`),
+`--minimal`, `--no-deps`, `--dry-run`, `--restore`,
+`--nvidia=open|proprietary|none`, `--no-tweaks`,
+`--with=a,b` / `--without=a,b` (`files browsers media terminals shell gaming flatpak bluetooth ocr ai`).
+
+Every run writes a log and two JSON files for the bar and a future assistant:
+
+```sh
+~/.local/state/edots/install-<timestamp>.log   # full transcript (latest.log is a link)
+~/.local/state/edots/install-report.json       # mode, packages, failures, tweaks
+~/.local/state/edots/hardware.json             # CPU/GPU/RAM/disk, tier, local-model fit
+```
+
+`edots hardware [--json]` prints the current profile at any time, and
+`edots doctor --json` gives the structured health report.
 
 ### Wallpaper color index
 
@@ -302,7 +323,8 @@ edots theme setMode dark # or: light, toggleMode
 edots theme setTransition dots  # off | fade | dots | scan
 edots faceid             # Face ID status; setup|enroll|test|remove
 edots reload             # restart the bar
-edots doctor             # health check
+edots doctor             # health check (--json for scripts)
+edots hardware           # CPU, GPU, memory, disk and tuning (--json)
 ```
 
 For raw Quickshell IPC, use `edots ipc <target> <function>` or call `qs` directly:
