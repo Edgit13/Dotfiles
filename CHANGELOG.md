@@ -10,6 +10,24 @@ Releases are tagged `vX.Y.Z`. Run `./tools/release.sh X.Y.Z` to cut one.
 
 ### Added
 
+- Installer, rebuilt around the machine it runs on. It profiles the CPU, GPU,
+  RAM, disk and form factor before touching packages, prints a plan, warns below
+  the minimums and sizes build jobs from available memory. Packages follow the
+  hardware: the right microcode, Mesa + Vulkan + VA-API drivers, laptop firmware
+  (`sof-firmware`, `alsa-ucm-conf`, `thermald`), VM guest tools, hybrid-GPU
+  switcheroo and NVIDIA (`--nvidia=open|proprietary|none`). Tuning follows too:
+  zram and swappiness, I/O scheduler per disk type, `fstrim.timer`,
+  power-profiles-daemon (unless tlp is present), Bluetooth only when an adapter
+  exists, and NVIDIA Wayland/suspend units. New flags: `--hardware [--json]`,
+  `--no-tweaks`, `--with=`/`--without=`. The terminal UI gets a banner, numbered
+  sections, a one-line package progress bar and `NO_COLOR`/non-TTY safe
+  output; every run writes `~/.local/state/edots/install-<timestamp>.log`,
+  `install-report.json` and `hardware.json` (schema 2: CPU/GPU/RAM/disk/VM,
+  UI tier, local-model fit). The generic Debian/Fedora/openSUSE/Gentoo path now
+  gets the same hardware packages, tuning and report.
+- `edots hardware [--json]`: the same hardware profile as a stable command, so
+  the bar and a future assistant read one JSON document instead of probing
+  `/proc`, `lspci` and `lsblk` themselves. It mirrors the installer's schema 2.
 - Privacy indicators: an Android-style green dot appears in the bar while any
   app is using the camera or microphone, next to a camera/mic glyph; hovering
   it names the apps. Detection is event-driven — PipeWire capture streams
