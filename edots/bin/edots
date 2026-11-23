@@ -25,6 +25,7 @@ PLUGIN_HELPER="$HOME/.config/quickshell/bar/scripts/plugins.py"
 [ -f "$PLUGIN_HELPER" ] || PLUGIN_HELPER="$REPO_DIR/quickshell/bar/scripts/plugins.py"
 AUDIO_HELPER="$HOME/.config/quickshell/bar/scripts/audioinfo.py"
 [ -f "$AUDIO_HELPER" ] || AUDIO_HELPER="$REPO_DIR/quickshell/bar/scripts/audioinfo.py"
+HARDWARE_HELPER="$REPO_DIR/edots/bin/hardware.py"
 THEME_HELPER="$HOME/.config/mango/scripts/wallcolors.py"
 [ -f "$THEME_HELPER" ] || THEME_HELPER="$REPO_DIR/mango/scripts/wallcolors.py"
 SESSION_HELPER="$HOME/.config/quickshell/bar/scripts/sessionidle.py"
@@ -393,6 +394,7 @@ ${C_BOLD}System${C_OFF}
   edots lock                  lock the screen              (Super+L)
   edots suspend               lock, then suspend           (Super+F3)
   edots reload                restart the bar shell        (Super+Shift+R)
+  edots hardware [--json]     CPU, GPU, memory, disk and tuning profile
   edots doctor [--json]      check packages, fonts, links, services
   edots ipc <target> <fn>     raw Quickshell IPC passthrough
 
@@ -666,6 +668,10 @@ case "$cmd" in
         exec bash "$LOCK_DIR/suspend.sh"
         ;;
     doctor|check)          cmd_doctor "$@" ;;
+    hardware|hw)
+        [ -f "$HARDWARE_HELPER" ] || die "hardware.py not found: $HARDWARE_HELPER"
+        exec python3 "$HARDWARE_HELPER" "$@"
+        ;;
     ipc)
         [ "$#" -ge 2 ] || die "usage: edots ipc <target> <function> [args...]"
         ipc_open "$@"
