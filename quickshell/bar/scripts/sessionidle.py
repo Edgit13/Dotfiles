@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Edots idle/session manager.
 
-Settings → System → Session writes ~/.config/quickshell/session.json.  This
+Settings → System → Session writes ~/.config/quickshell/config/session.json.  This
 helper turns that file into a swayidle configuration, reloads the swayidle
 user service, and exposes the session actions (lock / suspend / …).
 
@@ -26,7 +26,7 @@ from pathlib import Path
 
 HOME = Path.home()
 CONFIG = HOME / ".config"
-SESSION_JSON = CONFIG / "quickshell" / "session.json"
+SESSION_JSON = CONFIG / "quickshell" / "config" / "session.json"
 SWAYIDLE_CONF = CONFIG / "mango" / "swayidle.conf"
 SHELL_QML = CONFIG / "quickshell" / "bar" / "shell.qml"
 LOCK_SCRIPT = CONFIG / "quickshell" / "bar" / "lockscreen" / "lock.sh"

@@ -32,8 +32,13 @@ err()     { printf '  \033[31mfail\033[0m  %s\n' "$*"; fail=1; }
 
 files() {
     # Tracked files plus untracked-but-not-ignored, so a new file is checked
-    # before it is staged. --exclude-standard honours .gitignore.
-    git ls-files --cached --others --exclude-standard -- "$@" 2>/dev/null
+    # before it is staged. --exclude-standard honours .gitignore. Paths that
+    # only exist in the index (a delete/move not staged yet) are skipped.
+    local f
+    git ls-files --cached --others --exclude-standard -- "$@" 2>/dev/null |
+        while IFS= read -r f; do
+            [ -e "$f" ] && printf '%s\n' "$f"
+        done
 }
 
 section "QML / JS syntax"

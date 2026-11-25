@@ -12,7 +12,7 @@ The helper never edits the user's own presets: it owns exactly three files:
     <XDG_DATA_HOME>/easyeffects/input/Edots Mic Off.json
 
 Runtime state (gains, preamp, last choice) lives in
-~/.config/quickshell/audio-studio.json so the UI can restore itself.
+~/.config/quickshell/config/audio-studio.json so the UI can restore itself.
 """
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ DATA_HOME = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share")
 CONFIG_HOME = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config")
 OUT_DIR = DATA_HOME / "easyeffects" / "output"
 IN_DIR = DATA_HOME / "easyeffects" / "input"
-STATE_FILE = CONFIG_HOME / "quickshell" / "audio-studio.json"
+STATE_FILE = CONFIG_HOME / "quickshell" / "config" / "audio-studio.json"
 
 FREQS = [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000]
 FREQ_LABELS = ["32", "64", "125", "250", "500", "1k", "2k", "4k", "8k", "16k"]

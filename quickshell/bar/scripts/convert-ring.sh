@@ -19,7 +19,7 @@ PAYLOAD="${XDG_RUNTIME_DIR:-/tmp}/edots-convert.json"
 # appid файлових менеджерів, де Ctrl+C копіює файли
 FILE_MANAGERS=" org.gnome.Nautilus nautilus dolphin org.kde.dolphin Thunar thunar nemo Nemo pcmanfm caja io.github.lgse.Strata "
 
-lang="$(jq -r '.language // "en"' "$HOME/.config/quickshell/general.json" 2>/dev/null || echo en)"
+lang="$(jq -r '.language // "en"' "$HOME/.config/quickshell/config/general.json" 2>/dev/null || echo en)"
 t() { if [ "$lang" = "uk" ]; then printf '%s' "$1"; else printf '%s' "$2"; fi; }
 
 notify() {

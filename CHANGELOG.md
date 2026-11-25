@@ -10,6 +10,13 @@ Releases are tagged `vX.Y.Z`. Run `./tools/release.sh X.Y.Z` to cut one.
 
 ### Added
 
+- Bar state now lives in one folder: `~/.config/quickshell/config/` holds every
+  settings document, the generated palette (`colors.json`, `dock-colors.json`),
+  the current wallpaper, presets and runtime state (plugins, per-app audio,
+  Audio Studio, dock). The old flat `~/.config/quickshell/*.json` layout and the
+  separate `~/.config/quickshell-dock/` directory are migrated automatically by
+  `sync.sh`/`install.sh` — the newer file wins and the other is archived under
+  `config/.old/` — and `edots doctor` flags leftovers.
 - Installer, rebuilt around the machine it runs on. It profiles the CPU, GPU,
   RAM, disk and form factor before touching packages, prints a plan, warns below
   the minimums and sizes build jobs from available memory. Packages follow the

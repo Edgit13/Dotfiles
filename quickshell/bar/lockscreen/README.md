@@ -1,7 +1,7 @@
 # Lock screen (MangoWC / Quickshell)
 
 The lock screen lives inside the bar shell at `quickshell/bar/lockscreen/`.
-It uses `ext-session-lock-v1`, reads `~/.config/quickshell/colors.json`
+It uses `ext-session-lock-v1`, reads `~/.config/quickshell/config/colors.json`
 (reloading when the palette changes) and is owned by the running bar process —
 there is no separate lock-screen instance to install.
 
@@ -65,5 +65,5 @@ drive `swayidle` and the same `ilock` IPC target.
 ## Notes
 - Requires MangoWC built with `ext-session-lock-v1` support (standard in recent builds).
 - Auth runs as your own user against PAM `system-auth` — no sudo needed.
-- Colors are read from `~/.config/quickshell/colors.json`; delete that file
+- Colors are read from `~/.config/quickshell/config/colors.json`; delete that file
   and it falls back to the embedded palette.

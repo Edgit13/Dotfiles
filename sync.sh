@@ -115,6 +115,14 @@ cmd_install() {
   done
 
   echo
+  echo "── config layout ──"
+  if [ "$DRY_RUN" = "1" ]; then
+    dim "DRY: migrate legacy bar configs into $CONFIG_HOME/quickshell/config"
+  else
+    bash "$REPO_DIR/quickshell/scripts/migrate-config.sh" || warn "config migration failed"
+  fi
+
+  echo
   echo "── systemd user units ──"
   run mkdir -p "$SYSTEMD_HOME"
   for pair in "${FILE_LINKS[@]}"; do
@@ -185,8 +193,8 @@ cmd_install() {
       wp="$(awww query 2>/dev/null | sed -nE 's/.*currently displaying: (image|animated|video): //p' | head -n1 || true)"
       [ -f "${wp:-}" ] || wp=""
     fi
-    if [ -z "${wp:-}" ] && [ -f "$HOME/.config/quickshell/current-wallpaper.txt" ]; then
-      wp="$(head -n1 "$HOME/.config/quickshell/current-wallpaper.txt" 2>/dev/null || true)"
+    if [ -z "${wp:-}" ] && [ -f "$HOME/.config/quickshell/config/current-wallpaper.txt" ]; then
+      wp="$(head -n1 "$HOME/.config/quickshell/config/current-wallpaper.txt" 2>/dev/null || true)"
       [ -f "${wp:-}" ] || wp=""
     fi
     if [ -z "${wp:-}" ]; then

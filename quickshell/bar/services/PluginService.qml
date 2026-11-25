@@ -8,7 +8,7 @@ import QtQuick
 //
 // The filesystem work lives in scripts/plugins.py:
 //   • list  — validate plugin.json manifests and merge enable state
-//   • set   — flip one plugin on/off in ~/.config/quickshell/plugins.json
+//   • set   — flip one plugin on/off in ~/.config/quickshell/config/plugins.json
 //
 // Plugins can contribute:
 //   • a surface  (opened with `edots plugin open <id>` or `plugin:<id>`)
@@ -20,7 +20,7 @@ Singleton {
     id: root
 
     readonly property string helper: Quickshell.shellPath("scripts/plugins.py")
-    readonly property string statePath: Quickshell.env("HOME") + "/.config/quickshell/plugins.json"
+    readonly property string statePath: Quickshell.env("HOME") + "/.config/quickshell/config/plugins.json"
 
     property var plugins: []
     property var errors: []

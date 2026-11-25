@@ -100,8 +100,8 @@ cmd_reload() {
 
 # ───────────────────────────── theme ─────────────────────────────
 cmd_theme_status() {
-    python3 - "$HOME/.config/quickshell/theme.json" \
-              "$HOME/.config/quickshell/colors.json" \
+    python3 - "$HOME/.config/quickshell/config/theme.json" \
+              "$HOME/.config/quickshell/config/colors.json" \
               "$HOME/.config/mango/wallcolors-mode" <<'PY'
 import json, sys
 from pathlib import Path
@@ -255,7 +255,22 @@ cmd_doctor() {
     fi
 
     dhead "Colours and assets"
-    local colors="$HOME/.config/quickshell/colors.json"
+    local cfgdir="$HOME/.config/quickshell/config"
+    if [ -d "$cfgdir" ]; then
+        dok "config layout: $cfgdir"
+    else
+        dwarn "config folder missing: $cfgdir — rerun sync.sh or install.sh"
+    fi
+    local legacy_cfg
+    legacy_cfg="$(find -H "$HOME/.config/quickshell" -maxdepth 1 -type f \
+        \( -name '*.json' -o -name 'current-wallpaper.txt' \) -print -quit 2>/dev/null)"
+    if [ -n "$legacy_cfg" ]; then
+        dwarn "legacy config outside config/: $legacy_cfg — rerun sync.sh to migrate"
+    fi
+    if [ -d "$HOME/.config/quickshell-dock" ]; then
+        dwarn "legacy dock config dir: ~/.config/quickshell-dock — rerun sync.sh to migrate"
+    fi
+    local colors="$HOME/.config/quickshell/config/colors.json"
     if [ -f "$colors" ] && python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d.get("accent")' "$colors" >/dev/null 2>&1; then
         dok "palette: $colors"
     elif [ -f "$colors" ]; then
@@ -479,7 +494,7 @@ case "$cmd" in
             priority) shift || true; ipc_open notifications priorityApp "${1:-}"; exit 0 ;;
             unpriority) shift || true; ipc_open notifications unpriorityApp "${1:-}"; exit 0 ;;
             rules)
-                f="$HOME/.config/quickshell/bar.json"
+                f="$HOME/.config/quickshell/config/bar.json"
                 [ -f "$f" ] || { echo "No notification rules."; exit 0; }
                 if command -v jq >/dev/null 2>&1; then
                     jq -r '"blocked:  " + ((.notif.blocked // []) | join(", ")),

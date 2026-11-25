@@ -46,7 +46,7 @@ Item {
 
     FileView {
         id: wallpaperFile
-        path: Quickshell.shellPath("../current-wallpaper.txt")
+        path: Quickshell.shellPath("../config/current-wallpaper.txt")
         watchChanges: true
         printErrors: false
         // watchChanges only emits fileChanged — without reload() the text stays stale

@@ -26,7 +26,7 @@ starts the dock if it is not running, and flips the state file if it is.
     ├── DockItem.qml          # app icon + M3 active indicator + tooltip
     ├── DockLauncherButton.qml
     ├── DockMenu.qml          # M3 context menu (8dp, state-layer rows)
-    ├── DockSettings.qml      # config singleton (~/.config/quickshell-dock/config.json)
+    ├── DockSettings.qml      # config singleton (~/.config/quickshell/config/dock.json)
     ├── DockSettingsWindow.qml
     ├── DockSwitch.qml        # M3 switch
     ├── DockTheme.qml         # M3 color roles, watches the colors file
@@ -64,7 +64,7 @@ qs -p ~/Dotfiles/quickshell/dock ipc call dock <function>
 ## Colors (Material 3)
 ## Config
 
-`~/.config/quickshell-dock/config.json` is created on first start and merged
+`~/.config/quickshell/config/dock.json` is created on first start and merged
 over the built-in defaults (`DockApp/config.json` documents every key). Only
 the values you want to change need to be there. The dock writes `enabled`,
 `autohide` and the pinned list back into it (right-click an icon → Pin to Dock).

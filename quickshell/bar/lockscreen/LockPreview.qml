@@ -76,7 +76,7 @@ Item {
     ]
 
     FileView {
-        path: Quickshell.shellPath("../current-wallpaper.txt")
+        path: Quickshell.shellPath("../config/current-wallpaper.txt")
         watchChanges: true
         printErrors: false
         onFileChanged: reload()

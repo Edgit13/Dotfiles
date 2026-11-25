@@ -6,7 +6,7 @@ import QtQuick
 Singleton {
     id: root
     readonly property string home: Quickshell.env("HOME")
-    readonly property string dir: home + "/.config/quickshell"
+    readonly property string dir: home + "/.config/quickshell/config"
 
     // ---- UI-facing schema (nested by category, keeps the pages simple) ----
     readonly property var schema: ({

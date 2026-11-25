@@ -14,7 +14,7 @@
   - **пошук** по всіх налаштуваннях одночасно
   - кожен контрол має ↺-скидання на заводське значення
   - **пресети**: вбудований immutable Default + користувацькі (create/apply/rename/delete/export/import)
-  - усі зміни — живі (без перезапуску), persist у `~/.config/quickshell/settings.json`
+  - усі зміни — живі (без перезапуску), persist у `~/.config/quickshell/config/settings.json`
 - **Dashboard** (Super+D / `qs ipc call dashboard toggle`) — годинник, гучність (Pipewire), яскравість, батарея, швидкі тогли (Wi-Fi/Bluetooth), **swaync** (панель + DND), **календар із тасами на день і час**
 - **Task Manager** (`qs ipc call tasks toggle`) — папки з тасами (бекенд `edots/task-manager/core.py`), **utimer** (таймер зі сповіщенням через swaync), **upkg** (пакети через термінал)
 - **Blur** — реальний, через `blur_layer`/`blur_params_radius` у конфігі MangoWM (hot-reload)

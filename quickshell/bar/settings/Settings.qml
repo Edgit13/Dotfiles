@@ -7,7 +7,7 @@ import QtQuick
 Singleton {
     id: root
 
-    readonly property string base: Quickshell.env("HOME") + "/.config/quickshell/"
+    readonly property string base: Quickshell.env("HOME") + "/.config/quickshell/config/"
 
     property var data: ({})
     property var _raw: ({})

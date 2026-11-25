@@ -20,7 +20,7 @@ Search order (first match for an id wins):
   1. ``~/.config/edots/plugins``       — user plugins
   2. ``<quickshell>/bar/plugins``      — bundled examples
 
-State lives in ``~/.config/quickshell/plugins.json``::
+State lives in ``~/.config/quickshell/config/plugins.json``::
 
     { "enabled": { "world-clock": true } }
 
@@ -47,7 +47,7 @@ from pathlib import Path
 
 HOME = Path.home()
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or (HOME / ".config")).expanduser()
-STATE_FILE = CONFIG / "quickshell" / "plugins.json"
+STATE_FILE = CONFIG / "quickshell" / "config" / "plugins.json"
 USER_DIR = CONFIG / "edots" / "plugins"
 BUNDLED_DIR = Path(__file__).resolve().parent.parent / "plugins"
 

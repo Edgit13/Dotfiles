@@ -9,7 +9,7 @@ import QtQuick
 //
 // Шари:
 //   Defaults.values  — НЕЗМІННІ заводські значення (Defaults.qml);
-//   Config.current   — жива персистентна копія (~/.config/quickshell/settings.json);
+//   Config.current   — жива персистентна копія (~/.config/quickshell/config/settings.json);
 //   Presets          — поверх цього (Presets.qml, Phase 14 UI).
 //
 // API:
@@ -35,7 +35,15 @@ import QtQuick
 Singleton {
     id: root
 
-    readonly property string configPath: Quickshell.env("HOME") + "/.config/quickshell/settings.json"
+    readonly property string configPath: Quickshell.env("HOME") + "/.config/quickshell/config/settings.json"
+
+    // Everything the bar persists lives in one folder. It normally exists
+    // because the repo ships it, but a home-manager/Nix install links only
+    // bar/ and scripts/ — create it before the first save.
+    Process {
+        command: ["mkdir", "-p", Quickshell.env("HOME") + "/.config/quickshell/config"]
+        Component.onCompleted: running = true
+    }
 
     // Структурна гарантія: defaults живуть у Defaults.qml (readonly).
     readonly property var defaults: Defaults.values
