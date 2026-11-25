@@ -13,7 +13,7 @@ A minimal and functional **MangoWM** + **Quickshell** config.
   - **search** across all settings at once
   - every control has a ↺ reset-to-default
   - **presets**: built-in immutable Default + user presets (create/apply/rename/delete/export/import)
-  - all changes are live (no restart), persisted to `~/.config/quickshell/settings.json`
+  - all changes are live (no restart), persisted to `~/.config/quickshell/config/settings.json`
 - **Dashboard** (Super+D / `qs ipc call dashboard toggle`) — clock, volume (Pipewire), brightness, battery, quick toggles (Wi-Fi/Bluetooth), **swaync** (panel + DND), **calendar with per-day timed tasks**
 - **Task Manager** (`qs ipc call tasks toggle`) — folder-based tasks (backend `edots/task-manager/core.py`), **utimer** (background timer with swaync notification), **upkg** (packages via terminal)
 - **Blur** — real, via `blur_layer`/`blur_params_radius` in MangoWM config (hot-reload)

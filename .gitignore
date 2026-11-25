@@ -45,19 +45,22 @@ __pycache__/
 .DS_Store
 *.swp
 *~
-# runtime-generated colors (matugen/wallcolors)
-quickshell/colors.json
-quickshell/current-wallpaper.txt
-quickshell/audio-studio.json
-quickshell/settings.json
-quickshell/capture.json
-quickshell/nightlight.json
-quickshell/updates.json
-quickshell/plugins.json
-quickshell/per-app-audio.json
-quickshell/tasks.json
-quickshell/active-preset
-quickshell/presets/
+# runtime-generated colors (matugen/wallcolors) and per-user bar state
+quickshell/config/colors.json
+quickshell/config/current-wallpaper.txt
+quickshell/config/audio-studio.json
+quickshell/config/settings.json
+quickshell/config/capture.json
+quickshell/config/session.json
+quickshell/config/nightlight.json
+quickshell/config/updates.json
+quickshell/config/plugins.json
+quickshell/config/per-app-audio.json
+quickshell/config/tasks.json
+quickshell/config/dock.json
+quickshell/config/active-preset
+quickshell/config/presets/
+quickshell/config/.old/
 quickshell/faceid/
 kitty/kitty-colors.conf
 ghostty/ghostty-colors.conf

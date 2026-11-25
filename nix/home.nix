@@ -1,7 +1,7 @@
 # home.nix — home-manager частина Edots: dotfiles з репозиторію + user-пакети.
 #
-# ВАЖЛИВО: runtime-файли (~/.config/quickshell/{colors.json,settings.json,
-# tasks.json,active-preset,presets/}) НЕ лінкуємо — їх пише shell/matugen.
+# ВАЖЛИВО: runtime-файли (~/.config/quickshell/config/*.json,
+# config/active-preset, config/presets/) НЕ лінкуємо — їх пише shell/matugen.
 # Все інше — symlink на робочу копію репо: правки одразу живі.
 { config, lib, pkgs, ... }:
 
@@ -19,7 +19,7 @@ in
     # --- Quickshell (бар + Settings/Dashboard/TaskManager) ---
     xdg.configFile."quickshell/bar".source = repo + "/quickshell/bar";
     xdg.configFile."quickshell/scripts".source = repo + "/quickshell/scripts";
-    # colors.json / settings.json / tasks.json / presets/ — НЕ керуємо (runtime).
+    # colors.json / settings.json / tasks.json / config/ — НЕ керуємо (runtime).
 
     # --- MangoWM (усі conf; blur-рядки дописує CompositorFx — див. README) ---
     xdg.configFile."mango".source = repo + "/mango";

@@ -11,12 +11,12 @@ import Qt.labs.folderlistmodel
 // Модель:
 //   "Default" — віртуальний; файлу немає; apply() = Config.resetAll().
 //               Неможливо перезаписати/видалити (isReserved).
-//   "Custom"  — поточний робочий стан (~/.config/quickshell/settings.json);
+//   "Custom"  — поточний робочий стан (~/.config/quickshell/config/settings.json);
 //               apply("Custom") просто позначає, що правки йдуть у live-стан.
-//   <інші>    — файли ~/.config/quickshell/presets/<name>.json,
+//   <інші>    — файли ~/.config/quickshell/config/presets/<name>.json,
 //               create / rename / delete / export / import.
 //
-// Ім'я активного пресета зберігається у ~/.config/quickshell/active-preset
+// Ім'я активного пресета зберігається у ~/.config/quickshell/config/active-preset
 // (той самий state-file патерн, що й GameModeState тощо).
 //
 // UI (список, кнопки, діалоги) — Phase 14. Тут лише API, яким UI скористається.
@@ -25,8 +25,8 @@ import Qt.labs.folderlistmodel
 Singleton {
     id: root
 
-    readonly property string presetDir: Quickshell.env("HOME") + "/.config/quickshell/presets"
-    readonly property string activePath: Quickshell.env("HOME") + "/.config/quickshell/active-preset"
+    readonly property string presetDir: Quickshell.env("HOME") + "/.config/quickshell/config/presets"
+    readonly property string activePath: Quickshell.env("HOME") + "/.config/quickshell/config/active-preset"
 
     property string active: "Custom"
 

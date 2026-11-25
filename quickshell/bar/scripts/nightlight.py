@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """nightlight.py — Edots night light.
 
-Reads ~/.config/quickshell/nightlight.json (written by Settings) and applies
+Reads ~/.config/quickshell/config/nightlight.json (written by Settings) and applies
 the colour temperature with gammastep.
 
 gammastep must keep running to hold the wlroots gamma-control object: when the
@@ -25,7 +25,7 @@ import subprocess
 import sys
 import time
 
-CONF = os.path.expanduser("~/.config/quickshell/nightlight.json")
+CONF = os.path.expanduser("~/.config/quickshell/config/nightlight.json")
 STATE = os.path.expanduser("~/.cache/quickshell/nightlight.state")
 PID = os.path.expanduser("~/.cache/quickshell/nightlight.pid")
 LOG = os.path.expanduser("~/.cache/quickshell/nightlight.log")

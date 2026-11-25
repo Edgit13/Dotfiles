@@ -26,10 +26,10 @@ MANGO_SWAYLOCK_COLORS = MANGO_DIR / "swaylock" / "colors.conf"
 SWAYLOCK_TARGET_WALLPAPER = CONFIG / "swaylock" / "current-wallpaper"
 KITTY_COLORS_CONF = CONFIG / "kitty" / "kitty-colors.conf"
 GHOSTTY_COLORS_CONF = CONFIG / "ghostty" / "ghostty-colors.conf"
-QUICKSHELL_COLORS_JSON = CONFIG / "quickshell" / "colors.json"
-QUICKSHELL_THEME_JSON = CONFIG / "quickshell" / "theme.json"
-QUICKSHELL_WALLPAPER_FILE = CONFIG / "quickshell" / "current-wallpaper.txt"
-DOCK_COLORS_JSON = CONFIG / "quickshell" / "dock-colors.json"
+QUICKSHELL_COLORS_JSON = CONFIG / "quickshell" / "config" / "colors.json"
+QUICKSHELL_THEME_JSON = CONFIG / "quickshell" / "config" / "theme.json"
+QUICKSHELL_WALLPAPER_FILE = CONFIG / "quickshell" / "config" / "current-wallpaper.txt"
+DOCK_COLORS_JSON = CONFIG / "quickshell" / "config" / "dock-colors.json"
 ROFI_COLORS_RASI = CONFIG / "rofi" / "colors.rasi"
 SWAYNC_COLORS_CSS = CONFIG / "swaync" / "colors.css"
 GTK4_COLORS_CSS = CONFIG / "gtk-4.0" / "gtk-colors.css"
@@ -158,7 +158,7 @@ GNOME_ACCENTS = {
 
 
 def read_theme_setting(key: str, fallback):
-    """Read one value from ~/.config/quickshell/theme.json (Settings → Appearance)."""
+    """Read one value from ~/.config/quickshell/config/theme.json (Settings → Appearance)."""
     try:
         data = json.loads(QUICKSHELL_THEME_JSON.read_text(encoding="utf-8"))
         value = data.get(key)

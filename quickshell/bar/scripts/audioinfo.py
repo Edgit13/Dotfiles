@@ -11,7 +11,7 @@ Commands
   sinks                    print available sinks (human readable)
 
 Devices and streams come from `pactl`. Per-app output routes live in
-<XDG_CONFIG_HOME>/quickshell/per-app-audio.json:
+<XDG_CONFIG_HOME>/quickshell/config/per-app-audio.json:
 
     { "routes": { "org.mozilla.firefox": "alsa_output.pci-...analog-stereo" } }
 
@@ -30,7 +30,7 @@ import sys
 from pathlib import Path
 
 CONFIG_HOME = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
-STATE_FILE = CONFIG_HOME / "quickshell" / "per-app-audio.json"
+STATE_FILE = CONFIG_HOME / "quickshell" / "config" / "per-app-audio.json"
 
 AUTO_VALUES = {"auto", "default", "follow", "off", ""}
 

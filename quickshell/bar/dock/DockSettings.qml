@@ -14,7 +14,7 @@ Singleton {
 
     // One settings file:
     //
-    //   ~/.config/quickshell-dock/config.json
+    //   ~/.config/quickshell/config/dock.json
     //
     // It is created (empty) on first start if it does not exist yet. The file
     // is merged over the built-in defaults, so a partial or entirely empty
@@ -70,7 +70,7 @@ Singleton {
 
     FileView {
         id: settingsFile
-        path: Quickshell.env("HOME") + "/.config/quickshell-dock/config.json"
+        path: Quickshell.env("HOME") + "/.config/quickshell/config/dock.json"
         blockLoading: true
         printErrors: false
         // `ready` is set last, after the values are in place: it releases
@@ -90,12 +90,12 @@ Singleton {
         }
     }
 
-    // Creates ~/.config/quickshell-dock/config.json (and its directory) when
+    // Creates ~/.config/quickshell/config/dock.json (and its directory) when
     // it is missing, as an empty document for the user to fill.
     Process {
         id: seedProc
         command: ["bash", "-c",
-            'd="$HOME/.config/quickshell-dock"; f="$d/config.json";'
+            'd="$HOME/.config/quickshell/config"; f="$d/dock.json";'
             + ' mkdir -p "$d" || exit 1;'
             + ' [ -f "$f" ] || printf "{\\n}\\n" > "$f"']
         onExited: settingsFile.reload()
@@ -211,7 +211,7 @@ Singleton {
     // quotes in it cannot break the fallback logic.
     function editConfig(): void {
         Quickshell.execDetached(["bash", "-c",
-            'f="$HOME/.config/quickshell-dock/config.json"; c="${1/#\\~/$HOME}";'
+            'f="$HOME/.config/quickshell/config/dock.json"; c="${1/#\\~/$HOME}";'
             + ' if [ -n "$c" ] && command -v "${c%% *}" >/dev/null 2>&1;'
             + ' then eval "$c \\"\\$f\\""; else exec xdg-open "$f"; fi',
             "dock-edit", root.settings.dock.editorCommand || ""])

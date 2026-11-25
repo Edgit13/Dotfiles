@@ -13,7 +13,7 @@ Singleton {
     property var data: ({})
     FileView {
         id: colorsFile
-        path: Quickshell.env("HOME") + "/.config/quickshell/colors.json"
+        path: Quickshell.env("HOME") + "/.config/quickshell/config/colors.json"
         watchChanges: true
         onFileChanged: reload()
         onTextChanged: md.parse()

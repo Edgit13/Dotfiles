@@ -359,7 +359,7 @@ edots app-audio apply                  # re-apply saved routes now
 
 Routes are keyed by application id (falling back to the process binary), so
 they survive restarts and changing stream indexes, and live in
-`~/.config/quickshell/per-app-audio.json`. WirePlumber still handles per-app
+`~/.config/quickshell/config/per-app-audio.json`. WirePlumber still handles per-app
 volume restoration; Edots only adds explicit output pins.
 
 <br>
@@ -410,7 +410,7 @@ edots faceid remove    # forget the saved face
 ```
 
 Then enable **Settings → Lock screen → Face ID unlock** (or set
-`"faceUnlock": true` in `~/.config/quickshell/lockscreen.json`). When the lock
+`"faceUnlock": true` in `~/.config/quickshell/config/lockscreen.json`). When the lock
 screen opens it scans once; if you are not in frame it tries twice more. Tap the
 Face ID chip to scan again. A correct password always unlocks — Face ID only
 adds a way in.
@@ -432,8 +432,8 @@ One palette, many consumers. `wallcolors.py` (matugen plus custom HSL rules) wri
 
 | File | Consumer |
 |---|---|
-| `~/.config/quickshell/colors.json` | bar, lock screen, settings |
-| `~/.config/quickshell/dock-colors.json` | dock |
+| `~/.config/quickshell/config/colors.json` | bar, lock screen, settings |
+| `~/.config/quickshell/config/dock-colors.json` | dock |
 | `~/.config/mango/colors.json` | bar (duplicate) |
 | `~/.config/mango/swaylock/colors.conf` | swaylock (legacy) |
 | `~/.config/{kitty,ghostty}/*-colors.conf` | terminals |
@@ -488,6 +488,8 @@ quickshell/bar/               # the shell
 ├── scripts/                  # gamemode.sh, wallpaper_color_index.py, audioinfo.py, plugins.py, displayctl.py, sessionidle.py, faceid.py, nightlight.py, updatecheck.py
 └── tools/                    # mango-probe.sh
 
+quickshell/config/            # per-user bar state: settings, palette, plugins, presets
+
 mango/                        # MangoWM config (binds, rules, animations, swayidle, scripts)
 edots/                        # CLI tools: edots, task-manager, tool-manager (upkg, utimer)
 docs/                         # static docs site (GitHub Pages)
@@ -497,6 +499,25 @@ fish/ ghostty/ kitty/ gtk-3.0/ gtk-4.0/ firefox/ rofi/ nvim/
 install.sh  sync.sh           # bootstrap and symlink manager
 Makefile  CHANGELOG.md        # tasks and release notes
 ```
+
+### Where settings live
+
+Every piece of bar state is in one folder, `~/.config/quickshell/config/`:
+
+| File | Contents |
+|---|---|
+| `settings.json` | the live settings document (`Config.qml`, presets) |
+| `theme.json` `bar.json` `clock.json` `monitor.json` `widgets.json` | Settings → Appearance / Bar / Clock / Monitors / Modules |
+| `lockscreen.json` `session.json` `capture.json` `nightlight.json` `updates.json` `general.json` | the matching Settings pages |
+| `colors.json` `dock-colors.json` `current-wallpaper.txt` | palette and wallpaper written by `wallcolors.py` |
+| `dock.json` | dock settings (was `~/.config/quickshell-dock/config.json`) |
+| `plugins.json` `per-app-audio.json` `audio-studio.json` | runtime state of Plugins / per-app audio / Audio Studio |
+| `presets/` `active-preset` | saved settings presets |
+
+Older versions kept these files directly in `~/.config/quickshell/`. `sync.sh`
+(and therefore `install.sh`) migrates them automatically — the newer copy wins
+and the other one is archived under `config/.old/`. `edots doctor` warns if a
+legacy file is still lying around.
 
 <br>
 

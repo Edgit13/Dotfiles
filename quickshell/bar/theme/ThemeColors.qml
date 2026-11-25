@@ -17,7 +17,7 @@ Singleton {
     readonly property bool useWall: ThemeSettings.dynamicColor && hasWall && !ThemeSettings.nothing
 
     FileView {
-        path: Quickshell.env("HOME") + "/.config/quickshell/colors.json"
+        path: Quickshell.env("HOME") + "/.config/quickshell/config/colors.json"
         watchChanges: true
         printErrors: false
         onFileChanged: reload()

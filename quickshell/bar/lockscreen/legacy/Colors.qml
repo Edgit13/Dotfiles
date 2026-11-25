@@ -11,7 +11,7 @@ import Quickshell.Io
 // Clipboard/Wallpaper/Settings — усього, що досі сидить на старій темі (Md/Colors), а не
 // на новій Theme-системі.
 //
-// Читає ~/.config/quickshell/colors.json (той самий файл, що вже live-оновлює нову тему
+// Читає ~/.config/quickshell/config/colors.json (той самий файл, що вже live-оновлює нову тему
 // в theme/ThemeColors.qml) — окремим FileView, а не через ThemeColors, щоб не тягнути
 // залежність нової теми в старий код, який рано чи пізно піде під ніж разом з цими Surface.
 Singleton {
@@ -59,7 +59,7 @@ Singleton {
     readonly property string monoFont: nothing ? _pick(["Lettera Mono", "Lettera Mono LL", "Space Mono", "JetBrainsMono Nerd Font", "JetBrains Mono", "monospace"]) : "SF Mono"
 
     FileView {
-        path: Quickshell.env("HOME") + "/.config/quickshell/colors.json"
+        path: Quickshell.env("HOME") + "/.config/quickshell/config/colors.json"
         watchChanges: true
         printErrors: false
         onFileChanged: reload()

@@ -45,9 +45,8 @@ targets=()
 add() { if [ -e "$CONFIG/$1" ]; then targets+=("$1"); fi; }
 
 # Shell state (small, and the part people actually lose)
-for f in quickshell/*.json quickshell/active-preset quickshell/presets; do
-    add "$f"
-done
+add quickshell/config
+add quickshell-dock   # legacy location, kept for older installs
 # Window manager + session
 add mango
 add systemd/user

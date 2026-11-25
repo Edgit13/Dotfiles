@@ -25,7 +25,7 @@
 
 ## Налаштування
 
-`~/.config/quickshell/capture.json` (Settings → Capture & recording):
+`~/.config/quickshell/config/capture.json` (Settings → Capture & recording):
 
 - `ocrLang` — eng / ukr / rus (потрібні відповідні `tesseract-data-*`)
 - `ocrSingleLine`, `ocrRaw`, `ocrNotify`
@@ -37,5 +37,5 @@
 `grim`, `slurp`, `imagemagick` (`magick`), `wl-clipboard`, `tesseract`
 (+ мовні дані), `wf-recorder`, `libnotify`, `xdg-utils`.
 
-Кольори оверлея беруться з `~/.config/quickshell/colors.json` через тему бару,
+Кольори оверлея беруться з `~/.config/quickshell/config/colors.json` через тему бару,
 тож зміна шпалер автоматично перефарбовує і screentool.
