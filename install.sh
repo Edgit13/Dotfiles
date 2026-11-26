@@ -2024,6 +2024,7 @@ if [ "$DRY" = 1 ]; then
 else
   kv "Report" "$STATE_DIR/install-report.json"
   kv "Hardware" "$STATE_DIR/hardware.json"
+  [ -f "$STATE_DIR/config-profile.json" ] && kv "Configs" "$STATE_DIR/config-profile.json"
 fi
 [ -n "${LOG_FILE:-}" ] && kv "Log" "$STATE_DIR/latest.log"
 hr

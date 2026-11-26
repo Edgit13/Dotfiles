@@ -158,6 +158,18 @@ PY
     fi
 fi
 
+section "Tests"
+if ! command -v python3 >/dev/null 2>&1; then
+    warn "python3 is not installed — skipping tests"
+elif [ ! -f tools/test_genconfig.py ]; then
+    warn "tools/test_genconfig.py missing — skipping tests"
+elif out="$(python3 tools/test_genconfig.py 2>&1)"; then
+    ok "config generator"
+else
+    printf '%s\n' "$out"
+    err "config generator tests failed"
+fi
+
 printf '\n'
 if [ "$fail" -eq 0 ]; then
     printf '\033[32mAll checks passed\033[0m (%d files)\n' "$count"

@@ -123,6 +123,19 @@ cmd_install() {
   fi
 
   echo
+  echo "── generated configs ──"
+  if [ "${EDOTS_NO_CONFIG_GEN:-0}" = "1" ]; then
+    dim "skipped (EDOTS_NO_CONFIG_GEN=1)"
+  elif [ "$DRY_RUN" = "1" ]; then
+    dim "DRY: create missing bar configs from the hardware profile"
+  elif [ -f "$REPO_DIR/edots/bin/genconfig.py" ] && command -v python3 >/dev/null; then
+    python3 "$REPO_DIR/edots/bin/genconfig.py" generate --quiet \
+      || warn "config generation failed (run: edots config status)"
+  else
+    warn "genconfig.py or python3 missing — configs will use the built-in defaults"
+  fi
+
+  echo
   echo "── systemd user units ──"
   run mkdir -p "$SYSTEMD_HOME"
   for pair in "${FILE_LINKS[@]}"; do
