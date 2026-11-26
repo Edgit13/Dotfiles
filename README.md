@@ -219,6 +219,25 @@ Every run writes a log and two JSON files for the bar and a future assistant:
 `edots hardware [--json]` prints the current profile at any time, and
 `edots doctor --json` gives the structured health report.
 
+The bar's own files are generated from that same profile instead of being
+copied from the author's machine:
+
+```sh
+edots config                  # profile, display, locale and missing files
+edots config explain          # why every value was chosen
+edots config generate         # create missing files (never overwrites yours)
+edots config generate --update # add new keys, keep your values
+edots config generate --force  # replace generated files, with a backup
+```
+
+It reads the CPU/GPU/RAM/battery/VM profile, `wlr-randr` (resolution, scale,
+physical size), the locale and the installed terminal/browser/file manager.
+A 4 GB laptop gets a light pill bar, reduce motion, no desktop widgets and a
+smaller watchdog; a 32 GB desktop gets a full bar, a dock, desktop widgets and
+VA-API recording when the GPU supports it. Every choice is recorded in
+`~/.local/state/edots/config-profile.json`, and `--force` backs up old files to
+`~/.local/state/edots/config-backups/<timestamp>/`.
+
 ### Wallpaper color index
 
 The color filter in the wallpaper selector needs a scan (and a rescan after adding wallpapers).
@@ -325,6 +344,7 @@ edots faceid             # Face ID status; setup|enroll|test|remove
 edots reload             # restart the bar
 edots doctor             # health check (--json for scripts)
 edots hardware           # CPU, GPU, memory, disk and tuning (--json)
+edots config             # generated config state (generate/explain/print)
 ```
 
 For raw Quickshell IPC, use `edots ipc <target> <function>` or call `qs` directly:
@@ -506,7 +526,7 @@ Every piece of bar state is in one folder, `~/.config/quickshell/config/`:
 
 | File | Contents |
 |---|---|
-| `settings.json` | the live settings document (`Config.qml`, presets) |
+| `settings.json` | legacy live document, created by `Config.qml` on first start |
 | `theme.json` `bar.json` `clock.json` `monitor.json` `widgets.json` | Settings → Appearance / Bar / Clock / Monitors / Modules |
 | `lockscreen.json` `session.json` `capture.json` `nightlight.json` `updates.json` `general.json` | the matching Settings pages |
 | `colors.json` `dock-colors.json` `current-wallpaper.txt` | palette and wallpaper written by `wallcolors.py` |
@@ -514,10 +534,16 @@ Every piece of bar state is in one folder, `~/.config/quickshell/config/`:
 | `plugins.json` `per-app-audio.json` `audio-studio.json` | runtime state of Plugins / per-app audio / Audio Studio |
 | `presets/` `active-preset` | saved settings presets |
 
+These files are **per-machine state and ignored by git**. A fresh clone gets no
+personal values: `sync.sh` (and therefore `install.sh`) runs
+`edots config generate`, which creates the missing files from the hardware.
+Existing files are never overwritten — use `--update` for new keys or `--force`
+for a full reset (with a backup). The folder ships only `README.md`.
+
 Older versions kept these files directly in `~/.config/quickshell/`. `sync.sh`
-(and therefore `install.sh`) migrates them automatically — the newer copy wins
-and the other one is archived under `config/.old/`. `edots doctor` warns if a
-legacy file is still lying around.
+migrates them automatically — the newer copy wins and the other one is archived
+under `config/.old/`. `edots doctor` warns if a legacy file is still lying
+around.
 
 <br>
 

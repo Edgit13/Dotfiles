@@ -110,7 +110,8 @@ cd ~/Dotfiles
           <li>Installs packages from pacman and the AUR, bootstrapping <code>yay</code> when needed —
               including the hardware packages the profile selected.</li>
           <li>Installs Google Sans Flex.</li>
-          <li>Runs <code>./sync.sh install</code> — symlinks configs into <code>~/.config</code> and installs the <code>edots</code> command.</li>
+          <li>Runs <code>./sync.sh install</code> — symlinks configs into <code>~/.config</code>, installs the <code>edots</code> command, and runs
+              <code>edots config generate</code> to create the bar settings from this machine's profile.</li>
           <li>Applies tuning: zram when RAM is tight, swappiness, I/O scheduler per disk type, TRIM,
               power profiles, Bluetooth only with an adapter, and NVIDIA Wayland options when relevant.</li>
           <li>Sets <strong>fish</strong> as the login shell (<code>chsh</code>, adding it to <code>/etc/shells</code> when needed).</li>
@@ -121,8 +122,9 @@ cd ~/Dotfiles
           <li>Links the Firefox chrome files into the profile Firefox actually launches.</li>
         </ol>
         <p>Every run writes a transcript to <code>~/.local/state/edots/install-&lt;timestamp&gt;.log</code>
-          and two JSON files: <code>install-report.json</code> (mode, packages, failures, tweaks) and
-          <code>hardware.json</code> (CPU/GPU/RAM/disk, UI tier, local-model fit).</p>
+          and JSON files: <code>install-report.json</code> (mode, packages, failures, tweaks),
+          <code>hardware.json</code> (CPU/GPU/RAM/disk, UI tier, local-model fit) and
+          <code>config-profile.json</code> (which config values were generated and why).</p>
       </div>
 
       <div class="note">
@@ -140,6 +142,8 @@ cd ~/Dotfiles
         <pre><code>edots reload          # restart the bar
 edots doctor          # packages, fonts, symlinks, services, palette
 edots hardware        # CPU, GPU, memory, disk and tuning (--json)
+edots config          # generated config profile and missing files
+edots config explain  # why each hardware-derived value was chosen
 edots settings        # open Settings (Super+A)</code></pre>
         <p><code>edots doctor</code> verifies packages, fonts, config symlinks, the running bar,
           systemd services, the palette and the Firefox chrome. Both it and

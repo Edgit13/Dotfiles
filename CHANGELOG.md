@@ -10,6 +10,19 @@ Releases are tagged `vX.Y.Z`. Run `./tools/release.sh X.Y.Z` to cut one.
 
 ### Added
 
+- Hardware-aware config generator: `edots config generate` creates
+  `theme.json`, `bar.json`, `clock.json`, `monitor.json`, `widgets.json`,
+  `lockscreen.json`, `session.json`, `capture.json`, `nightlight.json`,
+  `updates.json`, `general.json` and `dock.json` from the detected CPU/GPU/RAM,
+  battery/VM form factor, display resolution and scale, physical panel size,
+  locale and installed apps. A 4 GB laptop gets a light pill bar, reduce motion,
+  no desktop widgets and a small watchdog; a large desktop gets a full bar, the
+  dock, widgets and VA-API recording when available. `--update` only adds new
+  keys, `--force` replaces generated files with an automatic backup under
+  `~/.local/state/edots/config-backups/`, and `edots config explain` documents
+  every choice. `sync.sh`/`install.sh` run the safe create-only mode on fresh
+  installs. The live files are now git-ignored per-machine state instead of
+  tracked personal values. Covered by `tools/test_genconfig.py`.
 - Bar state now lives in one folder: `~/.config/quickshell/config/` holds every
   settings document, the generated palette (`colors.json`, `dock-colors.json`),
   the current wallpaper, presets and runtime state (plugins, per-app audio,
