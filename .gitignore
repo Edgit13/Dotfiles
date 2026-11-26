@@ -45,22 +45,10 @@ __pycache__/
 .DS_Store
 *.swp
 *~
-# runtime-generated colors (matugen/wallcolors) and per-user bar state
-quickshell/config/colors.json
-quickshell/config/current-wallpaper.txt
-quickshell/config/audio-studio.json
-quickshell/config/settings.json
-quickshell/config/capture.json
-quickshell/config/session.json
-quickshell/config/nightlight.json
-quickshell/config/updates.json
-quickshell/config/plugins.json
-quickshell/config/per-app-audio.json
-quickshell/config/tasks.json
-quickshell/config/dock.json
-quickshell/config/active-preset
-quickshell/config/presets/
-quickshell/config/.old/
+# Per-user bar state. It is generated on each machine by `edots config
+# generate` (and by sync.sh/install.sh), so it never belongs in git.
+quickshell/config/*
+!quickshell/config/README.md
 quickshell/faceid/
 kitty/kitty-colors.conf
 ghostty/ghostty-colors.conf

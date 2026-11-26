@@ -1,9 +1,0 @@
-{
-  "cpuLimit": 90,
-  "memLimit": 0,
-  "shellMemLimit": 0,
-  "whitelist": "Main, java, REPO.exe, steam, fossilize_repla, filmcraft, qemu-system-x86, wf-recorder",
-  "scope": "system",
-  "shellCpuLimit": 25,
-  "enabled": true
-}
