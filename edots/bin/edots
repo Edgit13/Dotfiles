@@ -26,6 +26,7 @@ PLUGIN_HELPER="$HOME/.config/quickshell/bar/scripts/plugins.py"
 AUDIO_HELPER="$HOME/.config/quickshell/bar/scripts/audioinfo.py"
 [ -f "$AUDIO_HELPER" ] || AUDIO_HELPER="$REPO_DIR/quickshell/bar/scripts/audioinfo.py"
 HARDWARE_HELPER="$REPO_DIR/edots/bin/hardware.py"
+CONFIG_HELPER="$REPO_DIR/edots/bin/genconfig.py"
 THEME_HELPER="$HOME/.config/mango/scripts/wallcolors.py"
 [ -f "$THEME_HELPER" ] || THEME_HELPER="$REPO_DIR/mango/scripts/wallcolors.py"
 SESSION_HELPER="$HOME/.config/quickshell/bar/scripts/sessionidle.py"
@@ -261,6 +262,14 @@ cmd_doctor() {
     else
         dwarn "config folder missing: $cfgdir — rerun sync.sh or install.sh"
     fi
+    local profile="${XDG_STATE_HOME:-$HOME/.local/state}/edots/config-profile.json"
+    if [ -f "$profile" ]; then
+        local profile_line
+        profile_line="$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d.get("profile","?"), d.get("lastRun","?"))' "$profile" 2>/dev/null || true)"
+        dok "hardware configs: ${profile_line:-generated} ($profile)"
+    else
+        dwarn "configs were not generated from hardware — run: edots config generate"
+    fi
     local legacy_cfg
     legacy_cfg="$(find -H "$HOME/.config/quickshell" -maxdepth 1 -type f \
         \( -name '*.json' -o -name 'current-wallpaper.txt' \) -print -quit 2>/dev/null)"
@@ -410,6 +419,9 @@ ${C_BOLD}System${C_OFF}
   edots suspend               lock, then suspend           (Super+F3)
   edots reload                restart the bar shell        (Super+Shift+R)
   edots hardware [--json]     CPU, GPU, memory, disk and tuning profile
+  edots config [status]       detected profile and generated config state
+  edots config generate       create missing configs (--update / --force / --dry-run)
+  edots config explain        why each hardware-derived value was chosen
   edots doctor [--json]      check packages, fonts, links, services
   edots ipc <target> <fn>     raw Quickshell IPC passthrough
 
@@ -449,7 +461,7 @@ case "$cmd" in
     power)                 ipc_open pill togglePower ;;
     binds|keys|shortcuts)  ipc_open pill toggleBinds ;;
 
-    settings|config)       ipc_open settingsapp toggle ;;
+    settings|settingsapp)  ipc_open settingsapp toggle ;;
     dashboard|dash)        ipc_open dashboard toggle ;;
     tasks)                 ipc_open tasks toggle ;;
     screenshot|snip|capture)
@@ -686,6 +698,25 @@ case "$cmd" in
     hardware|hw)
         [ -f "$HARDWARE_HELPER" ] || die "hardware.py not found: $HARDWARE_HELPER"
         exec python3 "$HARDWARE_HELPER" "$@"
+        ;;
+    config|configs)
+        [ -f "$CONFIG_HELPER" ] || die "genconfig.py not found: $CONFIG_HELPER"
+        action="${1:-status}"
+        case "$action" in
+            generate|gen|apply) sub="generate" ;;
+            status)             sub="status" ;;
+            explain|why)        sub="explain" ;;
+            print|show)         sub="print" ;;
+            -*)                 sub="status" ;;
+            *)                  die "unknown config action: $action (try: status, generate, explain, print)" ;;
+        esac
+        # status accepts flags directly (`edots config --json`); every other
+        # action consumes its name and forwards the rest to the helper.
+        case "$action" in
+            -*) ;;
+            *) [ "$#" -gt 0 ] && shift ;;
+        esac
+        exec python3 "$CONFIG_HELPER" "$sub" "$@"
         ;;
     ipc)
         [ "$#" -ge 2 ] || die "usage: edots ipc <target> <function> [args...]"
