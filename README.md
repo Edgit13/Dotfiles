@@ -9,11 +9,11 @@
 # Edots
 
 **A MangoWM + Quickshell rice by [Nook](https://github.com/Edgit13)**
-Two designs — **Material 3 Expressive** and **Nothing** — one palette from your wallpaper.
+Three designs — **Material 3 Expressive**, **Nothing** and **Linear** — one palette from your wallpaper.
 
 [![Wayland](https://img.shields.io/badge/Wayland-MangoWM-6B4EBA?style=flat-square&logo=wayland&logoColor=F4F1EA)](https://github.com/DreamMaoMao/mangowc)
 [![Quickshell](https://img.shields.io/badge/Shell-Quickshell-E01B24?style=flat-square)](https://quickshell.org)
-[![Design](https://img.shields.io/badge/Design-Material%203%20%7C%20Nothing-CDBFF0?style=flat-square&labelColor=1a1a1a)](https://github.com/Edgit13/Dotfiles)
+[![Design](https://img.shields.io/badge/Design-Material%203%20%7C%20Nothing%20%7C%20Linear-CDBFF0?style=flat-square&labelColor=1a1a1a)](https://github.com/Edgit13/Dotfiles)
 [![License](https://img.shields.io/badge/License-MIT-000000?style=flat-square)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/Edgit13/Dotfiles?style=flat-square&color=6B4EBA&label=stars)](https://github.com/Edgit13/Dotfiles/stargazers)
 [![Lint](https://github.com/Edgit13/Dotfiles/actions/workflows/lint.yml/badge.svg)](https://github.com/Edgit13/Dotfiles/actions/workflows/lint.yml)
@@ -42,7 +42,8 @@ Two designs — **Material 3 Expressive** and **Nothing** — one palette from y
 > **Edots** is a complete Wayland desktop, not just a bar. A morphing Quickshell
 > shell, a Material 3 dashboard, a custom lock screen and a palette engine that
 > paints the whole system — GTK, terminals, Firefox, rofi, KDE — from a single
-> wallpaper. Switch to **Nothing** and it becomes monochrome, dotted, quiet.
+> wallpaper. Switch to **Nothing** and it becomes monochrome, dotted, quiet;
+> switch to **Linear** and it turns flat, hairline-ruled and monospaced.
 
 <br>
 
@@ -52,8 +53,8 @@ Two designs — **Material 3 Expressive** and **Nothing** — one palette from y
 
 | | |
 |---|---|
-| 🎨 **Two designs** | Material 3 Expressive and Nothing, light and dark. Switch live in *Settings → Appearance* or with `ipc call theme toggleDesign`. Animated transitions: `fade`, `dots`, `scan` or off. |
-| 🧩 **Modular bar** | Three designs — one full strip, a compact pill, or three floating **islands** — on any edge (top / bottom / left / right) and per monitor. Launcher, active window, media player, resources, workspaces, clock, volume, network, battery, notifications, power. Modules can be toggled from Settings. In **Morph** mode every style grows the panel out of the bar: the full strip from the clicked module, the pill from itself, and each island capsule independently. |
+| 🎨 **Three designs** | Material 3 Expressive, Nothing and Linear, light and dark. Material is soft and tonal; Nothing is monochrome with dot-matrix accents; Linear is flat, 2–6 px corners, 1 px hairlines instead of shadows and mono uppercase labels. Switch live in *Settings → Appearance* or with `ipc call theme toggleDesign`. Animated transitions: `fade`, `dots`, `scan` or off. |
+| 🧩 **Modular bar** | Three bar styles — one full strip, a compact pill, or three floating **islands** — on any edge (top / bottom / left / right) and per monitor. Launcher, active window, media player, resources, workspaces, clock, volume, network, battery, notifications, power. Modules can be toggled from Settings. In **Morph** mode every style grows the panel out of the bar: the full strip from the clicked module, the pill from itself, and each island capsule independently. |
 | 🫧 **Live capsule** | The pill is never just a clock: a new notification, a timer under 30 minutes or the track that is playing slides into it as one small chip — app icon, title, red dot for critical alerts, a tiny equalizer for music — then clears itself. A click opens the notification center, the timers or the media player. Its countdown pauses while the pointer is on the pill, and hovering the pill keeps the module under the pointer in place while the extra controls appear on both sides. |
 | 🪄 **Surfaces** | Launcher, wallpapers, clipboard, mixer, audio studio, display centre, Wi-Fi, media, power menu, updates, keybind cheat-sheet and resources open as floating cards next to the bar — on the monitor you are using. |
 | 🔎 **Advanced launcher** | One field for everything: apps, files (`/report`), a calculator (`2+2`), emoji (`:fire`) and shell commands (`>htop`). <kbd>Enter</kbd> opens or copies, <kbd>Ctrl</kbd>+<kbd>Enter</kbd> runs a command in the terminal. |
@@ -254,6 +255,34 @@ Firefox chrome is linked automatically. If you use a different profile, rerun:
 
 <br>
 
+## 📦 Products
+
+The repository ships four products, and `edots pkg` treats them like a small package
+manager. The catalog is `edots/products.json`; installed state lives in
+`~/.local/state/edots/products.json`.
+
+| Product | What it is | Licence |
+|---|---|---|
+| **Edots Desktop** | shell, dashboard, lock screen, installer and palette engine | MIT |
+| **Nook Wallpapers** | wallpaper collection and the colour index | CC BY 4.0 |
+| **Nook Toolbox** | `upkg`, `utimer` and the task manager | MIT |
+| **Edots Plugins** | plugin SDK with the World Clock example | MIT |
+
+```sh
+edots pkg list                 # ● installed  ◐ broken  ○ not installed
+edots pkg info nook-toolbox
+edots pkg install nook-toolbox
+edots pkg verify --json        # stable state for scripts
+edots pkg update               # only what is already installed
+edots pkg remove nook-toolbox
+```
+
+Every action is idempotent and reversible: symlinks are unlinked, replaced files are
+moved to `~/.local/state/edots/` instead of deleted, and `--dry-run` / `--json` make it
+scriptable. See [docs/install.html](docs/install.html) for the full product table.
+
+<br>
+
 ## ⌨️ Keybinds
 
 Defined in `mango/binds.conf`; press <kbd>Super</kbd>+<kbd>/</kbd> for the live cheat-sheet.
@@ -337,7 +366,7 @@ edots convert ring       # the ring (Super + right click); reads the copied/sele
 edots convert webp shot.png     # convert straight from the terminal
 edots convert formats    # what each kind can become
 edots osd volumeUp       # volumeDown, volumeMute, brightnessUp, brightnessDown
-edots theme toggleDesign # Material <-> Nothing
+edots theme toggleDesign # Material → Nothing → Linear
 edots theme setMode dark # or: light, toggleMode
 edots theme setTransition dots  # off | fade | dots | scan
 edots faceid             # Face ID status; setup|enroll|test|remove
@@ -407,9 +436,10 @@ edots plugin folder           # open ~/.config/edots/plugins
 ```
 
 Plugin QML can use `import qs.theme`, `qs.shell`, `qs.services` and
-`qs.modules.common`, so it looks native in both Material and Nothing. Bundled
+`qs.modules.common`, so it looks native in Material, Nothing and Linear. Bundled
 examples live in `quickshell/bar/plugins/`; the World Clock shows a surface and
-a bar module. See [quickshell/bar/plugins/README.md](quickshell/bar/plugins/README.md)
+a bar module. Install the SDK as a product with `edots pkg install edots-plugins`.
+See [quickshell/bar/plugins/README.md](quickshell/bar/plugins/README.md)
 for the manifest reference. Plugins are trusted QML with your user rights —
 there is no sandbox.
 
@@ -448,11 +478,13 @@ from behind a locked screen would be insecure.
 
 ## 🎨 Color system
 
-One palette, many consumers. `wallcolors.py` (matugen plus custom HSL rules) writes:
+One palette, many consumers. `wallcolors.py` combines matugen with custom HSL rules
+for Material and Nothing, and runs Edots' own `palette.py` engine for Linear. It writes:
 
 | File | Consumer |
 |---|---|
 | `~/.config/quickshell/config/colors.json` | bar, lock screen, settings |
+| `~/.config/quickshell/config/colors-linear.json` | Linear design (native engine) |
 | `~/.config/quickshell/config/dock-colors.json` | dock |
 | `~/.config/mango/colors.json` | bar (duplicate) |
 | `~/.config/mango/swaylock/colors.conf` | swaylock (legacy) |
@@ -470,17 +502,32 @@ Both **light** and **dark** palettes are generated once and cached, so switching
 The **Nothing** design uses its own fixed monochrome palette (with separate light and dark
 variants) and ignores wallpaper colors.
 
+The **Linear** design gets its own scheme from `palette.py`: it samples the wallpaper,
+scores dominant colours in a perceptual (LCh) space and maps them to semantic roles
+with Edots' own associations. Pick the character with `paletteScheme`:
+`tonal`, `vibrant`, `expressive` or `fidelity`. Unlike the Material path it does not
+need matugen, and it is always written to `colors-linear.json` so switching designs
+never leaves stale colours behind.
+
+Color schemes from the same engine can be previewed without touching the desktop:
+
+```bash
+python3 mango/scripts/palette.py ~/Pictures/Wallpapers/foo.png --variant vibrant
+python3 mango/scripts/palette.py --seed '#74e7c8' --swatches
+```
+
 ### Theme control
 
 Settings → Appearance (or the CLI) keeps the whole desktop in sync. Changing the design,
-color mode, accent or *Dynamic colors* triggers a debounced `wallcolors.py --sync`, which
-rewrites GTK, terminals, Firefox, rofi, KDE and Nautilus from the current palette.
+color mode, accent, *Dynamic colors* or the Linear palette character triggers a debounced
+`wallcolors.py --sync`, which rewrites GTK, terminals, Firefox, rofi, KDE and Nautilus
+from the current palette.
 
 ```bash
 edots theme              # design, mode, accent and applied palette
 edots theme sync         # repaint externals from the current settings
 edots theme setMode light
-edots theme toggleDesign # Material <-> Nothing
+edots theme toggleDesign # Material → Nothing → Linear
 ```
 
 `mode: system` follows the GNOME `color-scheme` setting; explicit `light` / `dark` wins.
@@ -493,7 +540,7 @@ edots theme toggleDesign # Material <-> Nothing
 quickshell/bar/               # the shell
 ├── shell.qml  ShellNext.qml  # entry points
 ├── config/                   # defaults and settings backend
-├── theme/                    # tokens: colors, typography, motion, shape, Nothing palette
+├── theme/                    # tokens: colors, typography, motion, shape — Material, Nothing, Linear
 ├── shell/                    # BarWindow, MorphSurface, SurfaceOverlay, ShellState
 ├── modules/                  # bar modules (clock, volume, network, media, …)
 │   └── common/               # BarModule, BarButton, BarRingStat, BarRevealButton, BarIcon
@@ -511,9 +558,18 @@ quickshell/bar/               # the shell
 quickshell/config/            # per-user bar state: settings, palette, plugins, presets
 
 mango/                        # MangoWM config (binds, rules, animations, swayidle, scripts)
+├── scripts/palette.py        # native LCh palette engine (Linear + docs palette lab)
+└── scripts/wallcolors.py     # wallpaper → every colour file
+
 edots/                        # CLI tools: edots, task-manager, tool-manager (upkg, utimer)
+├── products.json             # catalog for `edots pkg`
+└── bin/pkgman.py             # install / verify / update / remove products
+
 docs/                         # static docs site (GitHub Pages)
-tools/                        # lint.sh, release.sh, slim-history.sh
+├── products/                 # one page per product
+└── assets/palette.js         # generated from palette.py by tools/gen-site-palettes.py
+
+tools/                        # lint.sh, tests, gen-site-palettes.py, release.sh, slim-history.sh
 systemd/                      # user unit: swayidle
 fish/ ghostty/ kitty/ gtk-3.0/ gtk-4.0/ firefox/ rofi/ nvim/
 install.sh  sync.sh           # bootstrap and symlink manager
@@ -529,7 +585,7 @@ Every piece of bar state is in one folder, `~/.config/quickshell/config/`:
 | `settings.json` | legacy live document, created by `Config.qml` on first start |
 | `theme.json` `bar.json` `clock.json` `monitor.json` `widgets.json` | Settings → Appearance / Bar / Clock / Monitors / Modules |
 | `lockscreen.json` `session.json` `capture.json` `nightlight.json` `updates.json` `general.json` | the matching Settings pages |
-| `colors.json` `dock-colors.json` `current-wallpaper.txt` | palette and wallpaper written by `wallcolors.py` |
+| `colors.json` `colors-linear.json` `dock-colors.json` `current-wallpaper.txt` | palettes written by `wallcolors.py` — Material/Nothing and Linear |
 | `dock.json` | dock settings (was `~/.config/quickshell-dock/config.json`) |
 | `plugins.json` `per-app-audio.json` `audio-studio.json` | runtime state of Plugins / per-app audio / Audio Studio |
 | `presets/` `active-preset` | saved settings presets |
