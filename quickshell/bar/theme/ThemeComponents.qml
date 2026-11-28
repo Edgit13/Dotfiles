@@ -18,7 +18,7 @@ Singleton {
 
     // Switch
     readonly property int switchTrackW: dp(52)
-    readonly property int switchTrackH: dp(32)
+    readonly property int switchTrackH: ThemeSettings.linear ? dp(24) : dp(32)
     readonly property int switchThumbOff: dp(16)
     readonly property int switchThumbOn: dp(24)
     readonly property int switchThumbPressed: dp(28)
@@ -46,9 +46,9 @@ Singleton {
     readonly property int navBar: dp(64)
 
     // Shell: висоти bar/island (compact → regular → expressive)
-    readonly property int islandCompact: dp(32)
-    readonly property int islandRegular: dp(40)
-    readonly property int islandExpressive: dp(48)
+    readonly property int islandCompact: ThemeSettings.linear ? dp(28) : dp(32)
+    readonly property int islandRegular: ThemeSettings.linear ? dp(34) : dp(40)
+    readonly property int islandExpressive: ThemeSettings.linear ? dp(42) : dp(48)
 
     // Accessibility: focus ring
     readonly property int focusRingWidth: dp(3)

@@ -21,6 +21,7 @@ Singleton {
     readonly property QtObject settings: ThemeSettings
 
     readonly property bool dark: ThemeSettings.resolvedDark
+    readonly property bool linear: ThemeSettings.linear
 
     function set(key, value) { ThemeSettings.set(key, value) }
 
