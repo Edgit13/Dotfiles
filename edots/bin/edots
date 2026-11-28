@@ -27,6 +27,7 @@ AUDIO_HELPER="$HOME/.config/quickshell/bar/scripts/audioinfo.py"
 [ -f "$AUDIO_HELPER" ] || AUDIO_HELPER="$REPO_DIR/quickshell/bar/scripts/audioinfo.py"
 HARDWARE_HELPER="$REPO_DIR/edots/bin/hardware.py"
 CONFIG_HELPER="$REPO_DIR/edots/bin/genconfig.py"
+PRODUCT_HELPER="$REPO_DIR/edots/bin/pkgman.py"
 THEME_HELPER="$HOME/.config/mango/scripts/wallcolors.py"
 [ -f "$THEME_HELPER" ] || THEME_HELPER="$REPO_DIR/mango/scripts/wallcolors.py"
 SESSION_HELPER="$HOME/.config/quickshell/bar/scripts/sessionidle.py"
@@ -125,11 +126,12 @@ design = str(theme.get("design", "material")).capitalize()
 mode_setting = str(theme.get("mode", "dark"))
 dynamic = "on" if theme.get("dynamicColor", True) else "off"
 accent = theme.get("accent", "#74e7c8")
+scheme = str(theme.get("paletteScheme", "tonal"))
 print(f"Design    {design}")
 print(f"Mode      {mode_setting}")
 print(f"Dynamic   {dynamic}")
 print(f"Accent    {accent}")
-print(f"Palette   {mode}  (bg {colors.get('bg0', '—')}, fg {colors.get('fg', '—')})")
+print(f"Palette   {mode} · {scheme}  (bg {colors.get('bg0', '—')}, fg {colors.get('fg', '—')})")
 PY
 }
 
@@ -270,6 +272,14 @@ cmd_doctor() {
     else
         dwarn "configs were not generated from hardware — run: edots config generate"
     fi
+    local product_count
+    product_count="$(python3 "$PRODUCT_HELPER" list --json 2>/dev/null \
+        | python3 -c 'import json,sys; d=json.load(sys.stdin); print(sum(1 for x in d if x["installed"]), len(d))' 2>/dev/null || true)"
+    if [ -n "$product_count" ]; then
+        dok "products: ${product_count// / of } installed"
+    else
+        dwarn "product catalog unavailable — run: edots pkg list"
+    fi
     local legacy_cfg
     legacy_cfg="$(find -H "$HOME/.config/quickshell" -maxdepth 1 -type f \
         \( -name '*.json' -o -name 'current-wallpaper.txt' \) -print -quit 2>/dev/null)"
@@ -403,7 +413,7 @@ ${C_BOLD}Plugins${C_OFF}
 ${C_BOLD}System${C_OFF}
   edots theme                 design, mode, accent and applied palette
   edots theme sync            repaint GTK, terminals, Firefox, rofi, KDE
-  edots theme toggleDesign    Material <-> Nothing
+  edots theme toggleDesign    Material → Nothing → Linear
   edots theme setMode dark    dark | light | toggleMode
   edots theme setTransition dots
   edots osd volumeUp          volumeUp|volumeDown|volumeMute|brightnessUp|brightnessDown
@@ -422,6 +432,9 @@ ${C_BOLD}System${C_OFF}
   edots config [status]       detected profile and generated config state
   edots config generate       create missing configs (--update / --force / --dry-run)
   edots config explain        why each hardware-derived value was chosen
+  edots pkg list              installed and available products
+  edots pkg install <id>      install a product (desktop, wallpapers, toolbox, plugins)
+  edots pkg update|verify     refresh or check installed products (--dry-run, --json)
   edots doctor [--json]      check packages, fonts, links, services
   edots ipc <target> <fn>     raw Quickshell IPC passthrough
 
@@ -717,6 +730,10 @@ case "$cmd" in
             *) [ "$#" -gt 0 ] && shift ;;
         esac
         exec python3 "$CONFIG_HELPER" "$sub" "$@"
+        ;;
+    pkg|product|products)
+        [ -f "$PRODUCT_HELPER" ] || die "pkgman.py not found: $PRODUCT_HELPER"
+        exec python3 "$PRODUCT_HELPER" "$@"
         ;;
     ipc)
         [ "$#" -ge 2 ] || die "usage: edots ipc <target> <function> [args...]"

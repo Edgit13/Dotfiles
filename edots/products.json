@@ -1,0 +1,165 @@
+{
+  "schema": 1,
+  "name": "Edots products",
+  "description": "Installable parts of the Edots ecosystem. Read by `edots pkg`; the website cards mirror this catalog.",
+  "products": {
+    "edots-desktop": {
+      "name": "Edots Desktop",
+      "tagline": "A whole Wayland desktop in one Quickshell process.",
+      "summary": "MangoWM session, bar, launcher, lock screen, notifications and dashboard. Three design languages, hardware-generated settings and a palette distilled from your wallpaper.",
+      "version": "1.0.0",
+      "license": "MIT",
+      "licenseFile": "LICENSE",
+      "repo": "Edgit13/Dotfiles",
+      "homepage": "https://ekhub.pp.ua/",
+      "category": "Desktop",
+      "featured": true,
+      "order": 1,
+      "requires": {
+        "products": [],
+        "packages": ["quickshell", "mangowm-git", "python"],
+        "commands": ["bash", "python3", "git"],
+        "paths": []
+      },
+      "install": {
+        "type": "sync",
+        "script": "sync.sh",
+        "args": ["install"],
+        "verify": [
+          "~/.config/quickshell/bar/shell.qml",
+          "~/.local/bin/edots"
+        ]
+      },
+      "site": {
+        "icon": "assets/img/products/edots.svg",
+        "banner": "assets/img/banner.png",
+        "accent": "#cdbff0",
+        "badge": "Desktop",
+        "screenshots": [
+          {"src": "assets/img/bar-material.png", "caption": "Material 3 Expressive — tonal pills, wallpaper colours"},
+          {"src": "assets/img/bar-islands.png", "caption": "Islands — control, workspaces and tray as separate capsules"},
+          {"src": "assets/img/settings.png", "caption": "Settings — every option is a searchable schema field"}
+        ],
+        "features": [
+          {"title": "One shell, three designs", "text": "Material 3, Nothing and the new Linear language share widgets, keybinds and colour pipeline."},
+          {"title": "Hardware-generated settings", "text": "edots config reads the CPU, GPU, RAM, panel PPI and locale, then writes a bar that fits this machine."},
+          {"title": "Palette from the wallpaper", "text": "The native palette engine labels every hue with an association and repaints the shell, GTK, terminals and Firefox."},
+          {"title": "Surfaces that grow", "text": "The launcher, mixer, wallpapers, clipboard and power menu grow out of the bar instead of stacking windows."}
+        ]
+      }
+    },
+    "nook-wallpapers": {
+      "name": "Nook Wallpapers",
+      "tagline": "A wallpaper library that sorts itself by colour.",
+      "summary": "Curated wallpapers for Edots, indexed by the picker into blue, purple, pink, red, orange, yellow, green, cyan and monochrome. The palette engine can use any of them as a seed.",
+      "version": "1.0.0",
+      "license": "CC BY 4.0",
+      "licenseFile": "brand/nook-wallpapers/LICENSE",
+      "repo": "Edgit13/Rice-Wallpapers",
+      "homepage": "https://github.com/Edgit13/Rice-Wallpapers",
+      "category": "Wallpapers",
+      "featured": true,
+      "order": 2,
+      "requires": {
+        "products": [],
+        "packages": [],
+        "commands": ["git"],
+        "paths": []
+      },
+      "install": {
+        "type": "git",
+        "url": "https://github.com/Edgit13/Rice-Wallpapers.git",
+        "target": "~/Pictures/Wallpapers",
+        "verify": ["~/Pictures/Wallpapers"]
+      },
+      "site": {
+        "icon": "assets/img/products/wallpapers.svg",
+        "accent": "#8fbf6a",
+        "badge": "Wallpapers",
+        "screenshots": [
+          {"src": "assets/img/wall-selector.png", "caption": "The picker groups wallpapers by dominant colour — files stay untouched"}
+        ],
+        "features": [
+          {"title": "Colour-indexed", "text": "The picker reads each wallpaper once and files it under its dominant colour, without renaming anything."},
+          {"title": "Palette seeds", "text": "Every image can seed the Linear palette engine: one wallpaper, a full semantic scheme."},
+          {"title": "Plain files", "text": "A normal folder in ~/Pictures/Wallpapers. Use swww, the Edots picker or any other tool."}
+        ]
+      }
+    },
+    "nook-toolbox": {
+      "name": "Nook Toolbox",
+      "tagline": "Small, sharp tools for package and timer chores.",
+      "summary": "upkg wraps pacman, AUR and Flatpak behind one command, utimer is a no-nonsense countdown, and Task Manager gives both a screen to live on.",
+      "version": "1.0.0",
+      "license": "MIT",
+      "licenseFile": "edots/tool-manager/LICENSE",
+      "repo": "Edgit13/Dotfiles",
+      "homepage": "https://github.com/Edgit13/Dotfiles/tree/master/edots/tool-manager",
+      "category": "Utilities",
+      "featured": true,
+      "order": 3,
+      "requires": {
+        "products": [],
+        "packages": [],
+        "commands": ["bash", "python3"],
+        "paths": []
+      },
+      "install": {
+        "type": "links",
+        "items": [
+          {"source": "edots/tool-manager/upkg", "target": "~/.local/bin/upkg"},
+          {"source": "edots/tool-manager/utimer", "target": "~/.local/bin/utimer"}
+        ],
+        "verify": ["~/.local/bin/upkg", "~/.local/bin/utimer"]
+      },
+      "site": {
+        "icon": "assets/img/products/toolbox.svg",
+        "accent": "#e0a458",
+        "badge": "Utilities",
+        "screenshots": [],
+        "features": [
+          {"title": "upkg", "text": "update, install, remove, search and clean across pacman, AUR and Flatpak — with a quiet mode for the UI."},
+          {"title": "utimer", "text": "A countdown that can run a command at zero and shows up in the bar's live capsule."},
+          {"title": "Task Manager", "text": "A Quickshell surface that runs the same tools without a terminal."}
+        ]
+      }
+    },
+    "edots-plugins": {
+      "name": "Edots Plugins",
+      "tagline": "Extend the shell with a folder and a manifest.",
+      "summary": "The plugin SDK and the bundled world-clock example. A plugin can add a surface, a bar module or both, with no recompilation and no fork of the shell.",
+      "version": "1.0.0",
+      "license": "MIT",
+      "licenseFile": "quickshell/bar/plugins/LICENSE",
+      "repo": "Edgit13/Dotfiles",
+      "homepage": "https://ekhub.pp.ua/plugins.html",
+      "category": "SDK",
+      "featured": true,
+      "order": 4,
+      "requires": {
+        "products": ["edots-desktop"],
+        "packages": [],
+        "commands": ["python3"],
+        "paths": []
+      },
+      "install": {
+        "type": "copy",
+        "items": [
+          {"source": "quickshell/bar/plugins/world-clock", "target": "~/.config/edots/plugins/world-clock"}
+        ],
+        "verify": ["~/.config/edots/plugins/world-clock/plugin.json"]
+      },
+      "site": {
+        "icon": "assets/img/products/plugins.svg",
+        "accent": "#74e7c8",
+        "badge": "SDK",
+        "screenshots": [],
+        "features": [
+          {"title": "Manifest first", "text": "plugin.json declares the id, the surface, the bar module and its position. Everything else is plain QML."},
+          {"title": "Safe to update", "text": "User plugins live in ~/.config/edots/plugins and override bundled ones, so dotfiles updates never lose your work."},
+          {"title": "One bundled example", "text": "world-clock adds a surface and a compact bar module — install it to see both entry points."}
+        ]
+      }
+    }
+  }
+}
