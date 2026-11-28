@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Edots — a MangoWM + Quickshell rice</title>
-<meta name="description" content="Edots is a Wayland desktop built on MangoWM and Quickshell, with Material 3 Expressive and Nothing designs and a palette pulled from your wallpaper.">
+<title>Edots — a linear, wallpaper-native Wayland desktop</title>
+<meta name="description" content="Edots is one Quickshell desktop for MangoWM: three design languages, a palette distilled from your wallpaper, and four installable products managed with edots pkg.">
 <link rel="canonical" href="https://ekhub.pp.ua/">
-<meta name="theme-color" content="#0b0a09">
+<meta name="theme-color" content="#07080a">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Edots">
-<meta property="og:title" content="Edots — a MangoWM + Quickshell rice">
-<meta property="og:description" content="Edots is a Wayland desktop built on MangoWM and Quickshell, with Material 3 Expressive and Nothing designs and a palette pulled from your wallpaper.">
+<meta property="og:title" content="Edots — a linear, wallpaper-native Wayland desktop">
+<meta property="og:description" content="One Quickshell desktop for MangoWM. Three design languages, a palette distilled from your wallpaper, four products under one package manager.">
 <meta property="og:url" content="https://ekhub.pp.ua/">
 <meta property="og:image" content="https://ekhub.pp.ua/assets/img/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Edots — a MangoWM + Quickshell rice">
-<meta name="twitter:description" content="Edots is a Wayland desktop built on MangoWM and Quickshell, with Material 3 Expressive and Nothing designs and a palette pulled from your wallpaper.">
+<meta name="twitter:title" content="Edots — a linear, wallpaper-native Wayland desktop">
+<meta name="twitter:description" content="One Quickshell desktop for MangoWM. Three design languages, a palette distilled from your wallpaper, four products under one package manager.">
 <meta name="twitter:image" content="https://ekhub.pp.ua/assets/img/og.png">
 <link rel="icon" href="assets/img/icon.png">
 <link rel="stylesheet" href="assets/style.css">
@@ -26,14 +26,15 @@
 
 <header class="topbar">
   <div class="wrap">
-    <a class="brand" href="index.html"><img src="assets/img/logo.svg" alt=""><span>Edots</span></a>
-    <nav class="nav">
-      <a href="index.html" aria-current="page">Overview</a>
+    <a class="brand" href="index.html"><img src="assets/img/logo.svg" alt=""><span>Edots<span class="brand-dot">.</span></span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">≡</button>
+    <nav class="nav" id="site-nav">
+      <a href="#products">Products</a>
+      <a href="#design">Design</a>
+      <a href="#palette">Palette</a>
       <a href="install.html">Install</a>
-      <a href="keybinds.html">Keybinds</a>
       <a href="themes.html">Themes</a>
-      <a href="plugins.html">Plugins</a>
-      <a href="https://github.com/Edgit13/Dotfiles">GitHub</a>
+      <a class="nav-github" href="https://github.com/Edgit13/Dotfiles">GitHub ↗</a>
     </nav>
   </div>
 </header>
@@ -41,79 +42,225 @@
 <main>
 
   <div class="hero wrap">
-    <span class="eyebrow"><span class="dot"></span> Nook · MangoWM + Quickshell</span>
-    <h1>EDOTS<span class="grad">.</span></h1>
-    <p class="lede">
-      A Wayland desktop that speaks <strong>Material 3 Expressive</strong> and <strong>Nothing</strong>.
-      One shell, three bar styles, a palette pulled from your wallpaper — and no stitching
-      waybar, mako, fuzzel and swaylock together.
-    </p>
-    <div class="actions">
-      <a class="btn btn-primary" href="install.html">Install</a>
-      <a class="btn" href="https://github.com/Edgit13/Dotfiles">Source</a>
-      <a class="btn" href="keybinds.html">Keybinds</a>
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow"><span class="dot"></span> Nook · MangoWM + Quickshell</span>
+        <h1>A desktop that looks like a <span class="grad">system</span>.</h1>
+        <p class="lede">
+          One Quickshell process, three design languages and a palette distilled from your
+          wallpaper. <strong>Edots</strong> replaces the usual waybar + mako + fuzzel + swaylock
+          stack with a single, coherent shell.
+        </p>
+        <div class="actions">
+          <a class="btn btn-primary" href="install.html">Install Edots <span class="arrow">→</span></a>
+          <a class="btn" href="#products">Browse products</a>
+          <a class="btn btn-ghost" href="https://github.com/Edgit13/Dotfiles">Source ↗</a>
+        </div>
+        <div class="stats">
+          <div class="stat"><b>03</b><span>design languages</span></div>
+          <div class="stat"><b>04</b><span>products</span></div>
+          <div class="stat"><b>01</b><span>shell process</span></div>
+          <div class="stat"><b>MIT</b><span>code licence</span></div>
+        </div>
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-window">
+          <div class="art-bar">
+            <span class="pill w1"></span>
+            <span class="pill accent"></span>
+            <span class="pill w2"></span>
+            <span class="pill w3"></span>
+            <span class="pill w4"></span>
+          </div>
+          <div class="art-body">
+            <div class="art-panel">
+              <div class="line l1"></div>
+              <div class="line l2"></div>
+              <div class="line l3"></div>
+              <div class="mini-grid"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
+            <div class="art-stack">
+              <div class="art-panel">
+                <div class="line l2"></div>
+                <div class="line l1"></div>
+                <div class="art-swatch-strip"><i></i><i></i><i></i><i></i><i></i></div>
+              </div>
+              <div class="art-panel">
+                <div class="line l3"></div>
+                <div class="line l1"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <span class="art-chip c1"><span class="led"></span> <b>Linear</b> · hairline</span>
+        <span class="art-chip c2">palette <b>Jade</b> · cool</span>
+        <span class="art-chip c3">ppi <b>158</b> · scale 1.15</span>
+      </div>
     </div>
 
     <div class="ticker" aria-hidden="true">
       <div class="ticker-track">
         <div class="ticker-group">
-          <span>Material 3</span><i></i><span>Nothing</span><i></i><span>Morph</span><i></i>
-          <span>Islands</span><i></i><span>Tray</span><i></i><span>Face ID</span><i></i>
-          <span>OCR</span><i></i><span>Lens</span><i></i><span>Night light</span><i></i>
-          <span>Updates</span><i></i><span>Plugins</span><i></i><span>Per-app audio</span><i></i>
-          <span>Lock screen</span><i></i><span>Dashboard</span><i></i>
+          <span>Material 3</span><i></i><span>Nothing</span><i></i><span>Linear</span><i></i>
+          <span>Morph</span><i></i><span>Islands</span><i></i><span>Tray</span><i></i>
+          <span>Face ID</span><i></i><span>OCR</span><i></i><span>Lens</span><i></i>
+          <span>Night light</span><i></i><span>Updates</span><i></i><span>Plugins</span><i></i>
+          <span>Per-app audio</span><i></i><span>Lock screen</span><i></i><span>Dashboard</span><i></i>
         </div>
         <div class="ticker-group">
-          <span>Material 3</span><i></i><span>Nothing</span><i></i><span>Morph</span><i></i>
-          <span>Islands</span><i></i><span>Tray</span><i></i><span>Face ID</span><i></i>
-          <span>OCR</span><i></i><span>Lens</span><i></i><span>Night light</span><i></i>
-          <span>Updates</span><i></i><span>Plugins</span><i></i><span>Per-app audio</span><i></i>
-          <span>Lock screen</span><i></i><span>Dashboard</span><i></i>
+          <span>Material 3</span><i></i><span>Nothing</span><i></i><span>Linear</span><i></i>
+          <span>Morph</span><i></i><span>Islands</span><i></i><span>Tray</span><i></i>
+          <span>Face ID</span><i></i><span>OCR</span><i></i><span>Lens</span><i></i>
+          <span>Night light</span><i></i><span>Updates</span><i></i><span>Plugins</span><i></i>
+          <span>Per-app audio</span><i></i><span>Lock screen</span><i></i><span>Dashboard</span><i></i>
         </div>
       </div>
     </div>
   </div>
 
-  <section>
+  <section id="products">
     <div class="wrap">
-      <figure>
-        <img src="assets/img/banner.png" alt="Edots desktop banner">
-        <figcaption>Edots — MangoWM session, bar, dashboard and surfaces</figcaption>
-      </figure>
+      <div class="section-head">
+        <div>
+          <span class="kicker">Products</span>
+          <h2>Four products,<br>one ecosystem.</h2>
+          <p class="sub">Edots is not one folder. The desktop, the wallpapers, the small tools and the
+            plugin SDK install, update and verify independently — with <code>edots pkg</code>.</p>
+        </div>
+        <div class="rail-nav">
+          <button class="rail-btn" type="button" data-rail-prev aria-label="Previous product">←</button>
+          <button class="rail-btn" type="button" data-rail-next aria-label="Next product">→</button>
+        </div>
+      </div>
+
+      <div class="rail-shell" data-rail>
+        <div class="rail">
+          <div class="rail-track">
+
+            <a class="product-card" href="products/edots-desktop.html" style="--card-accent:#cdbff0">
+              <div class="product-top">
+                <span class="product-icon"><img src="assets/img/products/edots.svg" alt=""></span>
+                <span class="product-badges">
+                  <span class="badge accent">Desktop</span>
+                  <span class="badge">MIT</span>
+                </span>
+              </div>
+              <h3>Edots Desktop</h3>
+              <p>A whole Wayland desktop in one Quickshell process: bar, launcher, lock screen,
+                 notifications and dashboard.</p>
+              <div class="product-foot">
+                <span>v1.0.0</span><span>MIT</span>
+                <span class="go">Open →</span>
+              </div>
+            </a>
+
+            <a class="product-card" href="products/nook-wallpapers.html" style="--card-accent:#8fbf6a">
+              <div class="product-top">
+                <span class="product-icon"><img src="assets/img/products/wallpapers.svg" alt=""></span>
+                <span class="product-badges">
+                  <span class="badge accent">Wallpapers</span>
+                  <span class="badge">CC BY 4.0</span>
+                </span>
+              </div>
+              <h3>Nook Wallpapers</h3>
+              <p>A curated library the picker files by dominant colour — and every image can seed
+                 the palette engine.</p>
+              <div class="product-foot">
+                <span>v1.0.0</span><span>CC BY 4.0</span>
+                <span class="go">Open →</span>
+              </div>
+            </a>
+
+            <a class="product-card" href="products/nook-toolbox.html" style="--card-accent:#e0a458">
+              <div class="product-top">
+                <span class="product-icon"><img src="assets/img/products/toolbox.svg" alt=""></span>
+                <span class="product-badges">
+                  <span class="badge accent">Utilities</span>
+                  <span class="badge">MIT</span>
+                </span>
+              </div>
+              <h3>Nook Toolbox</h3>
+              <p><code>upkg</code> wraps pacman, AUR and Flatpak behind one command; <code>utimer</code>
+                 is a countdown that can run a command at zero.</p>
+              <div class="product-foot">
+                <span>v1.0.0</span><span>MIT</span>
+                <span class="go">Open →</span>
+              </div>
+            </a>
+
+            <a class="product-card" href="products/edots-plugins.html" style="--card-accent:#74e7c8">
+              <div class="product-top">
+                <span class="product-icon"><img src="assets/img/products/plugins.svg" alt=""></span>
+                <span class="product-badges">
+                  <span class="badge accent">SDK</span>
+                  <span class="badge">MIT</span>
+                </span>
+              </div>
+              <h3>Edots Plugins</h3>
+              <p>A plugin is a folder and a manifest. Add a surface, a bar module or both — no
+                 recompilation, no fork of the shell.</p>
+              <div class="product-foot">
+                <span>v1.0.0</span><span>MIT</span>
+                <span class="go">Open →</span>
+              </div>
+            </a>
+
+          </div>
+        </div>
+        <div class="rail-foot">
+          <div class="rail-progress" data-rail-progress><i></i></div>
+          <span class="rail-hint" data-rail-count>01 / 04</span>
+          <span class="rail-hint">drag · scroll</span>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section>
+  <section id="design">
     <div class="wrap">
-      <h2>Two design languages, one palette</h2>
-      <p class="sub">
-        Switch the design in Settings or with <code>edots theme toggleDesign</code>. Both designs
-        run the same widgets, the same keybinds and the same colour pipeline; only the shapes,
-        type and accent behaviour change.
-      </p>
-
-      <div class="compare">
-        <div class="head m">Material 3 Expressive</div>
-        <div class="head n">Nothing</div>
-        <div>Tonal surfaces, large rounded shapes, dynamic colour from the wallpaper. Closest to a modern Android desktop.</div>
-        <div>Monochrome panels, dot-matrix accents, hairline borders and exactly one red accent. Closest to a piece of hardware.</div>
-        <div>Material Symbols Rounded, Google Sans Flex.</div>
-        <div>Dot-matrix numerals and labels, SF Mono / JetBrains Mono.</div>
+      <div class="section-head">
+        <div>
+          <span class="kicker">Design</span>
+          <h2>Three languages,<br>one set of widgets.</h2>
+          <p class="sub">Switch in Settings or with <code>edots theme toggleDesign</code>. The widgets,
+            keybinds and colour pipeline stay identical; shapes, type and accents change.</p>
+        </div>
       </div>
 
-      <div class="shots" style="margin-top:18px">
-        <figure>
-          <img src="assets/img/bar-material.png" alt="Edots bar in Material 3">
-          <figcaption>Material 3 Expressive — tonal pills, wallpaper colours</figcaption>
-        </figure>
-        <figure>
-          <img src="assets/img/bar-nothing.png" alt="Edots bar in Nothing style">
-          <figcaption>Nothing — monochrome, dot-matrix, one red accent</figcaption>
-        </figure>
-        <figure>
-          <img src="assets/img/bar-islands.png" alt="Edots islands bar">
-          <figcaption>Islands — three floating capsules: control · workspaces + clock · tray</figcaption>
-        </figure>
+      <div class="designs">
+        <article class="design-card design-material">
+          <span class="tag lav">Material 3 Expressive</span>
+          <h3>Soft and tonal</h3>
+          <p>Tonal surfaces, large rounded shapes, wallpaper colour roles and gentle elevation.
+             The default, closest to a modern Android desktop.</p>
+          <div class="mini-ui" aria-hidden="true">
+            <div class="bar"><i></i><i></i><i></i><i></i></div>
+            <div class="surface"></div>
+          </div>
+        </article>
+
+        <article class="design-card design-nothing">
+          <span class="tag red">Nothing</span>
+          <h3>Monochrome hardware</h3>
+          <p>Black and off-white, hairline borders, dot-matrix numerals and exactly one red accent.
+             Nothing is decorated; everything is information.</p>
+          <div class="mini-ui" aria-hidden="true">
+            <div class="bar"><i></i><i></i><i></i><i></i></div>
+            <div class="surface"></div>
+          </div>
+        </article>
+
+        <article class="design-card design-linear">
+          <span class="tag green">Linear · new</span>
+          <h3>Hairline geometry</h3>
+          <p>Near-square corners, 1px outlines instead of shadows, flat surfaces and mono labels in
+             upper case. Colour comes from the native palette engine.</p>
+          <div class="mini-ui" aria-hidden="true">
+            <div class="bar"><i></i><i></i><i></i><i></i></div>
+            <div class="surface"></div>
+          </div>
+        </article>
       </div>
 
       <div class="pill-row">
@@ -126,116 +273,176 @@
     </div>
   </section>
 
-  <section>
+  <section id="palette">
     <div class="wrap">
-      <h2>What is inside</h2>
-      <p class="sub">Everything is one Quickshell process. Surfaces grow out of the bar in morph mode,
-        or open as floating cards in window mode.</p>
+      <div class="section-head">
+        <div>
+          <span class="kicker">Palette</span>
+          <h2>A colour scheme,<br>not a colour.</h2>
+          <p class="sub">The native engine samples the wallpaper, builds a full semantic scheme and
+            labels every hue with an association. Pick a mood — the swatches are real engine output.</p>
+        </div>
+        <a class="btn btn-ghost" href="themes.html">How it works <span class="arrow">→</span></a>
+      </div>
 
-      <div class="grid">
-        <div class="card">
-          <span class="tag lav">Bar</span>
-          <h4>Modular bar</h4>
-          <p>Launcher, window, media, resources, workspaces, clock, volume, network, battery,
-             notifications, tray and power. Modules toggle from Settings.</p>
+      <div class="lab" data-lab>
+        <div class="lab-walls">
+          <h3>Wallpaper moods</h3>
+          <div class="wall-list" data-wall-list></div>
+          <h3 style="margin-top:24px">Character</h3>
+          <div class="pill-row" data-variant-list></div>
         </div>
-        <div class="card">
-          <span class="tag">Surfaces</span>
-          <h4>Floating cards</h4>
-          <p>Launcher, wallpapers, clipboard, mixer, audio studio, display centre, Wi-Fi,
-             Bluetooth, media, power, updates, diagnostics and keybinds.</p>
-        </div>
-        <div class="card">
-          <span class="tag red">Lock</span>
-          <h4>Lock screen</h4>
-          <p>Configurable clock, widgets, wallpaper effects and PAM unlock, plus optional
-             on-device Face ID. Developer hotkeys stay whitelisted and never unlock.</p>
-        </div>
-        <div class="card">
-          <span class="tag lav">Notify</span>
-          <h4>Notification center</h4>
-          <p>Grouping by app, snooze, history limit, urgency accents, inline actions and
-             configurable density. Do Not Disturb from the bar or CLI.</p>
-        </div>
-        <div class="card">
-          <span class="tag">Dashboard</span>
-          <h4>One glance</h4>
-          <p>Overview, media, performance, workspaces and planner tabs, with calendar,
-             weather, timer, todo and brightness cards.</p>
-        </div>
-        <div class="card">
-          <span class="tag lav">Audio</span>
-          <h4>Per-app audio</h4>
-          <p>Every playing app with its own volume, mute and output. Pin an app to a sink and
-             Edots remembers it. EQ, presets and mic processing live in Audio Studio.</p>
-        </div>
-        <div class="card">
-          <span class="tag red">Tray</span>
-          <h4>StatusNotifier host</h4>
-          <p>Quickshell owns the tray, so nm-applet, Steam, blueman and Viber register directly.
-             Menus are Material 3, with drill-down submenus and app-coloured icons.</p>
-        </div>
-        <div class="card">
-          <span class="tag">Capture</span>
-          <h4>Screen tools</h4>
-          <p>Screenshot, region OCR, Google Lens and recording from one overlay.
-             Text goes straight to the clipboard.</p>
-        </div>
-        <div class="card">
-          <span class="tag lav">System</span>
-          <h4>Night light &amp; updates</h4>
-          <p>gammastep-backed night light with manual or scheduled temperature, and an update
-             centre for pacman, AUR and Flatpak that never installs on its own.</p>
-        </div>
-        <div class="card">
-          <span class="tag red">Plugins</span>
-          <h4>Small and scriptable</h4>
-          <p>A plugin is a folder with a manifest and a QML file. It can add a surface, a bar
-             module, or both. See <a href="plugins.html">Plugins</a>.</p>
-        </div>
-        <div class="card">
-          <span class="tag">CLI</span>
-          <h4><code>edots</code></h4>
-          <p>Every surface, theme, session action, Face ID step and diagnostic is one command.
-             Raw Quickshell IPC is one command too.</p>
-        </div>
-        <div class="card">
-          <span class="tag lav">Theme</span>
-          <h4>Wallpaper colours</h4>
-          <p>Palette generated from the current wallpaper and synced to GTK, kitty, ghostty,
-             Firefox, rofi and KDE. Dot, fade and scan transitions.</p>
+        <div class="lab-board">
+          <div class="lab-head">
+            <div>
+              <span class="kicker">Scheme</span>
+              <h3 data-lab-title>Ember</h3>
+            </div>
+            <div class="mood"><b data-lab-mood>vivid warm</b><span data-lab-seed>#e0703a</span></div>
+          </div>
+          <div class="swatch-grid" data-swatches></div>
+          <div class="swatch-row" data-chips></div>
+          <div class="assoc" data-assoc></div>
         </div>
       </div>
+      <p class="rail-hint" style="margin-top:14px">
+        Generated by <code>mango/scripts/palette.py</code> — the same code that paints the shell.
+        No matugen required.
+      </p>
     </div>
   </section>
 
   <section>
     <div class="wrap">
-      <h2>Look closer</h2>
-      <figure>
-        <img src="assets/img/settings.png" alt="Edots settings">
-        <figcaption>Settings — every option is a schema field, searchable in UK and EN</figcaption>
+      <div class="section-head">
+        <div>
+          <span class="kicker">Surfaces</span>
+          <h2>One shell,<br>no stitching.</h2>
+          <p class="sub">Everything is one Quickshell process. Surfaces grow out of the bar in morph
+            mode or open as floating cards in window mode.</p>
+        </div>
+      </div>
+
+      <figure class="frame" data-zoom>
+        <img src="assets/img/banner.png" alt="Edots desktop with the bar, dashboard and wallpaper">
+        <figcaption>Edots — MangoWM session, bar, dashboard and surfaces</figcaption>
       </figure>
-      <div class="split" style="margin-top:16px">
-        <figure>
-          <img src="assets/img/launcher.png" alt="Edots launcher">
-          <figcaption>Launcher — apps, files, emoji, calculator and shell commands</figcaption>
+
+      <div class="split" style="margin-top:12px">
+        <figure class="frame" data-zoom>
+          <img src="assets/img/settings.png" alt="Edots settings">
+          <figcaption>Settings — every option is a schema field, searchable in UK and EN</figcaption>
         </figure>
-        <figure>
-          <img src="assets/img/notifications.png" alt="Edots notification center">
-          <figcaption>Notification center — grouping, DND, criticals always get through</figcaption>
+        <figure class="frame" data-zoom>
+          <img src="assets/img/dashboard.gif" alt="Edots dashboard">
+          <figcaption>Dashboard — overview, media, performance, workspaces and planner</figcaption>
+        </figure>
+      </div>
+
+      <div class="bar-list">
+        <figure class="frame" data-zoom>
+          <img src="assets/img/bar-material.png" alt="Edots bar in Material 3">
+          <figcaption>Material 3 Expressive — tonal pills and wallpaper colours</figcaption>
+        </figure>
+        <figure class="frame" data-zoom>
+          <img src="assets/img/bar-nothing.png" alt="Edots bar in Nothing style">
+          <figcaption>Nothing — monochrome, dot-matrix, one red accent</figcaption>
+        </figure>
+        <figure class="frame" data-zoom>
+          <img src="assets/img/bar-islands.png" alt="Edots islands bar">
+          <figcaption>Islands — control, workspaces and tray as separate capsules</figcaption>
         </figure>
       </div>
     </div>
   </section>
 
   <section>
+    <div class="wrap">
+      <h2 style="margin-bottom:12px">What is inside</h2>
+      <p class="sub">The parts you would otherwise assemble from five different projects.</p>
+
+      <div class="grid" style="margin-top:28px">
+        <div class="card"><span class="num">01</span><span class="tag lav">Bar</span><h4>Modular bar</h4>
+          <p>Launcher, window, media, resources, workspaces, clock, volume, network, battery,
+             notifications, tray and power. Modules toggle from Settings.</p></div>
+        <div class="card"><span class="num">02</span><span class="tag">Surfaces</span><h4>Floating cards</h4>
+          <p>Launcher, wallpapers, clipboard, mixer, audio studio, display centre, Wi-Fi,
+             Bluetooth, media, power, updates, diagnostics and keybinds.</p></div>
+        <div class="card"><span class="num">03</span><span class="tag red">Lock</span><h4>Lock screen</h4>
+          <p>Configurable clock, widgets, wallpaper effects and PAM unlock, plus optional
+             on-device Face ID. Developer hotkeys never unlock.</p></div>
+        <div class="card"><span class="num">04</span><span class="tag lav">Notify</span><h4>Notification centre</h4>
+          <p>Grouping by app, snooze, history limit, urgency accents, inline actions and
+             configurable density. Do Not Disturb from the bar or CLI.</p></div>
+        <div class="card"><span class="num">05</span><span class="tag">Dashboard</span><h4>One glance</h4>
+          <p>Overview, media, performance, workspaces and planner tabs, with calendar,
+             weather, timer, todo and brightness cards.</p></div>
+        <div class="card"><span class="num">06</span><span class="tag lav">Audio</span><h4>Per-app audio</h4>
+          <p>Every playing app with its own volume, mute and output. Pin an app to a sink and
+             Edots remembers it. EQ, presets and mic processing live in Audio Studio.</p></div>
+        <div class="card"><span class="num">07</span><span class="tag red">Tray</span><h4>StatusNotifier host</h4>
+          <p>Quickshell owns the tray, so nm-applet, Steam, blueman and Viber register directly.
+             Menus use the active design language.</p></div>
+        <div class="card"><span class="num">08</span><span class="tag">Capture</span><h4>Screen tools</h4>
+          <p>Screenshot, region OCR, Google Lens and recording from one overlay.
+             Text goes straight to the clipboard.</p></div>
+        <div class="card"><span class="num">09</span><span class="tag lav">Config</span><h4>Hardware-generated</h4>
+          <p><code>edots config</code> reads the CPU, GPU, RAM, panel PPI and locale, then writes a
+             bar that fits this machine. Every value can be explained.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <div class="install-grid">
+        <div>
+          <span class="kicker">Install</span>
+          <h2>From clone to a<br>working session.</h2>
+          <p class="sub" style="margin-top:14px">The installer checks the machine first, links the
+            configs, builds the product state and prints a health report. Nothing is installed
+            silently; <code>--dry-run</code> is always available.</p>
+
+          <div class="actions">
+            <a class="btn btn-primary" href="install.html">Full install guide <span class="arrow">→</span></a>
+            <a class="btn" href="keybinds.html">Keybinds</a>
+          </div>
+
+          <div class="note" style="margin-top:28px">
+            <strong>Requires</strong> Arch Linux or EndeavourOS, x86_64, 2 cores, 4 GB RAM and
+            30 GB of disk. Wayland, MangoWM, Quickshell, Python 3 and git.
+          </div>
+        </div>
+
+        <div class="terminal">
+          <div class="term-head"><i></i><i></i><i></i><span>~/Dotfiles</span></div>
+          <div class="term-body">
+<pre><code><span class="c"># clone and inspect</span>
+<span class="p">$</span> git clone https://github.com/Edgit13/Dotfiles.git
+<span class="p">$</span> cd Dotfiles
+<span class="p">$</span> ./install.sh --dry-run
+
+<span class="c"># link the desktop, then the rest</span>
+<span class="p">$</span> ./install.sh
+<span class="p">$</span> <span class="k">edots</span> pkg install nook-toolbox
+
+<span class="c"># what did it decide, and why?</span>
+<span class="p">$</span> <span class="k">edots</span> hardware
+<span class="p">$</span> <span class="k">edots</span> config explain
+<span class="p">$</span> <span class="k">edots</span> doctor</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="no-rule">
     <div class="wrap">
       <h2>Start here</h2>
-      <div class="grid">
+      <div class="grid" style="margin-top:24px">
         <a class="card" href="install.html"><h4>Install →</h4><p>Requirements, the installer, health check and updates.</p></a>
+        <a class="card" href="themes.html"><h4>Themes →</h4><p>Material, Nothing, Linear, transitions and palette sync.</p></a>
         <a class="card" href="keybinds.html"><h4>Keybinds →</h4><p>Every surface, window action and launcher prefix.</p></a>
-        <a class="card" href="themes.html"><h4>Themes →</h4><p>Material vs Nothing, transitions and palette sync.</p></a>
         <a class="card" href="plugins.html"><h4>Plugins →</h4><p>Manifest format, folders and CLI.</p></a>
       </div>
     </div>
@@ -245,16 +452,42 @@
 
 <footer>
   <div class="wrap">
-    <span>Edots — a MangoWM + Quickshell rice by Nook.</span>
-    <span>MIT licensed.</span>
-    <nav>
-      <a href="https://github.com/Edgit13/Dotfiles">GitHub</a>
-      <a href="https://github.com/Edgit13/Dotfiles/blob/master/CHANGELOG.md">Changelog</a>
-      <a href="https://quickshell.org">Quickshell</a>
-    </nav>
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="index.html"><img src="assets/img/logo.svg" alt=""><span>Edots<span class="brand-dot">.</span></span></a>
+        <p>A Wayland desktop by Nook. One Quickshell process, three design languages, and a
+           palette that starts with your wallpaper.</p>
+      </div>
+      <div class="foot-col">
+        <h4>Products</h4>
+        <a href="products/edots-desktop.html">Edots Desktop</a>
+        <a href="products/nook-wallpapers.html">Nook Wallpapers</a>
+        <a href="products/nook-toolbox.html">Nook Toolbox</a>
+        <a href="products/edots-plugins.html">Edots Plugins</a>
+      </div>
+      <div class="foot-col">
+        <h4>Docs</h4>
+        <a href="install.html">Install</a>
+        <a href="themes.html">Themes</a>
+        <a href="keybinds.html">Keybinds</a>
+        <a href="plugins.html">Plugins</a>
+      </div>
+      <div class="foot-col">
+        <h4>Elsewhere</h4>
+        <a href="https://github.com/Edgit13/Dotfiles">GitHub</a>
+        <a href="https://github.com/Edgit13/Dotfiles/blob/master/CHANGELOG.md">Changelog</a>
+        <a href="https://quickshell.org">Quickshell</a>
+        <a href="https://github.com/Edgit13/Rice-Wallpapers">Wallpapers</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Nook · MIT code · CC BY 4.0 wallpapers</span>
+      <span>Built with MangoWM + Quickshell</span>
+    </div>
   </div>
 </footer>
 
+<script src="assets/palette.js" defer></script>
 <script src="assets/app.js" defer></script>
 
 </body>

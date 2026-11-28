@@ -161,13 +161,26 @@ fi
 section "Tests"
 if ! command -v python3 >/dev/null 2>&1; then
     warn "python3 is not installed — skipping tests"
-elif [ ! -f tools/test_genconfig.py ]; then
-    warn "tools/test_genconfig.py missing — skipping tests"
-elif out="$(python3 tools/test_genconfig.py 2>&1)"; then
-    ok "config generator"
 else
-    printf '%s\n' "$out"
-    err "config generator tests failed"
+    for test in tools/test_genconfig.py tools/test_palette.py tools/test_pkgman.py; do
+        [ -f "$test" ] || { warn "$test missing — skipped"; continue; }
+        if out="$(python3 "$test" 2>&1)"; then
+            ok "$(basename "$test" .py)"
+        else
+            printf '%s\n' "$out" | tail -40
+            err "$(basename "$test" .py) failed"
+        fi
+    done
+fi
+
+section "Generated site data"
+if ! command -v python3 >/dev/null 2>&1; then
+    warn "python3 is not installed — skipping site data"
+elif out="$(python3 tools/gen-site-palettes.py --check 2>&1)"; then
+    ok "docs/assets/palette.js is current"
+else
+    printf '%s\n' "$out" | sed 's/^/        /'
+    err "docs/assets/palette.js is stale"
 fi
 
 printf '\n'

@@ -6,7 +6,7 @@
 <title>404 — Edots</title>
 <meta name="description" content="This page is not part of the Edots site.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0b0a09">
+<meta name="theme-color" content="#07080a">
 <link rel="icon" href="assets/img/icon.png">
 <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -14,14 +14,16 @@
 
 <header class="topbar">
   <div class="wrap">
-    <a class="brand" href="index.html"><img src="assets/img/logo.svg" alt=""><span>Edots</span></a>
-    <nav class="nav">
-      <a href="index.html">Overview</a>
+    <a class="brand" href="index.html"><img src="assets/img/logo.svg" alt=""><span>Edots<span class="brand-dot">.</span></span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">≡</button>
+    <nav class="nav" id="site-nav">
+      <a href="index.html#products">Products</a>
+      <a href="index.html#design">Design</a>
+      <a href="index.html#palette">Palette</a>
       <a href="install.html">Install</a>
-      <a href="keybinds.html">Keybinds</a>
       <a href="themes.html">Themes</a>
-      <a href="plugins.html">Plugins</a>
-      <a href="https://github.com/Edgit13/Dotfiles">GitHub</a>
+      <a href="keybinds.html">Keybinds</a>
+      <a class="nav-github" href="https://github.com/Edgit13/Dotfiles">GitHub ↗</a>
     </nav>
   </div>
 </header>
@@ -45,8 +47,9 @@
   <section class="wrap">
     <div class="grid">
       <a class="card" href="index.html"><h4>Overview →</h4><p>What Edots is, what it looks like, and the pieces it replaces.</p></a>
+      <a class="card" href="index.html#products"><h4>Products →</h4><p>The desktop, wallpapers, toolbox and plugin SDK.</p></a>
       <a class="card" href="install.html"><h4>Install →</h4><p>Requirements, the installer, health check and updates.</p></a>
-      <a class="card" href="themes.html"><h4>Themes →</h4><p>Material vs Nothing, transitions and palette sync.</p></a>
+      <a class="card" href="themes.html"><h4>Themes →</h4><p>Material, Nothing, Linear, transitions and palette sync.</p></a>
     </div>
   </section>
 
@@ -54,13 +57,38 @@
 
 <footer>
   <div class="wrap">
-    <span>Edots — a MangoWM + Quickshell rice by Nook.</span>
-    <span>MIT licensed.</span>
-    <nav>
-      <a href="https://github.com/Edgit13/Dotfiles">GitHub</a>
-      <a href="https://github.com/Edgit13/Dotfiles/blob/master/CHANGELOG.md">Changelog</a>
-      <a href="https://quickshell.org">Quickshell</a>
-    </nav>
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="index.html"><img src="assets/img/logo.svg" alt=""><span>Edots<span class="brand-dot">.</span></span></a>
+        <p>A Wayland desktop by Nook. One Quickshell process, three design languages, and a
+           palette that starts with your wallpaper.</p>
+      </div>
+      <div class="foot-col">
+        <h4>Products</h4>
+        <a href="products/edots-desktop.html">Edots Desktop</a>
+        <a href="products/nook-wallpapers.html">Nook Wallpapers</a>
+        <a href="products/nook-toolbox.html">Nook Toolbox</a>
+        <a href="products/edots-plugins.html">Edots Plugins</a>
+      </div>
+      <div class="foot-col">
+        <h4>Docs</h4>
+        <a href="install.html">Install</a>
+        <a href="themes.html">Themes</a>
+        <a href="keybinds.html">Keybinds</a>
+        <a href="plugins.html">Plugins</a>
+      </div>
+      <div class="foot-col">
+        <h4>Elsewhere</h4>
+        <a href="https://github.com/Edgit13/Dotfiles">GitHub</a>
+        <a href="https://github.com/Edgit13/Dotfiles/blob/master/CHANGELOG.md">Changelog</a>
+        <a href="https://quickshell.org">Quickshell</a>
+        <a href="https://github.com/Edgit13/Rice-Wallpapers">Wallpapers</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Nook · MIT code · CC BY 4.0 wallpapers</span>
+      <span>Built with MangoWM + Quickshell</span>
+    </div>
   </div>
 </footer>
 

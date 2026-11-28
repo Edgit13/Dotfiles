@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Themes — Edots</title>
-<meta name="description" content="Material 3 Expressive and Nothing themes, wallpaper palettes, transitions and app sync in Edots.">
+<meta name="description" content="Material 3 Expressive, Nothing and Linear themes, wallpaper palettes, transitions and app sync in Edots.">
 <link rel="canonical" href="https://ekhub.pp.ua/themes.html">
-<meta name="theme-color" content="#0b0a09">
+<meta name="theme-color" content="#07080a">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Edots">
 <meta property="og:title" content="Themes — Edots">
-<meta property="og:description" content="Material 3 Expressive and Nothing themes, wallpaper palettes, transitions and app sync in Edots.">
+<meta property="og:description" content="Material 3 Expressive, Nothing and Linear: three design languages over one wallpaper palette.">
 <meta property="og:url" content="https://ekhub.pp.ua/themes.html">
 <meta property="og:image" content="https://ekhub.pp.ua/assets/img/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Themes — Edots">
-<meta name="twitter:description" content="Material 3 Expressive and Nothing themes, wallpaper palettes, transitions and app sync in Edots.">
+<meta name="twitter:description" content="Material 3 Expressive, Nothing and Linear: three design languages over one wallpaper palette.">
 <meta name="twitter:image" content="https://ekhub.pp.ua/assets/img/og.png">
 <link rel="icon" href="assets/img/icon.png">
 <link rel="stylesheet" href="assets/style.css">
@@ -26,14 +26,16 @@
 
 <header class="topbar">
   <div class="wrap">
-    <a class="brand" href="index.html"><img src="assets/img/logo.svg" alt=""><span>Edots</span></a>
-    <nav class="nav">
-      <a href="index.html">Overview</a>
+    <a class="brand" href="index.html"><img src="assets/img/logo.svg" alt=""><span>Edots<span class="brand-dot">.</span></span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">≡</button>
+    <nav class="nav" id="site-nav">
+      <a href="index.html#products">Products</a>
+      <a href="index.html#design">Design</a>
+      <a href="index.html#palette">Palette</a>
       <a href="install.html">Install</a>
-      <a href="keybinds.html">Keybinds</a>
       <a href="themes.html" aria-current="page">Themes</a>
-      <a href="plugins.html">Plugins</a>
-      <a href="https://github.com/Edgit13/Dotfiles">GitHub</a>
+      <a href="keybinds.html">Keybinds</a>
+      <a class="nav-github" href="https://github.com/Edgit13/Dotfiles">GitHub ↗</a>
     </nav>
   </div>
 </header>
@@ -42,15 +44,16 @@
 
   <div class="hero wrap" style="padding-bottom:24px">
     <span class="eyebrow"><span class="dot"></span> Themes</span>
-    <h1 style="font-size:clamp(38px,6vw,64px)">One palette,<br>two languages</h1>
+    <h1 style="font-size:clamp(38px,6vw,64px)">One palette,<br>three languages</h1>
     <p class="lede">The palette comes from your wallpaper. The <strong>design</strong> decides how it
-      is allowed to look: Material 3 tonal surfaces, or Nothing monochrome with a single red accent.
-      Everything else — widgets, keybinds, layout — stays identical.</p>
+      is allowed to look: Material 3 tonal surfaces, Nothing monochrome with a single red accent, or
+      Linear with hairline outlines and mono labels. Everything else — widgets, keybinds, layout —
+      stays identical.</p>
   </div>
 
   <section>
     <div class="wrap">
-      <h2>Material 3 Expressive vs Nothing</h2>
+      <h2>Material 3 Expressive and Nothing</h2>
       <div class="compare">
         <div class="head m">Material 3 Expressive</div>
         <div class="head n">Nothing</div>
@@ -66,7 +69,53 @@
 
       <div class="note">
         The lock screen follows the design too: <code>LockM3.qml</code> and
-        <code>LockNothing.qml</code> share the same state and settings.
+        <code>LockNothing.qml</code> share the same state and settings. Linear reuses
+        the Material scene with Linear colour tokens and hairlines.
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <span class="kicker">Linear</span>
+      <h2>Hairline geometry,<br>mono labels.</h2>
+      <div class="split" style="align-items:start;margin-top:26px">
+        <div class="prose">
+          <p>The third language is deliberately technical. Corners drop to 2–6 px, shadows are
+             replaced by 1px outlines, surfaces stay flat, and labels switch to a monospaced face in
+             upper case with wider tracking.</p>
+          <p>Linear is not a separate shell: it is a set of theme tokens in
+             <code>quickshell/bar/theme/ThemeLinear.qml</code> plus role tables in
+             <code>ThemeShapes</code>, <code>ThemeTypography</code> and <code>ThemeElevation</code>.
+             Every existing widget picks it up.</p>
+          <ul>
+            <li><strong>Shape</strong> — near-square corners, pill only where a pill is a control.</li>
+            <li><strong>Depth</strong> — a line, not a shadow. Elevation returns 0.</li>
+            <li><strong>Type</strong> — mono labels, upper case, +1px tracking at small sizes.</li>
+            <li><strong>Colour</strong> — the native palette engine, not the Material role tables.</li>
+            <li><strong>Motion</strong> — expressive spring motion is off; transitions stay short.</li>
+          </ul>
+          <div class="note" style="margin-top:18px">
+            <strong>Try it:</strong> <code>edots theme toggleDesign</code> cycles
+            Material → Nothing → Linear. The change animates instead of rebuilding the bar.
+          </div>
+        </div>
+        <article class="design-card design-linear">
+          <span class="tag green">Linear</span>
+          <h3>Anatomy</h3>
+          <p>Flat panel, 1px outline, a single accent rail and mono metadata. No gradients, no
+             shadows, no rounded blobs.</p>
+          <div class="mini-ui" aria-hidden="true">
+            <div class="bar"><i></i><i></i><i></i><i></i></div>
+            <div class="surface"></div>
+          </div>
+          <div class="pill-row">
+            <span class="pill">2–6 px</span>
+            <span class="pill">1 px outline</span>
+            <span class="pill">mono caps</span>
+            <span class="pill">flat</span>
+          </div>
+        </article>
       </div>
     </div>
   </section>
@@ -76,23 +125,24 @@
       <h2>Switch and tune</h2>
       <div class="prose">
         <pre><code>edots theme                  # design, mode, accent and applied palette
-edots theme toggleDesign     # Material &lt;-&gt; Nothing
+edots theme toggleDesign     # Material → Nothing → Linear
 edots theme setMode dark     # dark | light | toggleMode
 edots theme setTransition dots   # off | fade | dots | scan
 edots theme sync             # repaint GTK, terminals, Firefox, rofi and KDE</code></pre>
-        <p>All of it is also in <strong>Settings → Theme</strong>: design, light/dark mode, transition,
-          corner style, shadows, UI scale and animation speed. The transition plays whenever the
-          design or the mode changes.</p>
+        <p>All of it is also in <strong>Settings → Theme</strong>: design, palette character,
+          light/dark mode, transition, corner style, shadows, UI scale and animation speed. The
+          transition plays whenever the design or the mode changes.</p>
 
         <h3>Shared theme fields</h3>
         <table>
           <tr><th>Field</th><th>Values</th></tr>
-          <tr><td><code>design</code></td><td><code>material</code>, <code>nothing</code></td></tr>
+          <tr><td><code>design</code></td><td><code>material</code>, <code>nothing</code>, <code>linear</code></td></tr>
+          <tr><td><code>paletteScheme</code></td><td><code>tonal</code>, <code>vibrant</code>, <code>expressive</code>, <code>fidelity</code> (Linear)</td></tr>
           <tr><td><code>mode</code></td><td><code>dark</code>, <code>light</code>, <code>system</code></td></tr>
           <tr><td><code>transition</code></td><td><code>off</code>, <code>fade</code>, <code>dots</code>, <code>scan</code></td></tr>
           <tr><td><code>cornerStyle</code></td><td>shape tokens used by every surface</td></tr>
           <tr><td><code>uiScale</code>, <code>animationSpeed</code></td><td>global scale and motion multiplier</td></tr>
-          <tr><td><code>shadows</code></td><td>elevation shadows on cards and popups</td></tr>
+          <tr><td><code>shadows</code></td><td>elevation shadows on cards and popups (off in Linear)</td></tr>
         </table>
       </div>
     </div>
@@ -100,14 +150,30 @@ edots theme sync             # repaint GTK, terminals, Firefox, rofi and KDE</co
 
   <section>
     <div class="wrap">
-      <h2>Wallpaper palette</h2>
+      <h2>Two palette engines</h2>
       <div class="prose">
-        <p><code>wallcolors.py</code> extracts a palette from the current wallpaper and writes it to
-          the files each application reads. Changing the wallpaper can recolour the whole session
-          in one pass:</p>
+        <p><strong>Material path.</strong> <code>wallcolors.py</code> can use matugen to build a
+          Material 3 scheme, then writes it to the files each application reads. <strong>Linear
+          path.</strong> The native <code>mango/scripts/palette.py</code> samples the wallpaper
+          itself, builds the same semantic roles in LCh/HCT-like space and writes
+          <code>colors-linear.json</code>. It needs no matugen and runs everywhere Python and PIL
+          (or ImageMagick) are available.</p>
+        <p>Every accent is labelled with an association — <em>Jade · cool · calm</em>,
+          <em>Ember · warm · urgent</em> — and the character can be
+          <code>tonal</code>, <code>vibrant</code>, <code>expressive</code> or
+          <code>fidelity</code>. Both paths are deterministic: the same wallpaper always produces
+          the same scheme.</p>
+        <pre><code>python3 mango/scripts/palette.py wallpaper.jpg --json
+python3 mango/scripts/palette.py --seed '#8f7be0' --variant expressive --css
+edots theme                  # what is applied right now
+
+<span class="c"># library API, used by wallcolors.py</span>
+from palette import build_scheme
+scheme = build_scheme("#4faf87", variant="vibrant")</code></pre>
         <table>
           <tr><th>Target</th><th>File</th></tr>
-          <tr><td>Shell</td><td><code>quickshell/config/colors.json</code></td></tr>
+          <tr><td>Shell (Material)</td><td><code>quickshell/config/colors.json</code></td></tr>
+          <tr><td>Shell (Linear)</td><td><code>quickshell/config/colors-linear.json</code></td></tr>
           <tr><td>GTK 3 / GTK 4</td><td><code>gtk-3.0/gtk-colors.css</code>, <code>gtk-4.0/gtk-colors.css</code></td></tr>
           <tr><td>kitty / ghostty</td><td><code>kitty-colors.conf</code>, <code>ghostty-colors.conf</code></td></tr>
           <tr><td>Firefox chrome</td><td><code>firefox-colors.css</code> in the active profile</td></tr>
@@ -116,7 +182,9 @@ edots theme sync             # repaint GTK, terminals, Firefox, rofi and KDE</co
         </table>
         <p>The wallpaper selector can filter by the dominant colour. That index is built once by
           the installer and can be rebuilt in <strong>Settings → Wallpapers → Analyze wallpapers</strong>;
-          it lives in <code>~/.cache/quickshell/wallpaper-colors.json</code> and never modifies images.</p>
+          it lives in <code>~/.cache/quickshell/wallpaper-colors.json</code> and never modifies images.
+          Want to see the engine without installing? The
+          <a href="index.html#palette">palette lab</a> renders real output.</p>
       </div>
     </div>
   </section>
@@ -161,13 +229,38 @@ edots nightlight off</code></pre>
 
 <footer>
   <div class="wrap">
-    <span>Edots — a MangoWM + Quickshell rice by Nook.</span>
-    <span>MIT licensed.</span>
-    <nav>
-      <a href="https://github.com/Edgit13/Dotfiles">GitHub</a>
-      <a href="https://github.com/Edgit13/Dotfiles/blob/master/CHANGELOG.md">Changelog</a>
-      <a href="https://quickshell.org">Quickshell</a>
-    </nav>
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="index.html"><img src="assets/img/logo.svg" alt=""><span>Edots<span class="brand-dot">.</span></span></a>
+        <p>A Wayland desktop by Nook. One Quickshell process, three design languages, and a
+           palette that starts with your wallpaper.</p>
+      </div>
+      <div class="foot-col">
+        <h4>Products</h4>
+        <a href="products/edots-desktop.html">Edots Desktop</a>
+        <a href="products/nook-wallpapers.html">Nook Wallpapers</a>
+        <a href="products/nook-toolbox.html">Nook Toolbox</a>
+        <a href="products/edots-plugins.html">Edots Plugins</a>
+      </div>
+      <div class="foot-col">
+        <h4>Docs</h4>
+        <a href="install.html">Install</a>
+        <a href="themes.html">Themes</a>
+        <a href="keybinds.html">Keybinds</a>
+        <a href="plugins.html">Plugins</a>
+      </div>
+      <div class="foot-col">
+        <h4>Elsewhere</h4>
+        <a href="https://github.com/Edgit13/Dotfiles">GitHub</a>
+        <a href="https://github.com/Edgit13/Dotfiles/blob/master/CHANGELOG.md">Changelog</a>
+        <a href="https://quickshell.org">Quickshell</a>
+        <a href="https://github.com/Edgit13/Rice-Wallpapers">Wallpapers</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Nook · MIT code · CC BY 4.0 wallpapers</span>
+      <span>Built with MangoWM + Quickshell</span>
+    </div>
   </div>
 </footer>
 
