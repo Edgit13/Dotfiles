@@ -18,6 +18,7 @@ Singleton {
     readonly property string mode:             _mode !== "" ? _mode : wantedMode
     readonly property string design:           _design !== "" ? _design : wantedDesign
     readonly property bool nothing:            design === "nothing"
+    readonly property bool linear:             design === "linear"
     readonly property bool dynamicColor:       Settings.get("theme", "dynamicColor")
     readonly property string accent:           Settings.get("theme", "accent")
     readonly property string cornerStyle:      Settings.get("theme", "cornerStyle")
@@ -67,7 +68,8 @@ Singleton {
         target: Settings
         function onChanged(cat, key, value) {
             if (cat !== "theme") return
-            if (key === "accent" || key === "design" || key === "dynamicColor") {
+            if (key === "accent" || key === "design" || key === "dynamicColor"
+                    || key === "paletteScheme") {
                 externalSync.restart()
             } else if (key === "mode") {
                 root._applyGnomeMode(String(value))

@@ -209,6 +209,8 @@ ShellRoot {
         function close(): void  { screenTool.dismiss() }
         function ocr(): void    { screenTool.startWith("ocr") }
         function lens(): void   { screenTool.startWith("lens") }
+        // Circle to Search: обведи область → Google Lens  (bind: qs ipc call screentool circle)
+        function circle(): void { screenTool.startCircle() }
         // під час запису toggle зупиняє його (той самий SUPER+U / Print)
         function toggle(): void { if (RecordService.recording) RecordService.stop(); else screenTool.toggle() }
         function stop(): void   { RecordService.stop() }
@@ -297,11 +299,13 @@ ShellRoot {
     IpcHandler {
         target: "theme"
         function setDesign(name: string): void {
-            if (name !== "material" && name !== "nothing") return
+            if (name !== "material" && name !== "nothing" && name !== "linear") return
             Theme.set("design", name)
         }
         function toggleDesign(): void {
-            Theme.set("design", ThemeSettings.wantedDesign === "nothing" ? "material" : "nothing")
+            const order = ["material", "nothing", "linear"]
+            const i = order.indexOf(ThemeSettings.wantedDesign)
+            Theme.set("design", order[(i + 1) % order.length])
         }
         function setMode(mode: string): void { Theme.set("mode", mode) }
         function toggleMode(): void { Theme.set("mode", ThemeSettings.wantedMode === "light" ? "dark" : "light") }

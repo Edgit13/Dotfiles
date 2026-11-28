@@ -13,6 +13,17 @@ import sys
 import time
 from pathlib import Path
 
+# The native palette engine lives next to this file (mango/scripts/palette.py).
+# Keep wallcolors usable even on an older install where it is still missing.
+try:
+    from palette import VARIANTS as PALETTE_VARIANTS
+    from palette import build_scheme as native_scheme
+    from palette import scheme_from_image as native_scheme_from_image
+except ImportError:  # pragma: no cover - old partial installs
+    PALETTE_VARIANTS = ("tonal",)
+    native_scheme = None
+    native_scheme_from_image = None
+
 HOME = Path.home()
 CONFIG = HOME / ".config"
 
@@ -27,6 +38,7 @@ SWAYLOCK_TARGET_WALLPAPER = CONFIG / "swaylock" / "current-wallpaper"
 KITTY_COLORS_CONF = CONFIG / "kitty" / "kitty-colors.conf"
 GHOSTTY_COLORS_CONF = CONFIG / "ghostty" / "ghostty-colors.conf"
 QUICKSHELL_COLORS_JSON = CONFIG / "quickshell" / "config" / "colors.json"
+QUICKSHELL_LINEAR_JSON = CONFIG / "quickshell" / "config" / "colors-linear.json"
 QUICKSHELL_THEME_JSON = CONFIG / "quickshell" / "config" / "theme.json"
 QUICKSHELL_WALLPAPER_FILE = CONFIG / "quickshell" / "config" / "current-wallpaper.txt"
 DOCK_COLORS_JSON = CONFIG / "quickshell" / "config" / "dock-colors.json"
@@ -165,6 +177,41 @@ def read_theme_setting(key: str, fallback):
         return value if value is not None else fallback
     except (OSError, json.JSONDecodeError):
         return fallback
+
+
+def linear_variant() -> str:
+    """Palette character chosen in Settings → Appearance → Palette scheme."""
+    value = str(read_theme_setting("paletteScheme", "tonal")).lower()
+    return value if value in PALETTE_VARIANTS else "tonal"
+
+
+def build_linear_palette(wallpaper: str, dark: bool):
+    """Native scheme for the Linear design (independent of matugen).
+
+    Linear is deliberately *not* matugen's tonal-spot output: it samples the
+    wallpaper, keeps a characteristic accent and derives semantic roles with
+    Edots' own associations. The result is cached in colors-linear.json.
+    """
+    if native_scheme is None:
+        return None
+    variant = linear_variant()
+    try:
+        if wallpaper and Path(wallpaper).is_file():
+            scheme = native_scheme_from_image(wallpaper, dark=dark, variant=variant)
+        else:
+            accent = str(read_theme_setting("accent", "#74e7c8") or "#74e7c8")
+            scheme = native_scheme(accent, dark=dark, variant=variant, source="accent")
+        scheme["engine"] = "edots-palette"
+        return scheme
+    except Exception as exc:  # noqa: BLE001 - never break a theme switch
+        logging.warning("linear palette generation failed: %s", exc)
+        return None
+
+
+def write_linear_palette(wallpaper: str):
+    scheme = build_linear_palette(wallpaper, dark=not resolve_light())
+    if scheme is not None:
+        write_json(QUICKSHELL_LINEAR_JSON, scheme)
 
 
 def nearest_gnome_accent(hex_color: str) -> str:
@@ -806,6 +853,7 @@ def current_palette() -> tuple[dict, str]:
 def apply_palette(palette: dict, wallpaper: str, mode: str, reload_apps: bool = True, restart_shell: bool = True):
     """Write the active palette to all supported generated config files."""
     write_quickshell_colors(palette, wallpaper)
+    write_linear_palette(wallpaper)
     write_dock_colors(palette)
     write_kitty_colors(palette)
     write_ghostty_colors(palette)

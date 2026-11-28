@@ -19,7 +19,13 @@ Singleton {
         return list[0]
     }
     readonly property bool nothing: ThemeSettings.nothing
-    readonly property string sans: nothing ? ThemeNothing.sans : _pick(["SF Pro Display", "Inter", "Roboto", "Noto Sans", "Cantarell"])
+    readonly property bool linear: ThemeSettings.linear
+    // Pixel: Google Sans (Flex) → Roboto Flex; без них — як раніше
+    readonly property string sans: nothing ? ThemeNothing.sans
+        : linear ? _pick(["Inter", "Roboto", "Noto Sans", "Cantarell"])
+        : ThemeSettings.cornerStyle === "pixel"
+            ? _pick(["Google Sans Flex", "Google Sans", "Google Sans Text", "Product Sans", "Roboto Flex", "Inter", "Roboto", "Noto Sans", "Cantarell"])
+            : _pick(["SF Pro Display", "Inter", "Roboto", "Noto Sans", "Cantarell"])
     readonly property string mono: nothing ? ThemeNothing.mono : _pick(["SF Mono", "JetBrainsMono Nerd Font", "JetBrains Mono", "monospace"])
     // dot-matrix (лише Nothing; в Material = звичайний sans)
     readonly property string dot:  nothing ? ThemeNothing.dot : sans
@@ -27,14 +33,15 @@ Singleton {
 
     // size / line-height / weight / tracking (px, M3 spec) × uiScale
     function _t(size, line, weight, tracking, family, caps) {
+        const upper = !!caps && (nothing || linear)
         return {
-            caps: !!caps && nothing,
+            caps: upper,
             family: family || sans,
             size: Math.round(size * k),
             line: Math.round(line * k),
             weight: weight,
             emphasizedWeight: Math.min(weight + 200, 700),   // M3 Expressive: emphasized варіант
-            tracking: tracking * k
+            tracking: (upper && linear ? Math.max(tracking, 1.1) : tracking) * k
         }
     }
 
@@ -50,9 +57,9 @@ Singleton {
     readonly property var bodyLarge:  _t(16, 24, 400, 0.5)
     readonly property var bodyMedium: _t(14, 20, 400, 0.25)
     readonly property var bodySmall:  _t(12, 16, 400, 0.4)
-    readonly property var labelLarge:  _t(14, 20, 500, nothing ? 0.8 : 0.1, nothing ? mono : sans, true)
-    readonly property var labelMedium: _t(12, 16, 500, nothing ? 1.0 : 0.5, nothing ? mono : sans, true)
-    readonly property var labelSmall:  _t(11, 16, 500, nothing ? 1.2 : 0.5, nothing ? mono : sans, true)
+    readonly property var labelLarge:  _t(14, 20, 500, nothing ? 0.8 : linear ? 1.2 : 0.1, (nothing || linear) ? mono : sans, true)
+    readonly property var labelMedium: _t(12, 16, 500, nothing ? 1.0 : linear ? 1.4 : 0.5, (nothing || linear) ? mono : sans, true)
+    readonly property var labelSmall:  _t(11, 16, 500, nothing ? 1.2 : linear ? 1.6 : 0.5, (nothing || linear) ? mono : sans, true)
 
     // моно (годинник, числа): tabular-вигляд
     readonly property var monoLarge:  _t(22, 28, nothing ? 400 : 500, 0, nothing ? dot : mono)
