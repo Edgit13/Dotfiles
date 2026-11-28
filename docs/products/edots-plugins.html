@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edots Plugins — Edots</title>
+<meta name="description" content="Edots Plugins: a plugin is a folder and a manifest. Add a surface, a bar module or both, without recompiling or forking the shell.">
+<link rel="canonical" href="https://ekhub.pp.ua/products/edots-plugins.html">
+<meta name="theme-color" content="#07080a">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Edots">
+<meta property="og:title" content="Edots Plugins — Edots">
+<meta property="og:description" content="A plugin is a folder and a manifest. Add a surface, a bar module or both.">
+<meta property="og:url" content="https://ekhub.pp.ua/products/edots-plugins.html">
+<meta property="og:image" content="https://ekhub.pp.ua/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/img/icon.png">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body style="--product-accent:#74e7c8">
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><img src="../assets/img/logo.svg" alt=""><span>Edots<span class="brand-dot">.</span></span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">≡</button>
+    <nav class="nav" id="site-nav">
+      <a href="../index.html#products" aria-current="page">Products</a>
+      <a href="../index.html#design">Design</a>
+      <a href="../index.html#palette">Palette</a>
+      <a href="../install.html">Install</a>
+      <a href="../plugins.html">Plugins docs</a>
+      <a class="nav-github" href="https://github.com/Edgit13/Dotfiles">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <div class="wrap" style="padding-top:34px">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../index.html">Edots</a><span>/</span>
+      <a href="../index.html#products">Products</a><span>/</span>
+      <span>Edots Plugins</span>
+    </nav>
+  </div>
+
+  <header class="product-hero">
+    <div class="wrap product-hero-grid">
+      <div>
+        <span class="product-icon-lg"><img src="../assets/img/products/plugins.svg" alt=""></span>
+        <span class="kicker">SDK · MIT</span>
+        <h1>Edots Plugins</h1>
+        <p class="lede">A plugin is a folder with a manifest. It can add a surface, a bar module or
+          both — no recompilation, no fork of the shell, and dotfiles updates never lose your own
+          plugins.</p>
+        <div class="badges">
+          <span class="badge accent">SDK</span>
+          <span class="badge">v1.0.0</span>
+          <span class="badge">MIT</span>
+          <span class="badge">QML</span>
+        </div>
+        <div class="product-actions">
+          <a class="btn btn-primary" href="#install">Install <span class="arrow">→</span></a>
+          <a class="btn" href="../plugins.html">Plugin docs</a>
+          <a class="btn btn-ghost" href="https://github.com/Edgit13/Dotfiles/tree/master/quickshell/bar/plugins">Source ↗</a>
+        </div>
+      </div>
+      <div class="install-box">
+        <h4>Install with the product manager</h4>
+        <pre><code><span class="p">$</span> <span class="k">edots</span> pkg install edots-plugins</code></pre>
+        <p style="margin:14px 0 0;color:var(--muted);font-size:13px">
+          Copies the bundled <code>world-clock</code> example into
+          <code>~/.config/edots/plugins</code>, where you can edit it.
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <section>
+    <div class="wrap">
+      <div class="install-grid">
+        <div>
+          <span class="kicker">Manifest</span>
+          <h2 style="font-size:34px">Small on purpose.</h2>
+          <p class="sub" style="margin-top:14px">The manifest declares the id, the surface, the bar
+            module and its position. Everything else is plain QML that uses the active
+            <code>Theme</code> singleton, so a plugin automatically follows Material, Nothing or
+            Linear.</p>
+          <pre><code>{
+  "id": "world-clock",
+  "name": "World Clock",
+  "version": "1.0.0",
+  "author": "Edots",
+  "icon": "public",
+  "defaultEnabled": false,
+  "surface": {
+    "qml": "WorldClock.qml",
+    "width": 520,
+    "height": 460,
+    "end": true,
+    "typing": false
+  },
+  "bar": {
+    "qml": "WorldClockBar.qml",
+    "position": "trailing"
+  }
+}</code></pre>
+        </div>
+        <div>
+          <span class="kicker">Folders</span>
+          <h2 style="font-size:34px">Yours stays yours.</h2>
+          <table>
+            <tr><th>Source</th><th>Folder</th></tr>
+            <tr><td>Your plugins</td><td><code>~/.config/edots/plugins/&lt;id&gt;/</code></td></tr>
+            <tr><td>Bundled examples</td><td><code>~/.config/quickshell/bar/plugins/&lt;id&gt;/</code></td></tr>
+            <tr><td>Enable state</td><td><code>~/.config/quickshell/plugins.json</code></td></tr>
+          </table>
+          <p class="sub" style="margin-top:14px">A user plugin with the same <code>id</code> as a
+            bundled plugin wins. Enable state is stored separately, so updating dotfiles never
+            loses your choices.</p>
+          <div class="note" style="margin-top:18px">
+            <strong>One command to open the folder:</strong>
+            <code>edots plugin folder</code>. The full walkthrough lives in the
+            <a href="../plugins.html">Plugins docs</a>.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <span class="kicker">What you get</span>
+      <h2 style="font-size:34px">Two entry points, no fork.</h2>
+      <div class="feature-list" style="margin-top:26px">
+        <div class="feature-row">
+          <span class="idx">01</span>
+          <h4>Manifest first</h4>
+          <p><code>plugin.json</code> declares the id, the surface, the bar module and its position.
+             Everything else is plain QML.</p>
+        </div>
+        <div class="feature-row">
+          <span class="idx">02</span>
+          <h4>Safe to update</h4>
+          <p>User plugins live in <code>~/.config/edots/plugins</code> and override bundled ones,
+             so a <code>git pull</code> never overwrites your work.</p>
+        </div>
+        <div class="feature-row">
+          <span class="idx">03</span>
+          <h4>One bundled example</h4>
+          <p><code>world-clock</code> adds a surface and a compact bar module — install it to see
+             both entry points and copy it as a starting point.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <div class="install-grid">
+        <div>
+          <span class="kicker">Install</span>
+          <h2 style="font-size:34px">Copy the example.</h2>
+          <p class="sub" style="margin-top:14px">The plugin product needs Edots Desktop, because the
+            surface is hosted by the running shell. Install the desktop first, then the example.</p>
+          <pre><code><span class="p">$</span> <span class="k">edots</span> pkg install edots-desktop
+<span class="p">$</span> <span class="k">edots</span> pkg install edots-plugins
+
+<span class="c"># open the folder and start writing</span>
+<span class="p">$</span> <span class="k">edots</span> plugin folder</code></pre>
+        </div>
+        <div>
+          <h3 style="font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)">Requirements</h3>
+          <table>
+            <tr><th>Item</th><th>Value</th></tr>
+            <tr><td>Product</td><td>Edots Desktop</td></tr>
+            <tr><td>Command</td><td><code>python3</code></td></tr>
+            <tr><td>Target</td><td><code>~/.config/edots/plugins/world-clock</code></td></tr>
+            <tr><td>Language</td><td>QML, using the shared <code>Theme</code></td></tr>
+          </table>
+          <div class="note" style="margin-top:18px">
+            <strong>Removal keeps a copy.</strong> The installed example is moved to the Edots
+            state directory, not deleted.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="license-box">
+        <p><b>MIT licensed.</b> The SDK, the loader and the bundled world-clock example are part of
+           the Edots repository.</p>
+        <a class="btn" href="https://github.com/Edgit13/Dotfiles/blob/master/LICENSE">Read the licence</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="no-rule">
+    <div class="wrap">
+      <h2 style="font-size:26px;margin-bottom:18px">More products</h2>
+      <div class="related">
+        <a href="edots-desktop.html"><img src="../assets/img/products/edots.svg" alt=""><span><b>Edots Desktop</b><span>Desktop · MIT</span></span></a>
+        <a href="nook-wallpapers.html"><img src="../assets/img/products/wallpapers.svg" alt=""><span><b>Nook Wallpapers</b><span>Wallpapers · CC BY 4.0</span></span></a>
+        <a href="nook-toolbox.html"><img src="../assets/img/products/toolbox.svg" alt=""><span><b>Nook Toolbox</b><span>Utilities · MIT</span></span></a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="../index.html"><img src="../assets/img/logo.svg" alt=""><span>Edots<span class="brand-dot">.</span></span></a>
+        <p>A Wayland desktop by Nook. One Quickshell process, three design languages, and a
+           palette that starts with your wallpaper.</p>
+      </div>
+      <div class="foot-col">
+        <h4>Products</h4>
+        <a href="edots-desktop.html">Edots Desktop</a>
+        <a href="nook-wallpapers.html">Nook Wallpapers</a>
+        <a href="nook-toolbox.html">Nook Toolbox</a>
+        <a href="edots-plugins.html">Edots Plugins</a>
+      </div>
+      <div class="foot-col">
+        <h4>Docs</h4>
+        <a href="../install.html">Install</a>
+        <a href="../themes.html">Themes</a>
+        <a href="../keybinds.html">Keybinds</a>
+        <a href="../plugins.html">Plugins</a>
+      </div>
+      <div class="foot-col">
+        <h4>Elsewhere</h4>
+        <a href="https://github.com/Edgit13/Dotfiles">GitHub</a>
+        <a href="https://github.com/Edgit13/Dotfiles/blob/master/CHANGELOG.md">Changelog</a>
+        <a href="https://quickshell.org">Quickshell</a>
+        <a href="https://github.com/Edgit13/Rice-Wallpapers">Wallpapers</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Nook · MIT code · CC BY 4.0 wallpapers</span>
+      <span>Built with MangoWM + Quickshell</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/app.js" defer></script>
+
+</body>
+</html>

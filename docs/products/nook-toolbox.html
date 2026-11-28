@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nook Toolbox — Edots</title>
+<meta name="description" content="Nook Toolbox: upkg wraps pacman, AUR and Flatpak behind one command, utimer is a countdown that can run a command at zero, and Task Manager gives both a screen.">
+<link rel="canonical" href="https://ekhub.pp.ua/products/nook-toolbox.html">
+<meta name="theme-color" content="#07080a">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Edots">
+<meta property="og:title" content="Nook Toolbox — Edots">
+<meta property="og:description" content="Small, sharp tools for package and timer chores: upkg and utimer, with a Quickshell surface.">
+<meta property="og:url" content="https://ekhub.pp.ua/products/nook-toolbox.html">
+<meta property="og:image" content="https://ekhub.pp.ua/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/img/icon.png">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body style="--product-accent:#e0a458">
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><img src="../assets/img/logo.svg" alt=""><span>Edots<span class="brand-dot">.</span></span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">≡</button>
+    <nav class="nav" id="site-nav">
+      <a href="../index.html#products" aria-current="page">Products</a>
+      <a href="../index.html#design">Design</a>
+      <a href="../index.html#palette">Palette</a>
+      <a href="../install.html">Install</a>
+      <a href="../themes.html">Themes</a>
+      <a class="nav-github" href="https://github.com/Edgit13/Dotfiles">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <div class="wrap" style="padding-top:34px">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../index.html">Edots</a><span>/</span>
+      <a href="../index.html#products">Products</a><span>/</span>
+      <span>Nook Toolbox</span>
+    </nav>
+  </div>
+
+  <header class="product-hero">
+    <div class="wrap product-hero-grid">
+      <div>
+        <span class="product-icon-lg"><img src="../assets/img/products/toolbox.svg" alt=""></span>
+        <span class="kicker">Utilities · MIT</span>
+        <h1>Nook Toolbox</h1>
+        <p class="lede">Small, sharp tools for package and timer chores. <code>upkg</code> wraps
+          pacman, AUR and Flatpak behind one command; <code>utimer</code> is a no-nonsense
+          countdown. Task Manager gives both a screen to live on.</p>
+        <div class="badges">
+          <span class="badge accent">Utilities</span>
+          <span class="badge">v1.0.0</span>
+          <span class="badge">MIT</span>
+          <span class="badge">CLI + GUI</span>
+        </div>
+        <div class="product-actions">
+          <a class="btn btn-primary" href="#install">Install <span class="arrow">→</span></a>
+          <a class="btn" href="https://github.com/Edgit13/Dotfiles/tree/master/edots/tool-manager">Source ↗</a>
+          <a class="btn btn-ghost" href="../keybinds.html">Keybinds</a>
+        </div>
+      </div>
+      <div class="install-box">
+        <h4>Install with the product manager</h4>
+        <pre><code><span class="p">$</span> <span class="k">edots</span> pkg install nook-toolbox</code></pre>
+        <p style="margin:14px 0 0;color:var(--muted);font-size:13px">
+          Links <code>upkg</code> and <code>utimer</code> into <code>~/.local/bin</code>. Existing
+          files are backed up first.
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <section>
+    <div class="wrap">
+      <div class="install-grid">
+        <div>
+          <span class="kicker">upkg</span>
+          <h2 style="font-size:34px">Three package managers,<br>one verb.</h2>
+          <p class="sub" style="margin-top:14px">Update, install, remove, search and clean across
+            pacman, AUR and Flatpak. A quiet mode for the UI, a JSON mode for scripts, and no
+            surprise upgrades.</p>
+          <table>
+            <tr><th>Command</th><th>What it does</th></tr>
+            <tr><td><code>upkg update</code></td><td>Refresh and upgrade every source</td></tr>
+            <tr><td><code>upkg install &lt;pkg&gt;</code></td><td>Pick the right manager automatically</td></tr>
+            <tr><td><code>upkg remove &lt;pkg&gt;</code></td><td>Remove from the source that owns it</td></tr>
+            <tr><td><code>upkg search &lt;query&gt;</code></td><td>Search all sources at once</td></tr>
+            <tr><td><code>upkg clean</code></td><td>Package cache and orphan cleanup</td></tr>
+          </table>
+        </div>
+        <div class="terminal">
+          <div class="term-head"><i></i><i></i><i></i><span>upkg search timer</span></div>
+          <div class="term-body">
+<pre><code><span class="c"># one query, every source</span>
+<span class="p">$</span> upkg search timer
+<span class="k">repo</span>      utimer        0.9.2   A countdown for the bar
+<span class="k">aur</span>       timer-bin     1.4.0   Desktop timer
+<span class="k">flatpak</span>   org.gnome.clocks       Clocks
+
+<span class="p">$</span> upkg install utimer
+<span class="c">→ pacman -S utimer</span>
+<span class="c">→ utimer --version  0.9.2</span></code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <span class="kicker">What you get</span>
+      <h2 style="font-size:34px">Two tools and a screen.</h2>
+      <div class="feature-list" style="margin-top:26px">
+        <div class="feature-row">
+          <span class="idx">01</span>
+          <h4>upkg</h4>
+          <p>update, install, remove, search and clean across pacman, AUR and Flatpak — with a
+             quiet mode for the UI and <code>--json</code> for scripts.</p>
+        </div>
+        <div class="feature-row">
+          <span class="idx">02</span>
+          <h4>utimer</h4>
+          <p>A countdown that can run a command at zero and shows up in the bar's live capsule.
+             Start it from a keybind, the dashboard or the terminal.</p>
+        </div>
+        <div class="feature-row">
+          <span class="idx">03</span>
+          <h4>Task Manager</h4>
+          <p>A Quickshell surface that runs the same tools without a terminal: updates, queue and
+             timers in one place. It ships with Edots Desktop; <code>upkg</code> and
+             <code>utimer</code> are the part you can use on their own.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="split">
+        <div>
+          <span class="kicker">utimer</span>
+          <h2 style="font-size:30px">A countdown that does something.</h2>
+          <pre><code><span class="c"># 25 minutes, then notify</span>
+<span class="p">$</span> utimer 25m
+
+<span class="c"># run a command at zero</span>
+<span class="p">$</span> utimer 10m -- <span class="k">edots</span> notify "Tea is ready"
+
+<span class="c"># see and cancel running timers</span>
+<span class="p">$</span> utimer list
+<span class="p">$</span> utimer cancel 2</code></pre>
+        </div>
+        <div>
+          <span class="kicker">Why these exist</span>
+          <h2 style="font-size:30px">Glue, not a platform.</h2>
+          <p class="sub" style="margin-top:14px">Edots needs a few chores to be one command so the
+            shell and the installer can call them without parsing human output. <code>upkg</code>
+            and <code>utimer</code> are those commands — useful on their own, boring on purpose,
+            and small enough to read in one sitting.</p>
+          <div class="note" style="margin-top:20px">
+            <strong>No daemon, no state database.</strong> Timers use systemd user units; package
+            state stays with pacman, AUR helpers and Flatpak.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <div class="install-grid">
+        <div>
+          <span class="kicker">Install</span>
+          <h2 style="font-size:34px">Two symlinks.</h2>
+          <p class="sub" style="margin-top:14px">The product manager links both scripts into
+            <code>~/.local/bin</code>. Nothing else is touched, and removal only unlinks Edots'
+            own symlinks.</p>
+          <pre><code><span class="p">$</span> <span class="k">edots</span> pkg install nook-toolbox
+<span class="p">$</span> <span class="k">edots</span> pkg verify nook-toolbox
+
+<span class="c"># later</span>
+<span class="p">$</span> <span class="k">edots</span> pkg remove nook-toolbox</code></pre>
+        </div>
+        <div>
+          <h3 style="font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)">Requirements</h3>
+          <table>
+            <tr><th>Item</th><th>Value</th></tr>
+            <tr><td>Commands</td><td><code>bash</code>, <code>python3</code></td></tr>
+            <tr><td>Targets</td><td><code>~/.local/bin/upkg</code>, <code>~/.local/bin/utimer</code></td></tr>
+            <tr><td>Optional</td><td>pacman, an AUR helper, Flatpak</td></tr>
+            <tr><td>GUI</td><td>Edots Desktop (Quickshell surface)</td></tr>
+          </table>
+          <div class="note" style="margin-top:18px">
+            <strong>Works without Edots.</strong> The scripts have no dependency on the shell and
+            run in any Arch environment.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="license-box">
+        <p><b>MIT licensed.</b> The toolbox is a normal part of the Edots repository, with the
+           same licence as the desktop.</p>
+        <a class="btn" href="https://github.com/Edgit13/Dotfiles/blob/master/LICENSE">Read the licence</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="no-rule">
+    <div class="wrap">
+      <h2 style="font-size:26px;margin-bottom:18px">More products</h2>
+      <div class="related">
+        <a href="edots-desktop.html"><img src="../assets/img/products/edots.svg" alt=""><span><b>Edots Desktop</b><span>Desktop · MIT</span></span></a>
+        <a href="nook-wallpapers.html"><img src="../assets/img/products/wallpapers.svg" alt=""><span><b>Nook Wallpapers</b><span>Wallpapers · CC BY 4.0</span></span></a>
+        <a href="edots-plugins.html"><img src="../assets/img/products/plugins.svg" alt=""><span><b>Edots Plugins</b><span>SDK · MIT</span></span></a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="../index.html"><img src="../assets/img/logo.svg" alt=""><span>Edots<span class="brand-dot">.</span></span></a>
+        <p>A Wayland desktop by Nook. One Quickshell process, three design languages, and a
+           palette that starts with your wallpaper.</p>
+      </div>
+      <div class="foot-col">
+        <h4>Products</h4>
+        <a href="edots-desktop.html">Edots Desktop</a>
+        <a href="nook-wallpapers.html">Nook Wallpapers</a>
+        <a href="nook-toolbox.html">Nook Toolbox</a>
+        <a href="edots-plugins.html">Edots Plugins</a>
+      </div>
+      <div class="foot-col">
+        <h4>Docs</h4>
+        <a href="../install.html">Install</a>
+        <a href="../themes.html">Themes</a>
+        <a href="../keybinds.html">Keybinds</a>
+        <a href="../plugins.html">Plugins</a>
+      </div>
+      <div class="foot-col">
+        <h4>Elsewhere</h4>
+        <a href="https://github.com/Edgit13/Dotfiles">GitHub</a>
+        <a href="https://github.com/Edgit13/Dotfiles/blob/master/CHANGELOG.md">Changelog</a>
+        <a href="https://quickshell.org">Quickshell</a>
+        <a href="https://github.com/Edgit13/Rice-Wallpapers">Wallpapers</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Nook · MIT code · CC BY 4.0 wallpapers</span>
+      <span>Built with MangoWM + Quickshell</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/app.js" defer></script>
+
+</body>
+</html>

@@ -6,7 +6,7 @@
 <title>Install — Edots</title>
 <meta name="description" content="Requirements and installation steps for Edots on Arch-based distributions, with NixOS notes.">
 <link rel="canonical" href="https://ekhub.pp.ua/install.html">
-<meta name="theme-color" content="#0b0a09">
+<meta name="theme-color" content="#07080a">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Edots">
 <meta property="og:title" content="Install — Edots">
@@ -26,14 +26,16 @@
 
 <header class="topbar">
   <div class="wrap">
-    <a class="brand" href="index.html"><img src="assets/img/logo.svg" alt=""><span>Edots</span></a>
-    <nav class="nav">
-      <a href="index.html">Overview</a>
+    <a class="brand" href="index.html"><img src="assets/img/logo.svg" alt=""><span>Edots<span class="brand-dot">.</span></span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">≡</button>
+    <nav class="nav" id="site-nav">
+      <a href="index.html#products">Products</a>
+      <a href="index.html#design">Design</a>
+      <a href="index.html#palette">Palette</a>
       <a href="install.html" aria-current="page">Install</a>
-      <a href="keybinds.html">Keybinds</a>
       <a href="themes.html">Themes</a>
-      <a href="plugins.html">Plugins</a>
-      <a href="https://github.com/Edgit13/Dotfiles">GitHub</a>
+      <a href="keybinds.html">Keybinds</a>
+      <a class="nav-github" href="https://github.com/Edgit13/Dotfiles">GitHub ↗</a>
     </nav>
   </div>
 </header>
@@ -171,6 +173,35 @@ edots reload</code></pre>
 
   <section>
     <div class="wrap">
+      <h2>Products</h2>
+      <div class="prose">
+        <p>Edots ships as four products: the desktop, the wallpapers, the toolbox (<code>upkg</code>
+          and <code>utimer</code>) and the plugin SDK. <code>edots pkg</code> installs, verifies,
+          updates and removes them from one catalog — with the same care as the installer.</p>
+        <pre><code>edots pkg list                 # ● installed  ◐ broken  ○ not installed
+edots pkg info nook-toolbox    # version, licence, requirements, status
+edots pkg install nook-toolbox
+edots pkg verify --json        # stable state for scripts
+edots pkg update               # only what is already installed
+edots pkg remove nook-toolbox  # symlinks unlinked, copies moved to state</code></pre>
+        <table>
+          <tr><th>Product</th><th>Install</th><th>Licence</th></tr>
+          <tr><td>Edots Desktop</td><td><code>sync.sh install</code></td><td>MIT</td></tr>
+          <tr><td>Nook Wallpapers</td><td>git clone into <code>~/Pictures/Wallpapers</code></td><td>CC BY 4.0</td></tr>
+          <tr><td>Nook Toolbox</td><td>symlinks in <code>~/.local/bin</code></td><td>MIT</td></tr>
+          <tr><td>Edots Plugins</td><td>copy of the bundled example</td><td>MIT</td></tr>
+        </table>
+        <p>Every action is idempotent and reversible. <code>--dry-run</code> prints the plan,
+          <code>--json</code> emits machine-readable state, and replaced user files are moved to
+          <code>~/.local/state/edots/</code> before anything is written. State lives in
+          <code>~/.local/state/edots/products.json</code>; the catalog is
+          <code>edots/products.json</code> in the repository.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
       <h2>NixOS</h2>
       <div class="prose">
         <p>The <code>nix/</code> folder has modules for NixOS plus home-manager, including the
@@ -185,13 +216,38 @@ edots reload</code></pre>
 
 <footer>
   <div class="wrap">
-    <span>Edots — a MangoWM + Quickshell rice by Nook.</span>
-    <span>MIT licensed.</span>
-    <nav>
-      <a href="https://github.com/Edgit13/Dotfiles">GitHub</a>
-      <a href="https://github.com/Edgit13/Dotfiles/blob/master/CHANGELOG.md">Changelog</a>
-      <a href="https://quickshell.org">Quickshell</a>
-    </nav>
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="index.html"><img src="assets/img/logo.svg" alt=""><span>Edots<span class="brand-dot">.</span></span></a>
+        <p>A Wayland desktop by Nook. One Quickshell process, three design languages, and a
+           palette that starts with your wallpaper.</p>
+      </div>
+      <div class="foot-col">
+        <h4>Products</h4>
+        <a href="products/edots-desktop.html">Edots Desktop</a>
+        <a href="products/nook-wallpapers.html">Nook Wallpapers</a>
+        <a href="products/nook-toolbox.html">Nook Toolbox</a>
+        <a href="products/edots-plugins.html">Edots Plugins</a>
+      </div>
+      <div class="foot-col">
+        <h4>Docs</h4>
+        <a href="install.html">Install</a>
+        <a href="themes.html">Themes</a>
+        <a href="keybinds.html">Keybinds</a>
+        <a href="plugins.html">Plugins</a>
+      </div>
+      <div class="foot-col">
+        <h4>Elsewhere</h4>
+        <a href="https://github.com/Edgit13/Dotfiles">GitHub</a>
+        <a href="https://github.com/Edgit13/Dotfiles/blob/master/CHANGELOG.md">Changelog</a>
+        <a href="https://quickshell.org">Quickshell</a>
+        <a href="https://github.com/Edgit13/Rice-Wallpapers">Wallpapers</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Nook · MIT code · CC BY 4.0 wallpapers</span>
+      <span>Built with MangoWM + Quickshell</span>
+    </div>
   </div>
 </footer>
 

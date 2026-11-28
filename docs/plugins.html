@@ -6,7 +6,7 @@
 <title>Plugins — Edots</title>
 <meta name="description" content="Edots plugin manifest format, folders and CLI.">
 <link rel="canonical" href="https://ekhub.pp.ua/plugins.html">
-<meta name="theme-color" content="#0b0a09">
+<meta name="theme-color" content="#07080a">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Edots">
 <meta property="og:title" content="Plugins — Edots">
@@ -26,14 +26,16 @@
 
 <header class="topbar">
   <div class="wrap">
-    <a class="brand" href="index.html"><img src="assets/img/logo.svg" alt=""><span>Edots</span></a>
-    <nav class="nav">
-      <a href="index.html">Overview</a>
+    <a class="brand" href="index.html"><img src="assets/img/logo.svg" alt=""><span>Edots<span class="brand-dot">.</span></span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">≡</button>
+    <nav class="nav" id="site-nav">
+      <a href="index.html#products">Products</a>
+      <a href="index.html#design">Design</a>
+      <a href="index.html#palette">Palette</a>
       <a href="install.html">Install</a>
-      <a href="keybinds.html">Keybinds</a>
       <a href="themes.html">Themes</a>
-      <a href="plugins.html" aria-current="page">Plugins</a>
-      <a href="https://github.com/Edgit13/Dotfiles">GitHub</a>
+      <a href="keybinds.html">Keybinds</a>
+      <a class="nav-github" href="https://github.com/Edgit13/Dotfiles">GitHub ↗</a>
     </nav>
   </div>
 </header>
@@ -128,6 +130,18 @@ edots plugin open my-plugin</code></pre>
           surface self-contained and cheap to create — it is instantiated when opened.</p>
       </div>
 
+      <div class="prose">
+        <h3>Install the bundled example</h3>
+        <p>The plugin SDK ships as a product, so the example can be installed, verified and removed
+          like everything else:</p>
+        <pre><code>edots pkg install edots-plugins
+edots pkg verify edots-plugins
+edots plugin open world-clock</code></pre>
+        <p>The product copies <code>world-clock</code> into <code>~/.config/edots/plugins</code>,
+          where you own it. Removing the product moves it to the Edots state directory instead of
+          deleting it. See <a href="products/edots-plugins.html">Edots Plugins</a>.</p>
+      </div>
+
       <div class="note">
         <strong>Safety:</strong> plugins have the same access as the shell itself. There is no
         signing and no registry yet, so read the QML before enabling something from a stranger.
@@ -139,13 +153,38 @@ edots plugin open my-plugin</code></pre>
 
 <footer>
   <div class="wrap">
-    <span>Edots — a MangoWM + Quickshell rice by Nook.</span>
-    <span>MIT licensed.</span>
-    <nav>
-      <a href="https://github.com/Edgit13/Dotfiles">GitHub</a>
-      <a href="https://github.com/Edgit13/Dotfiles/blob/master/CHANGELOG.md">Changelog</a>
-      <a href="https://quickshell.org">Quickshell</a>
-    </nav>
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="index.html"><img src="assets/img/logo.svg" alt=""><span>Edots<span class="brand-dot">.</span></span></a>
+        <p>A Wayland desktop by Nook. One Quickshell process, three design languages, and a
+           palette that starts with your wallpaper.</p>
+      </div>
+      <div class="foot-col">
+        <h4>Products</h4>
+        <a href="products/edots-desktop.html">Edots Desktop</a>
+        <a href="products/nook-wallpapers.html">Nook Wallpapers</a>
+        <a href="products/nook-toolbox.html">Nook Toolbox</a>
+        <a href="products/edots-plugins.html">Edots Plugins</a>
+      </div>
+      <div class="foot-col">
+        <h4>Docs</h4>
+        <a href="install.html">Install</a>
+        <a href="themes.html">Themes</a>
+        <a href="keybinds.html">Keybinds</a>
+        <a href="plugins.html">Plugins</a>
+      </div>
+      <div class="foot-col">
+        <h4>Elsewhere</h4>
+        <a href="https://github.com/Edgit13/Dotfiles">GitHub</a>
+        <a href="https://github.com/Edgit13/Dotfiles/blob/master/CHANGELOG.md">Changelog</a>
+        <a href="https://quickshell.org">Quickshell</a>
+        <a href="https://github.com/Edgit13/Rice-Wallpapers">Wallpapers</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Nook · MIT code · CC BY 4.0 wallpapers</span>
+      <span>Built with MangoWM + Quickshell</span>
+    </div>
   </div>
 </footer>
 
