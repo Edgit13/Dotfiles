@@ -1,4 +1,5 @@
 import "root:/theme"
+import "root:/linear"
 import Quickshell
 import Quickshell.Io
 import QtQuick
@@ -57,16 +58,19 @@ DashCard {
             ThemedText {
                 Layout.fillWidth: true
                 text: root.userName + (root.hostName ? " @ " + root.hostName : "")
-                style: Theme.type.titleLarge
+                style: Theme.linear ? Theme.type.dataLarge : Theme.type.titleLarge
                 emphasized: true
-                font.family: Theme.settings.nothing ? Theme.type.dot : style.family
+                color: Theme.linear ? ThemeLinear.ink : Theme.color.fgSurface
+                font.family: Theme.linear ? Theme.type.data.family
+                    : Theme.settings.nothing ? Theme.type.dot : style.family
                 elide: Text.ElideRight
             }
             ThemedText {
                 Layout.fillWidth: true
                 text: root.osName
-                style: Theme.type.bodySmall
-                color: Theme.color.fgSurfaceVariant
+                style: Theme.linear ? Theme.type.micro : Theme.type.bodySmall
+                color: Theme.linear ? ThemeLinear.muted : Theme.color.fgSurfaceVariant
+                font.capitalization: Theme.linear ? Font.AllUppercase : Font.MixedCase
                 elide: Text.ElideRight
             }
             Row {

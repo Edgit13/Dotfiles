@@ -2,6 +2,7 @@ import "root:/theme"
 import "root:/settings"
 import "root:/services"
 import "root:/media"
+import "root:/linear"
 import QtQuick
 import QtQuick.Layouts
 
@@ -39,7 +40,7 @@ DashCard {
             source: MediaService.artUrl
             playing: MediaService.playing
             morphOnPause: true
-            baseRadius: Theme.shape.radius("lg", Theme.components.dp(64))
+            baseRadius: Theme.linear ? 0 : Theme.shape.radius("lg", Theme.components.dp(64))
         }
 
         ColumnLayout {
@@ -50,9 +51,10 @@ DashCard {
             ThemedText {
                 Layout.fillWidth: true
                 text: (MediaService.title || Lang.t("ui.media.unknown")) + (MediaService.artist ? " · " + MediaService.artist : "")
-                style: Theme.type.titleSmall
+                style: Theme.linear ? Theme.type.data : Theme.type.titleSmall
                 emphasized: true
-                color: Theme.settings.nothing ? Theme.color.fgSurface : Theme.color.primary
+                color: Theme.linear ? ThemeLinear.ink
+                     : Theme.settings.nothing ? Theme.color.fgSurface : Theme.color.primary
                 elide: Text.ElideRight
             }
             MediaProgress {

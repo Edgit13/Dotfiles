@@ -38,7 +38,7 @@ BarModule {
                     Rectangle {
                         visible: item.index > 0
                         anchors.verticalCenter: parent.verticalCenter
-                        width: 3; height: 3; radius: 1.5
+                        width: Theme.linear ? 4 : 3; height: Theme.linear ? 4 : 3; radius: Theme.linear ? 0 : 1.5
                         color: Theme.settings.nothing ? ThemeNothing.red : Theme.color.outline
                     }
                     ThemedText {

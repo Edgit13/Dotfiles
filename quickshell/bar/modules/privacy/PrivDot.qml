@@ -22,7 +22,7 @@ Item {
         anchors.centerIn: parent
         width: root.dotSize
         height: width
-        radius: width / 2
+        radius: Theme.linear ? 0 : width / 2
         color: root.dotColor
 
         SequentialAnimation on opacity {

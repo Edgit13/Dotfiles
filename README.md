@@ -53,7 +53,7 @@ Three designs — **Material 3 Expressive**, **Nothing** and **Linear** — one 
 
 | | |
 |---|---|
-| 🎨 **Three designs** | Material 3 Expressive, Nothing and Linear, light and dark. Material is soft and tonal; Nothing is monochrome with dot-matrix accents; Linear is flat, 2–6 px corners, 1 px hairlines instead of shadows and mono uppercase labels. Switch live in *Settings → Appearance* or with `ipc call theme toggleDesign`. Animated transitions: `fade`, `dots`, `scan` or off. |
+| 🎨 **Three designs** | Material 3 Expressive, Nothing and Linear, light and dark. Material is soft and tonal; Nothing is monochrome with dot-matrix accents; Linear is a technical drawing: 0–4 px corners, 1 px outlines, corner ticks, a faint blueprint grid, mono uppercase labels and indices, a custom rail bar, console dashboard, ruled settings and its own `LockLinear` scene. Switch live in *Settings → Appearance* or with `ipc call theme toggleDesign`. Animated transitions: `fade`, `dots`, `scan` or off. |
 | 🧩 **Modular bar** | Three bar styles — one full strip, a compact pill, or three floating **islands** — on any edge (top / bottom / left / right) and per monitor. Launcher, active window, media player, resources, workspaces, clock, volume, network, battery, notifications, power. Modules can be toggled from Settings. In **Morph** mode every style grows the panel out of the bar: the full strip from the clicked module, the pill from itself, and each island capsule independently. |
 | 🫧 **Live capsule** | The pill is never just a clock: a new notification, a timer under 30 minutes or the track that is playing slides into it as one small chip — app icon, title, red dot for critical alerts, a tiny equalizer for music — then clears itself. A click opens the notification center, the timers or the media player. Its countdown pauses while the pointer is on the pill, and hovering the pill keeps the module under the pointer in place while the extra controls appear on both sides. |
 | 🪄 **Surfaces** | Launcher, wallpapers, clipboard, mixer, audio studio, display centre, Wi-Fi, media, power menu, updates, keybind cheat-sheet and resources open as floating cards next to the bar — on the monitor you are using. |
@@ -541,6 +541,7 @@ quickshell/bar/               # the shell
 ├── shell.qml  ShellNext.qml  # entry points
 ├── config/                   # defaults and settings backend
 ├── theme/                    # tokens: colors, typography, motion, shape — Material, Nothing, Linear
+├── linear/                   # Linear primitives: label, rule, frame, grid, button, switch, slider, meter…
 ├── shell/                    # BarWindow, MorphSurface, SurfaceOverlay, ShellState
 ├── modules/                  # bar modules (clock, volume, network, media, …)
 │   └── common/               # BarModule, BarButton, BarRingStat, BarRevealButton, BarIcon
@@ -548,7 +549,7 @@ quickshell/bar/               # the shell
 ├── dashboard/                # dashboard tabs and widgets
 ├── notifications/            # popups + notification center
 ├── osd/  dock/  screentool/  # overlays, dock, capture & recording
-├── lockscreen/               # lock screen, PAM helper, logind hooks
+├── lockscreen/               # LockM3, LockNothing, LockLinear, PAM helper, logind hooks
 ├── services/                 # Mango, Wi-Fi, media, weather, performance, notifications, plugins, …
 ├── settings/                 # settings app (pages, controls, schema, i18n)
 ├── plugins/                  # bundled plugin examples + plugin.json reference

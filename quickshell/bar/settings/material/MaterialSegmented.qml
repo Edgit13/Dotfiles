@@ -1,10 +1,11 @@
 pragma ComponentBehavior: Bound
 import "root:/theme"
+import "root:/linear"
 import QtQuick
 import QtQuick.Layouts
 
 // M3 Expressive Connected Button Group: options=[{icon,label}], selectedIndex.
-// Вибраний елемент — повна пігулка (primary), решта — заокруглені лише зовнішні краї.
+// Linear: спільна рамка, 1px розділювачі, акцентна лінія під вибраним.
 Item {
     id: seg
 
@@ -15,7 +16,17 @@ Item {
     Layout.fillWidth: true
     implicitHeight: Theme.components.buttonS
 
+    LinearSegmented {
+        visible: Theme.linear
+        anchors.fill: parent
+        options: seg.options
+        selectedIndex: seg.selectedIndex
+        onSelected: index => seg.selected(index)
+    }
+
     RowLayout {
+        id: m3
+        visible: !Theme.linear
         anchors.fill: parent
         spacing: Theme.space.listGap
 

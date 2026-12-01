@@ -94,7 +94,7 @@ BarModule {
                 anchors.verticalCenter: parent.verticalCenter
                 implicitWidth: Math.max(Theme.components.dp(15), badgeTxt.implicitWidth + Theme.space.xs)
                 implicitHeight: Theme.components.dp(15)
-                radius: height / 2
+                radius: Theme.linear ? 0 : height / 2
                 color: root.badgeColor
                 border.width: Theme.settings.nothing ? 1 : 0
                 border.color: Theme.color.fgSurface
@@ -119,7 +119,7 @@ BarModule {
                 anchors.verticalCenter: parent.verticalCenter
                 implicitWidth: Theme.components.dp(5)
                 implicitHeight: implicitWidth
-                radius: width / 2
+                radius: Theme.linear ? 0 : width / 2
                 color: root.fg
                 opacity: 0.5
                 scale: root.quietDot ? 1 : 0
@@ -219,7 +219,7 @@ BarModule {
                 anchors.horizontalCenter: parent.horizontalCenter
                 implicitWidth: Math.max(Theme.components.dp(14), badgeV.implicitWidth + Theme.space.xs)
                 implicitHeight: Theme.components.dp(14)
-                radius: height / 2
+                radius: Theme.linear ? 0 : height / 2
                 color: root.badgeColor
                 scale: root.unread > 0 ? 1 : 0
                 Behavior on scale { MotionAnimation { role: "enter" } }
@@ -238,7 +238,7 @@ BarModule {
                 visible: root.quietDot || scale > 0.01
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: 5; height: 5
-                radius: 2.5
+                radius: Theme.linear ? 0 : 2.5
                 color: root.fg
                 opacity: 0.5
                 scale: root.quietDot ? 1 : 0
@@ -260,7 +260,7 @@ BarModule {
             anchors.bottomMargin: Theme.components.dp(3)
             x: btn.cornerRadius * 0.6
             height: Theme.components.dp(2)
-            radius: height / 2
+            radius: Theme.linear ? 0 : height / 2
             width: root.shownItem && root.shownItem.totalMs > 0
                    ? (btn.width - btn.cornerRadius * 1.2) * Math.max(0, root.shownItem.remainingMs / root.shownItem.totalMs) : 0
             color: root.critical ? Theme.color.error : Theme.color.primary

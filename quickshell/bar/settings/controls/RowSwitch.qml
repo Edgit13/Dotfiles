@@ -20,8 +20,9 @@ RowLayout {
         spacing: 0
         ThemedText {
             Layout.fillWidth: true
-            text: Lang.label(r.cat, r.key, r.field)
-            style: Theme.type.bodyLarge
+            text: Theme.linear ? ThemeLinear.code(Lang.label(r.cat, r.key, r.field)) : Lang.label(r.cat, r.key, r.field)
+            style: Theme.linear ? Theme.type.data : Theme.type.bodyLarge
+            color: Theme.linear ? ThemeLinear.ink : Theme.color.fgSurface
         }
         ThemedText {
             Layout.fillWidth: true

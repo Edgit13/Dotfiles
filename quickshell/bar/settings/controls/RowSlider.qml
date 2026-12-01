@@ -27,21 +27,24 @@ ColumnLayout {
         spacing: Theme.space.sm
         ThemedText {
             Layout.fillWidth: true
-            text: Lang.label(r.cat, r.key, r.field)
-            style: Theme.type.bodyLarge
+            text: Theme.linear ? ThemeLinear.code(Lang.label(r.cat, r.key, r.field)) : Lang.label(r.cat, r.key, r.field)
+            style: Theme.linear ? Theme.type.data : Theme.type.bodyLarge
+            color: Theme.linear ? ThemeLinear.ink : Theme.color.fgSurface
         }
-        // значення — chip
+        // значення — chip (M3) / показник (Linear)
         Rectangle {
-            implicitWidth: valTxt.implicitWidth + Theme.space.lg
-            implicitHeight: Theme.components.chipHeight - Theme.space.xs
-            radius: Theme.shape.chip
-            color: Theme.color.surfaceContainerHighest
+            implicitWidth: valTxt.implicitWidth + (Theme.linear ? Theme.space.md * 2 : Theme.space.lg)
+            implicitHeight: Theme.linear ? Theme.components.dp(24) : Theme.components.chipHeight - Theme.space.xs
+            radius: Theme.linear ? 0 : Theme.shape.chip
+            color: Theme.linear ? "transparent" : Theme.color.surfaceContainerHighest
+            border.width: Theme.linear ? ThemeLinear.hairline : 0
+            border.color: ThemeLinear.rule
             ThemedText {
                 id: valTxt
                 anchors.centerIn: parent
                 text: r.value.toFixed(r.decimals) + r.suffix
-                style: Theme.type.monoSmall
-                color: Theme.color.fgSurfaceVariant
+                style: Theme.linear ? Theme.type.data : Theme.type.monoSmall
+                color: Theme.linear ? ThemeLinear.accent : Theme.color.fgSurfaceVariant
             }
         }
         ResetDot { cat: r.cat; key: r.key }

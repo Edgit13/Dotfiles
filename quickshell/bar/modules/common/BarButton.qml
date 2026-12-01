@@ -1,8 +1,8 @@
 import "root:/theme"
 import QtQuick
 
-// BarButton — ЄДИНА реалізація «кнопки бару»: заливка + hover/press state layer + морф форми при натисканні.
-// Раніше те саме писалось окремо в Launcher, Power, Media і Notification (з дрібними відмінностями).
+// BarButton — ЄДИНА реалізація «кнопки бару»: заливка + hover/press state layer + морф форми.
+// Linear: прямокутна зона, hover = легка заливка + 1px акцентна лінія знизу.
 //   fillColor     — колір плашки у спокої (за замовчуванням прозорий; accent → accentColor)
 //   stateColor    — колір hover/press-шару (зазвичай «on»-колір до fillColor)
 //   stateLayer    — false: без шару (коли hover сам змінює fillColor, як у Power)
@@ -12,11 +12,12 @@ Item {
     id: root
 
     property bool accent: false                    // тональна підсвітка (напр. є непрочитані)
-    property color accentColor: Theme.settings.nothing ? Theme.color.surfaceContainerHighest : Theme.color.secondaryContainer
+    property color accentColor: Theme.linear ? ThemeLinear.accentWash
+        : Theme.settings.nothing ? Theme.color.surfaceContainerHighest : Theme.color.secondaryContainer
     property color fillColor: accent ? accentColor : "transparent"
     property color stateColor: Theme.color.fgSurface
     property bool stateLayer: true
-    property real pressScale: 0.96
+    property real pressScale: Theme.linear ? 1.0 : 0.96
     property int acceptedButtons: Qt.LeftButton
     default property alias content: holder.data
 
@@ -33,19 +34,33 @@ Item {
     Rectangle {
         id: shape
         anchors.fill: parent
-        radius: root.pressed ? Theme.shape.radius("md", height) : Theme.shape.radius("full", height)
+        radius: Theme.linear ? Theme.shape.radius("xs", height)
+              : root.pressed ? Theme.shape.radius("md", height) : Theme.shape.radius("full", height)
         color: root.fillColor
+        border.width: Theme.linear && root.hovered ? 1 : 0
+        border.color: ThemeLinear.rule
         Behavior on radius { MotionAnimation { role: "morph" } }
         Behavior on color { MotionColorAnimation { role: "hover" } }
 
         Rectangle {
             anchors.fill: parent
             radius: parent.radius
-            color: root.stateColor
+            color: Theme.linear ? ThemeLinear.ghost : root.stateColor
             opacity: !root.stateLayer ? 0
                    : root.pressed ? Theme.components.statePressed
-                   : root.hovered ? Theme.components.stateHover : 0
+                   : root.hovered ? (Theme.linear ? 1 : Theme.components.stateHover) : 0
             Behavior on opacity { MotionAnimation { role: "hover" } }
+        }
+
+        // Linear: акцентна лінія знизу
+        Rectangle {
+            visible: Theme.linear
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            width: root.hovered || root.pressed || root.accent ? parent.width : 0
+            height: 1
+            color: ThemeLinear.accent
+            Behavior on width { NumberAnimation { duration: ThemeLinear.ms("wipe"); easing.type: Easing.BezierSpline; easing.bezierCurve: ThemeLinear.curveOut } }
         }
     }
 

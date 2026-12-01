@@ -43,8 +43,9 @@ ColumnLayout {
             Layout.fillWidth: true
             ThemedText {
                 Layout.fillWidth: true
-                text: Lang.label(r.cat, r.key, r.field)
-                style: Theme.type.bodyLarge
+                text: Theme.linear ? ThemeLinear.code(Lang.label(r.cat, r.key, r.field)) : Lang.label(r.cat, r.key, r.field)
+                style: Theme.linear ? Theme.type.data : Theme.type.bodyLarge
+                color: Theme.linear ? ThemeLinear.ink : Theme.color.fgSurface
             }
             ResetDot { cat: r.cat; key: r.key }
         }

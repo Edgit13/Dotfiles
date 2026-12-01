@@ -1,4 +1,5 @@
 import "root:/theme"
+import "root:/linear"
 import "root:/services"
 import Quickshell
 import Quickshell.Io
@@ -63,24 +64,32 @@ DashCard {
         property string icon: ""
         property bool emphasized: false
         signal clicked()
-        implicitWidth: 40
-        implicitHeight: 40
-        radius: 20
+        implicitWidth: Theme.linear ? 34 : 40
+        implicitHeight: Theme.linear ? 34 : 40
+        radius: Theme.linear ? 0 : height / 2
         readonly property bool nothing: Theme.settings.nothing
-        color: emphasized ? Theme.color.primary
+        color: Theme.linear
+             ? (emphasized ? ThemeLinear.accentWash
+                : bma.pressed ? ThemeLinear.accentWash
+                : bma.containsMouse ? ThemeLinear.ghost : "transparent")
+             : emphasized ? Theme.color.primary
              : nothing ? (bma.pressed ? Qt.rgba(Theme.color.fgSurface.r, Theme.color.fgSurface.g, Theme.color.fgSurface.b, 0.16)
                           : bma.containsMouse ? Qt.rgba(Theme.color.fgSurface.r, Theme.color.fgSurface.g, Theme.color.fgSurface.b, 0.08) : "transparent")
              : bma.pressed ? Theme.stateLayer(Theme.color.surfaceContainerHighest, Theme.color.fgSurface, Theme.components.statePressed)
              : bma.containsMouse ? Theme.stateLayer(Theme.color.surfaceContainerHighest, Theme.color.fgSurface, Theme.components.stateHover)
              : Theme.color.surfaceContainerHighest
-        border.width: nothing && !emphasized ? 1 : 0
-        border.color: Qt.rgba(Theme.color.fgSurface.r, Theme.color.fgSurface.g, Theme.color.fgSurface.b, 0.28)
+        border.width: Theme.linear ? 1 : (nothing && !emphasized ? 1 : 0)
+        border.color: Theme.linear
+                    ? (emphasized ? ThemeLinear.accent : bma.containsMouse ? ThemeLinear.line : ThemeLinear.rule)
+                    : Qt.rgba(Theme.color.fgSurface.r, Theme.color.fgSurface.g, Theme.color.fgSurface.b, 0.28)
         Behavior on color { MotionColorAnimation { role: "hover" } }
         Text {
             anchors.centerIn: parent
             text: btn.icon
-            font { family: Theme.type.icons; pixelSize: Theme.type.iconS }
-            color: btn.emphasized ? Theme.color.fgPrimary : Theme.color.fgSurface
+            font { family: Theme.type.icons; pixelSize: Theme.linear ? Theme.components.dp(16) : Theme.type.iconS }
+            color: Theme.linear
+                 ? (emphasized ? ThemeLinear.accent : ThemeLinear.ink)
+                 : btn.emphasized ? Theme.color.fgPrimary : Theme.color.fgSurface
         }
         MouseArea {
             id: bma
@@ -101,20 +110,24 @@ DashCard {
             visible: !root._started
             RoundBtn { icon: "\ue15b"; onClicked: root.addMinutes(-1) }
             ThemedText {
-                text: Math.round(root.totalSeconds / 60) + " хв"
-                style: Theme.type.labelMedium
-                color: Theme.color.fgSurfaceVariant
+                text: Math.round(root.totalSeconds / 60) + (Theme.linear ? " ХВ" : " хв")
+                style: Theme.linear ? Theme.type.micro : Theme.type.labelMedium
+                color: Theme.linear ? ThemeLinear.muted : Theme.color.fgSurfaceVariant
                 Layout.preferredWidth: 56
                 horizontalAlignment: Text.AlignHCenter
+                font.capitalization: Theme.linear ? Font.AllUppercase : Font.MixedCase
             }
             RoundBtn { icon: "\ue145"; onClicked: root.addMinutes(1) }
         }
 
         ThemedText {
             text: root._fmt(root.remaining)
-            style: Theme.type.displaySmall
+            style: Theme.linear ? Theme.type.dataLarge : Theme.type.displaySmall
             emphasized: true
-            color: root.finished ? Theme.color.error : Theme.color.fgSurface
+            color: Theme.linear
+                 ? (root.finished ? ThemeLinear.bad
+                    : root.running ? ThemeLinear.accent : ThemeLinear.ink)
+                 : root.finished ? Theme.color.error : Theme.color.fgSurface
             Layout.fillWidth: true
             horizontalAlignment: Text.AlignHCenter
         }

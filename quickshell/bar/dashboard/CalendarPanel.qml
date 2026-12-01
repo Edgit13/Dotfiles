@@ -3,6 +3,7 @@ import "root:/theme"
 import "root:/services"
 import "root:/settings"
 import "root:/settings/material"
+import "root:/linear"
 import Quickshell
 import QtQuick
 import QtQuick.Layouts
@@ -50,8 +51,10 @@ DashCard {
             ThemedText {
                 Layout.fillWidth: true
                 text: Lang.t("ui.month." + root.viewMonth) + " " + root.viewYear
-                style: Theme.type.titleMedium
+                style: Theme.linear ? Theme.type.microStrong : Theme.type.titleMedium
                 emphasized: true
+                color: Theme.linear ? ThemeLinear.ink : Theme.color.fgSurface
+                font.capitalization: Theme.linear ? Font.AllUppercase : Font.MixedCase
             }
             MaterialButton {
                 text: Lang.t("ui.cal.today")
@@ -77,8 +80,10 @@ DashCard {
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignHCenter
                     text: Lang.t("ui.dow." + index)
-                    style: Theme.type.labelSmall
-                    color: index > 4 ? Theme.color.tertiary : Theme.color.fgSurfaceVariant
+                    style: Theme.linear ? Theme.type.micro : Theme.type.labelSmall
+                    color: Theme.linear ? (index > 4 ? ThemeLinear.accent : ThemeLinear.faint)
+                         : index > 4 ? Theme.color.tertiary : Theme.color.fgSurfaceVariant
+                    font.capitalization: Theme.linear ? Font.AllUppercase : Font.MixedCase
                 }
             }
 
@@ -102,21 +107,28 @@ DashCard {
                         anchors.centerIn: parent
                         width: Math.min(parent.width, parent.height)
                         height: width
-                        radius: ma.pressed ? Theme.shape.radius("md", height) : height / 2
-                        color: cell.isToday ? Theme.color.primary
+                        radius: Theme.linear ? 0 : ma.pressed ? Theme.shape.radius("md", height) : height / 2
+                        color: Theme.linear
+                             ? (cell.isToday ? ThemeLinear.accentWash
+                                : cell.isSel ? ThemeLinear.ghost : "transparent")
+                             : cell.isToday ? Theme.color.primary
                              : cell.isSel && !Theme.settings.nothing ? Theme.color.secondaryContainer
                              : "transparent"
                         // Nothing: вибраний день — контурне кільце
-                        border.width: cell.isSel && !cell.isToday && Theme.settings.nothing ? 1 : 0
-                        border.color: Qt.rgba(Theme.color.fgSurface.r, Theme.color.fgSurface.g, Theme.color.fgSurface.b, 0.75)
+                        border.width: Theme.linear ? 1
+                                    : cell.isSel && !cell.isToday && Theme.settings.nothing ? 1 : 0
+                        border.color: Theme.linear
+                                    ? (cell.isToday ? ThemeLinear.accent
+                                       : cell.isSel ? ThemeLinear.accentLine : ThemeLinear.rule)
+                                    : Qt.rgba(Theme.color.fgSurface.r, Theme.color.fgSurface.g, Theme.color.fgSurface.b, 0.75)
                         Behavior on radius { MotionAnimation { role: "morph" } }
                         Behavior on color { MotionColorAnimation { role: "stateChange" } }
 
                         Rectangle {
                             anchors.fill: parent
                             radius: parent.radius
-                            color: Theme.color.fgSurface
-                            opacity: ma.containsMouse ? Theme.components.stateHover : 0
+                            color: Theme.linear ? ThemeLinear.accentWash : Theme.color.fgSurface
+                            opacity: ma.containsMouse ? (Theme.linear ? 1 : Theme.components.stateHover) : 0
                             Behavior on opacity { MotionAnimation { role: "hover" } }
                         }
                     }
@@ -124,9 +136,12 @@ DashCard {
                         anchors.centerIn: parent
                         anchors.verticalCenterOffset: cell.due > 0 ? -2 : 0
                         text: cell.modelData.day
-                        style: Theme.type.labelMedium
+                        style: Theme.linear ? Theme.type.data : Theme.type.labelMedium
                         emphasized: cell.isToday || cell.isSel
-                        color: cell.isToday ? Theme.color.fgPrimary
+                        color: Theme.linear
+                             ? (cell.isToday || cell.isSel ? ThemeLinear.accent
+                                : cell.modelData.inMonth ? ThemeLinear.ink : ThemeLinear.faint)
+                             : cell.isToday ? Theme.color.fgPrimary
                              : cell.isSel ? (Theme.settings.nothing ? Theme.color.fgSurface : Theme.color.fgSecondaryContainer)
                              : cell.modelData.inMonth ? Theme.color.fgSurface : Theme.color.outline
                     }
@@ -135,8 +150,12 @@ DashCard {
                         anchors.horizontalCenter: parent.horizontalCenter
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.verticalCenterOffset: Math.min(parent.width, parent.height) * 0.3
-                        width: 4; height: 4; radius: 2
-                        color: cell.overdue ? Theme.color.error
+                        width: Theme.linear ? 3 : 4
+                        height: width
+                        radius: Theme.linear ? 0 : 2
+                        color: Theme.linear
+                             ? (cell.overdue ? ThemeLinear.bad : ThemeLinear.accent)
+                             : cell.overdue ? Theme.color.error
                              : cell.isToday ? Theme.color.fgPrimary
                              : (cell.timerCount > 0 && cell.todoCount === 0) ? Theme.color.tertiary     // лише нагадування
                              : Theme.color.primary

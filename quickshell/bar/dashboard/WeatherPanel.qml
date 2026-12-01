@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import "root:/theme"
+import "root:/linear"
 import "root:/services"
 import "root:/settings"
 import QtQuick
@@ -26,17 +27,19 @@ DashCard {
             spacing: Theme.space.md
 
             Rectangle {
-                Layout.preferredWidth: Theme.components.dp(64)
-                Layout.preferredHeight: Theme.components.dp(64)
-                radius: Theme.shape.radius("lg", height)
-                color: Theme.settings.nothing ? "transparent" : Theme.color.primaryContainer
-                border.width: Theme.settings.nothing ? 1 : 0
-                border.color: Qt.rgba(Theme.color.fgSurface.r, Theme.color.fgSurface.g, Theme.color.fgSurface.b, 0.28)
+                Layout.preferredWidth: Theme.linear ? Theme.components.dp(56) : Theme.components.dp(64)
+                Layout.preferredHeight: Layout.preferredWidth
+                radius: Theme.linear ? 0 : Theme.shape.radius("lg", height)
+                color: Theme.linear ? "transparent"
+                     : Theme.settings.nothing ? "transparent" : Theme.color.primaryContainer
+                border.width: (Theme.linear || Theme.settings.nothing) ? 1 : 0
+                border.color: Theme.linear ? ThemeLinear.accentLine
+                            : Qt.rgba(Theme.color.fgSurface.r, Theme.color.fgSurface.g, Theme.color.fgSurface.b, 0.28)
                 Text {
                     anchors.centerIn: parent
                     text: WeatherService.iconGlyph
-                    font { family: Theme.type.icons; pixelSize: Theme.type.iconXL }
-                    color: Theme.color.fgPrimaryContainer
+                    font { family: Theme.type.icons; pixelSize: Theme.linear ? Theme.components.dp(30) : Theme.type.iconXL }
+                    color: Theme.linear ? ThemeLinear.accent : Theme.color.fgPrimaryContainer
                     opacity: WeatherService.loading ? 0.4 : 1
                     Behavior on opacity { MotionAnimation { role: "fade" } }
                 }
@@ -49,16 +52,17 @@ DashCard {
                     spacing: Theme.space.sm
                     ThemedText {
                         text: WeatherService.loading || WeatherService.error ? "—" : root._t(WeatherService.temperatureC) + "C"
-                        style: Theme.type.displaySmall
+                        style: Theme.linear ? Theme.type.dataLarge : Theme.type.displaySmall
                         emphasized: true
+                        color: Theme.linear ? ThemeLinear.ink : Theme.color.fgSurface
                     }
                     ThemedText {
                         Layout.alignment: Qt.AlignBottom
                         Layout.bottomMargin: Theme.space.xs
                         visible: !WeatherService.loading && !WeatherService.error
                         text: "↑" + root._t(WeatherService.highC) + "  ↓" + root._t(WeatherService.lowC)
-                        style: Theme.type.labelMedium
-                        color: Theme.color.fgSurfaceVariant
+                        style: Theme.linear ? Theme.type.micro : Theme.type.labelMedium
+                        color: Theme.linear ? ThemeLinear.muted : Theme.color.fgSurfaceVariant
                     }
                 }
                 ThemedText {
@@ -66,26 +70,31 @@ DashCard {
                     text: WeatherService.loading ? Lang.t("ui.weather.loading")
                         : WeatherService.error ? Lang.t("ui.weather.error")
                         : WeatherService.description + (WeatherService.city.length > 0 ? "  ·  " + WeatherService.city : "")
-                    style: Theme.type.bodyMedium
-                    color: Theme.color.fgSurfaceVariant
+                    style: Theme.linear ? Theme.type.micro : Theme.type.bodyMedium
+                    color: Theme.linear ? ThemeLinear.muted : Theme.color.fgSurfaceVariant
+                    font.capitalization: Theme.linear ? Font.AllUppercase : Font.MixedCase
                     elide: Text.ElideRight
                 }
             }
 
             // оновити
             Rectangle {
-                Layout.preferredWidth: Theme.components.dp(36)
-                Layout.preferredHeight: Theme.components.dp(36)
+                Layout.preferredWidth: Theme.linear ? Theme.components.dp(28) : Theme.components.dp(36)
+                Layout.preferredHeight: Layout.preferredWidth
                 Layout.alignment: Qt.AlignTop
-                radius: refMa.pressed ? Theme.shape.iconButtonPressed : height / 2
-                color: refMa.containsMouse ? Theme.stateLayer(Theme.color.surfaceContainer, Theme.color.fgSurface, Theme.components.stateHover) : "transparent"
+                radius: Theme.linear ? 0 : refMa.pressed ? Theme.shape.iconButtonPressed : height / 2
+                color: Theme.linear
+                     ? (refMa.containsMouse ? ThemeLinear.ghost : "transparent")
+                     : refMa.containsMouse ? Theme.stateLayer(Theme.color.surfaceContainer, Theme.color.fgSurface, Theme.components.stateHover) : "transparent"
+                border.width: Theme.linear ? 1 : 0
+                border.color: ThemeLinear.rule
                 Behavior on radius { MotionAnimation { role: "morph" } }
                 Text {
                     id: refIcon
                     anchors.centerIn: parent
                     text: "\ue5d5"                                           // refresh
-                    font { family: Theme.type.icons; pixelSize: Theme.type.iconS }
-                    color: Theme.color.fgSurfaceVariant
+                    font { family: Theme.type.icons; pixelSize: Theme.linear ? Theme.components.dp(14) : Theme.type.iconS }
+                    color: Theme.linear ? (refMa.containsMouse ? ThemeLinear.accent : ThemeLinear.muted) : Theme.color.fgSurfaceVariant
                     RotationAnimator on rotation { running: WeatherService.loading; loops: Animation.Infinite; from: 0; to: 360; duration: 900 }
                 }
                 MouseArea { id: refMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: WeatherService.refresh() }
@@ -107,12 +116,14 @@ DashCard {
                 Rectangle {
                     id: chip
                     required property var modelData
-                    implicitHeight: Theme.components.dp(26)
-                    implicitWidth: chipRow.implicitWidth + Theme.space.md
-                    radius: Theme.shape.chip
-                    color: Theme.settings.nothing ? "transparent" : Theme.color.surfaceContainerHighest
-                    border.width: Theme.settings.nothing ? 1 : 0
-                    border.color: Qt.rgba(Theme.color.fgSurface.r, Theme.color.fgSurface.g, Theme.color.fgSurface.b, 0.2)
+                    implicitHeight: Theme.linear ? Theme.components.dp(22) : Theme.components.dp(26)
+                    implicitWidth: chipRow.implicitWidth + (Theme.linear ? Theme.space.sm : Theme.space.md)
+                    radius: Theme.linear ? 0 : Theme.shape.chip
+                    color: Theme.linear ? "transparent"
+                         : Theme.settings.nothing ? "transparent" : Theme.color.surfaceContainerHighest
+                    border.width: (Theme.linear || Theme.settings.nothing) ? 1 : 0
+                    border.color: Theme.linear ? ThemeLinear.rule
+                                : Qt.rgba(Theme.color.fgSurface.r, Theme.color.fgSurface.g, Theme.color.fgSurface.b, 0.2)
                     visible: chip.modelData.ok
                     Row {
                         id: chipRow
@@ -121,14 +132,15 @@ DashCard {
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
                             text: chip.modelData.icon
-                            font { family: Theme.type.icons; pixelSize: Theme.type.iconXS }
-                            color: Theme.color.fgSurfaceVariant
+                            font { family: Theme.type.icons; pixelSize: Theme.linear ? Theme.components.dp(12) : Theme.type.iconXS }
+                            color: Theme.linear ? ThemeLinear.faint : Theme.color.fgSurfaceVariant
                         }
                         ThemedText {
                             anchors.verticalCenter: parent.verticalCenter
                             text: chip.modelData.text
-                            style: Theme.type.labelSmall
-                            color: Theme.color.fgSurface
+                            style: Theme.linear ? Theme.type.micro : Theme.type.labelSmall
+                            color: Theme.linear ? ThemeLinear.muted : Theme.color.fgSurface
+                            font.capitalization: Theme.linear ? Font.AllUppercase : Font.MixedCase
                         }
                     }
                 }
@@ -148,10 +160,12 @@ DashCard {
                     required property int index
                     Layout.fillWidth: true
                     Layout.preferredHeight: Theme.components.dp(64)
-                    radius: Theme.shape.md
-                    color: Theme.settings.nothing ? "transparent" : (index === 0 ? Theme.color.secondaryContainer : Theme.color.surfaceContainerHighest)
-                    border.width: Theme.settings.nothing ? 1 : 0
-                    border.color: Qt.rgba(Theme.color.fgSurface.r, Theme.color.fgSurface.g, Theme.color.fgSurface.b, index === 0 ? 0.6 : 0.18)
+                    radius: Theme.linear ? 0 : Theme.shape.md
+                    color: Theme.linear ? (index === 0 ? ThemeLinear.accentWash : "transparent")
+                         : Theme.settings.nothing ? "transparent" : (index === 0 ? Theme.color.secondaryContainer : Theme.color.surfaceContainerHighest)
+                    border.width: (Theme.linear || Theme.settings.nothing) ? 1 : 0
+                    border.color: Theme.linear ? (index === 0 ? ThemeLinear.accentLine : ThemeLinear.rule)
+                                : Qt.rgba(Theme.color.fgSurface.r, Theme.color.fgSurface.g, Theme.color.fgSurface.b, index === 0 ? 0.6 : 0.18)
                     Column {
                         anchors.centerIn: parent
                         spacing: 2

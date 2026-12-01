@@ -55,18 +55,23 @@ BarModule {
                 text: root.timeStr
                 style: Theme.type.clockBar
                 emphasized: !Theme.settings.nothing
-                color: Theme.color.fgSurface
+                color: Theme.linear ? ThemeLinear.ink : Theme.color.fgSurface
+                font.letterSpacing: Theme.linear ? 0.7 : 0
             }
             Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
-                width: 3; height: 3; radius: 1.5
-                color: Theme.settings.nothing ? ThemeNothing.red : Theme.color.outline
+                width: Theme.linear ? 1 : 3
+                height: Theme.linear ? 12 : 3
+                radius: Theme.linear ? 0 : 1.5
+                color: Theme.linear ? ThemeLinear.accent
+                     : Theme.settings.nothing ? ThemeNothing.red : Theme.color.outline
             }
             ThemedText {
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.dateStr
-                style: Theme.type.labelMedium
-                color: Theme.color.fgSurfaceVariant
+                style: Theme.linear ? Theme.type.micro : Theme.type.labelMedium
+                color: Theme.linear ? ThemeLinear.muted : Theme.color.fgSurfaceVariant
+                font.capitalization: Theme.linear ? Font.AllUppercase : Font.MixedCase
             }
         }
 

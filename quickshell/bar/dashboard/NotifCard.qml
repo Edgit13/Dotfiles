@@ -1,6 +1,7 @@
 import "root:/theme"
 import "root:/services"
 import "root:/settings"
+import "root:/linear"
 import QtQuick
 import QtQuick.Layouts
 
@@ -27,16 +28,17 @@ DashCard {
                 Text {
                     Layout.alignment: Qt.AlignHCenter
                     text: "\uea23"
-                    font { family: Theme.type.icons; pixelSize: Theme.type.iconXL }
-                    color: Theme.color.fgSurfaceVariant
+                    font { family: Theme.type.icons; pixelSize: Theme.linear ? Theme.components.dp(28) : Theme.type.iconXL }
+                    color: Theme.linear ? ThemeLinear.faint : Theme.color.fgSurfaceVariant
                 }
                 ThemedText {
                     Layout.alignment: Qt.AlignHCenter
                     text: root.uk ? "Усе опрацьовано" : "You're all caught up"
-                    style: Theme.type.titleSmall
-                    color: Theme.color.fgSurfaceVariant
-                    font.family: Theme.settings.nothing ? Theme.type.dot : style.family
-                    font.capitalization: Theme.settings.nothing ? Font.AllUppercase : Font.MixedCase
+                    style: Theme.linear ? Theme.type.micro : Theme.type.titleSmall
+                    color: Theme.linear ? ThemeLinear.muted : Theme.color.fgSurfaceVariant
+                    font.family: Theme.linear ? Theme.type.micro.family
+                        : Theme.settings.nothing ? Theme.type.dot : style.family
+                    font.capitalization: (Theme.linear || Theme.settings.nothing) ? Font.AllUppercase : Font.MixedCase
                 }
             }
 
@@ -54,13 +56,24 @@ DashCard {
                     required property var modelData
                     width: list.width
                     height: rowCol.implicitHeight + Theme.space.md * 2
-                    radius: Theme.shape.radius("lg", height)
-                    color: Theme.settings.nothing ? (ma.containsMouse ? Theme.color.surfaceContainerHigh : "transparent")
+                    radius: Theme.linear ? 0 : Theme.shape.radius("lg", height)
+                    color: Theme.linear ? (ma.containsMouse ? ThemeLinear.ghost : "transparent")
+                         : Theme.settings.nothing ? (ma.containsMouse ? Theme.color.surfaceContainerHigh : "transparent")
                          : ma.containsMouse ? Theme.color.surfaceContainerHighest
                                             : Theme.color.surfaceContainer
-                    border.width: Theme.settings.nothing ? 1 : 0
-                    border.color: Qt.rgba(Theme.color.fgSurface.r, Theme.color.fgSurface.g, Theme.color.fgSurface.b, 0.16)
+                    border.width: (Theme.linear || Theme.settings.nothing) ? 1 : 0
+                    border.color: Theme.linear ? ThemeLinear.rule
+                                : Qt.rgba(Theme.color.fgSurface.r, Theme.color.fgSurface.g, Theme.color.fgSurface.b, 0.16)
                     Behavior on color { MotionColorAnimation { role: "hover" } }
+
+                    Rectangle {
+                        visible: Theme.linear && !row.modelData.read
+                        anchors.left: parent.left
+                        anchors.top: parent.top
+                        anchors.bottom: parent.bottom
+                        width: 2
+                        color: ThemeLinear.accent
+                    }
 
                     ColumnLayout {
                         id: rowCol
@@ -72,27 +85,33 @@ DashCard {
                             Layout.fillWidth: true
                             Rectangle {
                                 visible: !row.modelData.read
-                                width: 6; height: 6; radius: 3
-                                color: Theme.settings.nothing ? ThemeNothing.red : Theme.color.primary
+                                width: Theme.linear ? 4 : 6
+                                height: width
+                                radius: Theme.linear ? 0 : 3
+                                color: Theme.linear ? ThemeLinear.accent
+                                     : Theme.settings.nothing ? ThemeNothing.red : Theme.color.primary
                             }
                             ThemedText {
                                 Layout.fillWidth: true
                                 text: NotificationService.appKey(row.modelData)
-                                style: Theme.type.labelSmall
-                                color: Theme.settings.nothing ? Theme.color.fgSurfaceVariant : Theme.color.primary
+                                style: Theme.linear ? Theme.type.micro : Theme.type.labelSmall
+                                color: Theme.linear ? ThemeLinear.muted
+                                     : Theme.settings.nothing ? Theme.color.fgSurfaceVariant : Theme.color.primary
+                                font.capitalization: Theme.linear ? Font.AllUppercase : Font.MixedCase
                                 elide: Text.ElideRight
                             }
                             ThemedText {
                                 text: NotificationService.rel(row.modelData.time)
-                                style: Theme.type.labelSmall
-                                color: Theme.color.outline
+                                style: Theme.linear ? Theme.type.micro : Theme.type.labelSmall
+                                color: Theme.linear ? ThemeLinear.faint : Theme.color.outline
                             }
                         }
                         ThemedText {
                             Layout.fillWidth: true
                             text: row.modelData.summary
-                            style: Theme.type.bodyMedium
+                            style: Theme.linear ? Theme.type.data : Theme.type.bodyMedium
                             emphasized: true
+                            color: Theme.linear ? ThemeLinear.ink : Theme.color.fgSurface
                             elide: Text.ElideRight
                         }
                         ThemedText {

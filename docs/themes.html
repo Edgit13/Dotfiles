@@ -47,8 +47,8 @@
     <h1 style="font-size:clamp(38px,6vw,64px)">One palette,<br>three languages</h1>
     <p class="lede">The palette comes from your wallpaper. The <strong>design</strong> decides how it
       is allowed to look: Material 3 tonal surfaces, Nothing monochrome with a single red accent, or
-      Linear with hairline outlines and mono labels. Everything else — widgets, keybinds, layout —
-      stays identical.</p>
+      Linear with 1 px outlines, corner ticks, a blueprint grid and mono labels. Widgets, keybinds and layout
+      stay the same — the language changes.</p>
   </div>
 
   <section>
@@ -68,9 +68,10 @@
       </div>
 
       <div class="note">
-        The lock screen follows the design too: <code>LockM3.qml</code> and
-        <code>LockNothing.qml</code> share the same state and settings. Linear reuses
-        the Material scene with Linear colour tokens and hairlines.
+        The lock screen follows the design too: <code>LockM3.qml</code>,
+        <code>LockNothing.qml</code> and <code>LockLinear.qml</code> share the same state,
+        settings and Face ID. Linear draws its own scene — a blueprint sheet with a
+        monospaced clock, a seconds scale and a command-line password field.
       </div>
     </div>
   </section>
@@ -81,19 +82,22 @@
       <h2>Hairline geometry,<br>mono labels.</h2>
       <div class="split" style="align-items:start;margin-top:26px">
         <div class="prose">
-          <p>The third language is deliberately technical. Corners drop to 2–6 px, shadows are
-             replaced by 1px outlines, surfaces stay flat, and labels switch to a monospaced face in
-             upper case with wider tracking.</p>
-          <p>Linear is not a separate shell: it is a set of theme tokens in
-             <code>quickshell/bar/theme/ThemeLinear.qml</code> plus role tables in
-             <code>ThemeShapes</code>, <code>ThemeTypography</code> and <code>ThemeElevation</code>.
-             Every existing widget picks it up.</p>
+          <p>The third language is deliberately technical. Corners drop to 0–4 px, shadows are
+             replaced by 1 px outlines and corner ticks, surfaces stay flat, and labels switch to a
+             monospaced face in upper case with wider tracking.</p>
+          <p>Linear is not a skin over Material: it has its own primitive library
+             (<code>quickshell/bar/linear/</code>: label, rule, frame, grid, button, switch,
+             slider, segmented control, meter, corner brackets) and its own lock screen.
+             <code>ThemeLinear.qml</code> provides the tokens, while the bar, dashboard,
+             settings and every shared Material control grow an inline Linear branch, so the
+             whole shell speaks one language.</p>
           <ul>
-            <li><strong>Shape</strong> — near-square corners, pill only where a pill is a control.</li>
-            <li><strong>Depth</strong> — a line, not a shadow. Elevation returns 0.</li>
-            <li><strong>Type</strong> — mono labels, upper case, +1px tracking at small sizes.</li>
-            <li><strong>Colour</strong> — the native palette engine, not the Material role tables.</li>
-            <li><strong>Motion</strong> — expressive spring motion is off; transitions stay short.</li>
+            <li><strong>Shape</strong> — 0–4 px corners, 1 px frames, no pills.</li>
+            <li><strong>Depth</strong> — a line, not a shadow: outlines, inner rules, corner ticks, a faint blueprint grid.</li>
+            <li><strong>Type</strong> — IBM Plex Sans for prose, JetBrains Mono for labels, indices (<code>01 / 02</code>) and readouts.</li>
+            <li><strong>Colour</strong> — the native palette engine; the accent appears as a line or a 10% wash, never a filled pill.</li>
+            <li><strong>Motion</strong> — mechanical: 60–280 ms, no overshoot, wipe and scan instead of scale.</li>
+            <li><strong>Surfaces</strong> — a custom bar rail, console-style dashboard tabs, a ruled settings list and <code>LockLinear.qml</code>.</li>
           </ul>
           <div class="note" style="margin-top:18px">
             <strong>Try it:</strong> <code>edots theme toggleDesign</code> cycles
@@ -110,8 +114,10 @@
             <div class="surface"></div>
           </div>
           <div class="pill-row">
-            <span class="pill">2–6 px</span>
+            <span class="pill">0–4 px</span>
             <span class="pill">1 px outline</span>
+            <span class="pill">corner ticks</span>
+            <span class="pill">blueprint grid</span>
             <span class="pill">mono caps</span>
             <span class="pill">flat</span>
           </div>

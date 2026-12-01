@@ -4,6 +4,7 @@ import "root:/shell"
 import "root:/services"
 import "root:/settings"
 import "root:/settings/material"
+import "root:/linear"
 import Quickshell
 import Quickshell.Wayland
 import QtQuick
@@ -195,6 +196,7 @@ PanelWindow {
         }
 
         ElevationShadow {
+            visible: !Theme.linear
             anchors.fill: parent
             level: 0.5
             radius: Theme.shape.dialog
@@ -203,11 +205,32 @@ PanelWindow {
 
         Rectangle {
             anchors.fill: parent
-            radius: Theme.shape.dialog
-            color: Theme.color.surfaceContainerHigh
+            radius: Theme.linear ? Theme.shape.md : Theme.shape.dialog
+            color: Theme.linear ? ThemeLinear.panel : Theme.color.surfaceContainerHigh
             border.width: 1
-            border.color: Theme.color.outlineVariant
+            border.color: Theme.linear ? ThemeLinear.line : Theme.color.outlineVariant
             clip: true
+
+            // Linear: графітова сітка, accent-лінія та кутові засічки навколо поверхні
+            LinearGrid {
+                visible: Theme.linear
+                anchors.fill: parent
+                opacity: 0.22
+            }
+            Rectangle {
+                visible: Theme.linear
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                height: 2
+                color: ThemeLinear.accent
+            }
+            LinearBrackets {
+                visible: Theme.linear
+                anchors.fill: parent
+                color: ThemeLinear.accentLine
+                inset: -1
+            }
 
             MouseArea { anchors.fill: parent }
 
@@ -219,30 +242,62 @@ PanelWindow {
                 // заголовок
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: Theme.space.sm
+                    spacing: Theme.linear ? Theme.space.sm : Theme.space.sm
 
                     Rectangle {
-                        implicitWidth: Theme.components.dp(36)
+                        implicitWidth: Theme.linear ? Theme.components.dp(30) : Theme.components.dp(36)
                         implicitHeight: implicitWidth
-                        radius: Theme.shape.radius("lg", height)
-                        color: Theme.color.primaryContainer
+                        radius: Theme.linear ? 0 : Theme.shape.radius("lg", height)
+                        color: Theme.linear ? "transparent" : Theme.color.primaryContainer
+                        border.width: Theme.linear ? 1 : 0
+                        border.color: ThemeLinear.accentLine
                         Text {
                             anchors.centerIn: parent
                             text: win.m.icon
-                            font { family: Theme.type.icons; pixelSize: Theme.type.iconS }
-                            color: Theme.color.fgPrimaryContainer
+                            font { family: Theme.type.icons; pixelSize: Theme.linear ? Theme.components.dp(16) : Theme.type.iconS }
+                            color: Theme.linear ? ThemeLinear.accent : Theme.color.fgPrimaryContainer
                         }
                     }
+                    LinearLabel {
+                        visible: Theme.linear
+                        value: win.m.rawTitle ? win.m.title : Lang.t(win.m.title)
+                        accent: true
+                        strong: true
+                    }
                     ThemedText {
+                        visible: !Theme.linear
                         text: win.m.rawTitle ? win.m.title : Lang.t(win.m.title)
                         style: Theme.type.titleMedium
                         emphasized: true
                     }
                     Item { Layout.fillWidth: true }
+                    Rectangle {
+                        visible: Theme.linear
+                        Layout.fillWidth: true
+                        Layout.maximumWidth: Theme.components.dp(140)
+                        height: ThemeLinear.hairline
+                        color: ThemeLinear.rule
+                    }
+                    LinearIconButton {
+                        visible: Theme.linear
+                        icon: "close"
+                        implicitWidth: Theme.components.dp(28)
+                        implicitHeight: Theme.components.dp(28)
+                        onClicked: ShellState.closeSurfaces()
+                    }
                     MaterialIconButton {
+                        visible: !Theme.linear
                         icon: "close"
                         onClicked: ShellState.closeSurfaces()
                     }
+                }
+
+                // Linear: тонка лінійка під заголовком
+                Rectangle {
+                    visible: Theme.linear
+                    Layout.fillWidth: true
+                    height: ThemeLinear.hairline
+                    color: ThemeLinear.line
                 }
 
                 // вміст

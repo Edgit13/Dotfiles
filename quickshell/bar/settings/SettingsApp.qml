@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import "root:/lockscreen"
 import "root:/theme"
+import "root:/linear"
 import "."
 import "material"
 import "controls"
@@ -122,11 +123,22 @@ Item {
                 spacing: 0
 
                 ThemedText {
+                    visible: !Theme.linear
                     Layout.fillWidth: true
                     Layout.leftMargin: Theme.space.md
                     Layout.bottomMargin: Theme.space.lg
                     text: Lang.t("settings.title")
                     style: Theme.type.headlineSmall
+                }
+                LinearLabel {
+                    visible: Theme.linear
+                    Layout.fillWidth: true
+                    Layout.leftMargin: Theme.space.md
+                    Layout.bottomMargin: Theme.space.lg
+                    value: Lang.t("settings.title")
+                    accent: true
+                    strong: true
+                    style: Theme.type.microStrong
                 }
 
                 Flickable {
@@ -157,9 +169,11 @@ Item {
                         Rectangle {
                             width: parent.width
                             height: app.navItemH
-                            radius: Theme.shape.navItem
+                            radius: Theme.linear ? 0 : Theme.shape.navItem
                             // Nothing: контурний індикатор з легкою заливкою + червона крапка зліва
-                            color: Theme.settings.nothing ? Qt.rgba(Theme.color.fgSurface.r, Theme.color.fgSurface.g, Theme.color.fgSurface.b, 0.07)
+                            // Linear: прозора смуга + 2px акцентна лінія зліва
+                            color: Theme.linear ? "transparent"
+                                 : Theme.settings.nothing ? Qt.rgba(Theme.color.fgSurface.r, Theme.color.fgSurface.g, Theme.color.fgSurface.b, 0.07)
                                                           : Theme.color.secondaryContainer
                             border.width: Theme.settings.nothing ? 1 : 0
                             border.color: Qt.rgba(Theme.color.fgSurface.r, Theme.color.fgSurface.g, Theme.color.fgSurface.b, 0.28)
@@ -172,6 +186,26 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: 5; height: 5; radius: 2.5
                                 color: ThemeNothing.red
+                            }
+                            // Linear: акцентна засічка + мінімальна заливка
+                            Rectangle {
+                                visible: Theme.linear
+                                anchors.left: parent.left
+                                anchors.top: parent.top
+                                anchors.bottom: parent.bottom
+                                width: 2
+                                color: ThemeLinear.accent
+                            }
+                            Rectangle {
+                                visible: Theme.linear
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.top: parent.top
+                                anchors.bottom: parent.bottom
+                                anchors.leftMargin: 2
+                                color: ThemeLinear.accentWash
+                                opacity: 0.7
+                                z: -1
                             }
                         }
 
@@ -221,9 +255,20 @@ Item {
                                         anchors.leftMargin: Theme.space.lg
                                         anchors.rightMargin: Theme.space.lg
                                         spacing: Theme.space.md
+                                        // Linear: номер сторінки замість кольорової плитки
+                                        Text {
+                                            visible: Theme.linear && !navEntry.modelData.header
+                                            Layout.preferredWidth: Theme.components.dp(18)
+                                            text: ThemeLinear.index(navEntry.modelData.index + 1)
+                                            color: navEntry.modelData.index === app.currentIndex ? ThemeLinear.accent : ThemeLinear.faint
+                                            font.family: Theme.type.data.family
+                                            font.pixelSize: Theme.type.data.size
+                                            font.weight: 500
+                                        }
                                         Rectangle {
                                             id: navBadge
                                             readonly property bool cur: navEntry.modelData.index === app.currentIndex
+                                            visible: !Theme.linear
                                             Layout.preferredWidth: Theme.components.dp(32)
                                             Layout.preferredHeight: Theme.components.dp(32)
                                             radius: cur ? Theme.shape.radius("md", height) : height / 2
@@ -238,14 +283,25 @@ Item {
                                                 color: Theme.settings.nothing ? Theme.color.fgSurface : app.accentFg(navEntry.modelData.index)
                                             }
                                         }
+                                        Text {
+                                            visible: Theme.linear
+                                            Layout.preferredWidth: Theme.components.dp(20)
+                                            text: navEntry.modelData.page ? navEntry.modelData.page.icon : ""
+                                            color: navEntry.modelData.index === app.currentIndex ? ThemeLinear.accent : ThemeLinear.muted
+                                            font { family: Theme.type.icons; pixelSize: Theme.type.iconXS }
+                                        }
                                         ThemedText {
                                             Layout.fillWidth: true
                                             text: navEntry.modelData.page ? Lang.t(navEntry.modelData.page.name) : ""
-                                            style: Theme.type.labelLarge
+                                            style: Theme.linear ? Theme.type.micro : Theme.type.labelLarge
                                             emphasized: navEntry.modelData.index === app.currentIndex
-                                            color: navEntry.modelData.index === app.currentIndex
-                                                   ? (Theme.settings.nothing ? Theme.color.fgSurface : Theme.color.fgSecondaryContainer)
-                                                   : Theme.color.fgSurface
+                                            color: Theme.linear
+                                                ? (navEntry.modelData.index === app.currentIndex ? ThemeLinear.ink : ThemeLinear.muted)
+                                                : navEntry.modelData.index === app.currentIndex
+                                                    ? (Theme.settings.nothing ? Theme.color.fgSurface : Theme.color.fgSecondaryContainer)
+                                                    : Theme.color.fgSurface
+                                            font.capitalization: Font.MixedCase
+                                            font.letterSpacing: Theme.linear ? Theme.type.micro.tracking : 0
                                             Behavior on color { MotionColorAnimation { role: "stateChange" } }
                                         }
                                     }
@@ -279,11 +335,11 @@ Item {
                 Layout.leftMargin: Theme.space.lg
                 Layout.rightMargin: Theme.space.lg
                 Layout.bottomMargin: Theme.space.sm
-                implicitHeight: Theme.components.dp(52)
-                radius: Theme.shape.radius("full", height)
-                color: Theme.color.surfaceContainerHigh
-                border.width: search.activeFocus ? Theme.components.dp(2) : 0
-                border.color: Theme.color.primary
+                implicitHeight: Theme.components.dp(Theme.linear ? 44 : 52)
+                radius: Theme.linear ? Theme.shape.field : Theme.shape.radius("full", height)
+                color: Theme.linear ? "transparent" : Theme.color.surfaceContainerHigh
+                border.width: Theme.linear ? 1 : (search.activeFocus ? Theme.components.dp(2) : 0)
+                border.color: Theme.linear ? (search.activeFocus ? ThemeLinear.accent : ThemeLinear.line) : Theme.color.primary
                 Behavior on border.color { MotionColorAnimation { role: "hover" } }
 
                 RowLayout {
@@ -293,34 +349,41 @@ Item {
                     spacing: Theme.space.md
 
                     Text {
-                        text: "search"
-                        color: Theme.color.fgSurfaceVariant
-                        font { family: Theme.type.icons; pixelSize: Theme.type.iconM }
+                        text: Theme.linear ? ">" : "search"
+                        color: Theme.linear ? (search.activeFocus ? ThemeLinear.accent : ThemeLinear.muted) : Theme.color.fgSurfaceVariant
+                        font.family: Theme.linear ? Theme.type.data.family : Theme.type.icons
+                        font.pixelSize: Theme.linear ? Theme.type.data.size : Theme.type.iconM
+                        font.weight: Theme.linear ? 700 : 400
                     }
                     TextInput {
                         id: search
                         Layout.fillWidth: true
                         verticalAlignment: TextInput.AlignVCenter
-                        color: Theme.color.fgSurface
-                        font.family: Theme.type.bodyLarge.family
-                        font.pixelSize: Theme.type.bodyLarge.size
+                        color: Theme.linear ? ThemeLinear.ink : Theme.color.fgSurface
+                        font.family: Theme.linear ? Theme.type.data.family : Theme.type.bodyLarge.family
+                        font.pixelSize: Theme.linear ? Theme.type.data.size : Theme.type.bodyLarge.size
                         selectByMouse: true
                         clip: true
+                        selectionColor: Theme.linear ? ThemeLinear.accent : Theme.color.primary
+                        selectedTextColor: Theme.linear ? ThemeLinear.accentInk : Theme.color.fgPrimary
+                        cursorDelegate: Theme.linear ? linearSearchCaret : null
+                        Component { id: linearSearchCaret; Rectangle { width: 1; color: ThemeLinear.accent } }
                         onTextChanged: SettingsSearch.query = text
                         Keys.onEscapePressed: { text = ""; SettingsSearch.clear() }
                         ThemedText {
                             anchors.fill: parent
                             visible: search.text.length === 0
                             text: Lang.t("search.placeholder")
-                            style: Theme.type.bodyLarge
-                            color: Theme.color.fgSurfaceVariant
+                            style: Theme.linear ? Theme.type.data : Theme.type.bodyLarge
+                            color: Theme.linear ? ThemeLinear.faint : Theme.color.fgSurfaceVariant
+                            font.capitalization: Theme.linear ? Font.AllUppercase : Font.MixedCase
                         }
                     }
                     ThemedText {
                         visible: SettingsSearch.active
-                        text: app.searchCount + (app.uk ? " знайдено" : " found")
-                        style: Theme.type.labelMedium
-                        color: Theme.color.fgSurfaceVariant
+                        text: app.searchCount + (app.uk ? (Theme.linear ? " ЗНАЙДЕНО" : " знайдено") : (Theme.linear ? " FOUND" : " found"))
+                        style: Theme.linear ? Theme.type.micro : Theme.type.labelMedium
+                        color: Theme.linear ? ThemeLinear.muted : Theme.color.fgSurfaceVariant
                     }
                     MaterialIconButton {
                         icon: "close"
@@ -361,6 +424,7 @@ Item {
                         visible: !SettingsSearch.active && app.currentIndex !== app.aboutPageIndex
 
                         Rectangle {
+                            visible: !Theme.linear
                             Layout.preferredWidth: Theme.components.dp(48)
                             Layout.preferredHeight: Theme.components.dp(48)
                             radius: Theme.shape.radius("lg", height)
@@ -374,12 +438,44 @@ Item {
                                 color: Theme.settings.nothing ? Theme.color.fgSurface : app.accentFg(app.currentIndex)
                             }
                         }
+                        // Linear: «03 / SETTINGS» — номер і назва сторінки
+                        Text {
+                            visible: Theme.linear
+                            text: ThemeLinear.index(app.currentIndex + 1)
+                            color: ThemeLinear.accent
+                            font.family: Theme.type.data.family
+                            font.pixelSize: Theme.type.dataLarge.size
+                            font.weight: 300
+                        }
+                        Rectangle {
+                            visible: Theme.linear
+                            Layout.preferredWidth: 1
+                            Layout.preferredHeight: Theme.components.dp(22)
+                            Layout.alignment: Qt.AlignVCenter
+                            color: ThemeLinear.line
+                        }
                         ThemedText {
                             Layout.fillWidth: true
                             text: Schema.pages[app.currentIndex] ? Lang.t(Schema.pages[app.currentIndex].name) : ""
-                            style: Theme.type.headlineSmall
+                            style: Theme.linear ? Theme.type.microStrong : Theme.type.headlineSmall
                             emphasized: true
-                            font.family: Theme.settings.nothing ? Theme.type.dot : style.family
+                            color: Theme.linear ? ThemeLinear.ink : Theme.color.fgSurface
+                            font.family: Theme.linear ? Theme.type.microStrong.family : (Theme.settings.nothing ? Theme.type.dot : style.family)
+                            font.capitalization: Theme.linear ? Font.AllUppercase : Font.MixedCase
+                            font.letterSpacing: Theme.linear ? Theme.type.microStrong.tracking : 0
+                        }
+                        Rectangle {
+                            visible: Theme.linear
+                            Layout.fillWidth: true
+                            Layout.alignment: Qt.AlignVCenter
+                            height: ThemeLinear.hairline
+                            color: ThemeLinear.rule
+                        }
+                        Text {
+                            visible: Theme.linear
+                            text: Schema.pages[app.currentIndex] ? Schema.pages[app.currentIndex].icon : ""
+                            color: ThemeLinear.muted
+                            font { family: Theme.type.icons; pixelSize: Theme.type.iconS }
                         }
                     }
 
@@ -419,10 +515,42 @@ Item {
                         ColumnLayout {
                             id: sectionWrap
                             required property var modelData
+                            required property int index
                             Layout.fillWidth: true
                             spacing: Theme.space.sm
 
+                            // Linear: «02 / SYSTEM» з лінійкою
+                            RowLayout {
+                                visible: Theme.linear
+                                Layout.fillWidth: true
+                                Layout.topMargin: Theme.space.md
+                                Layout.leftMargin: Theme.space.md
+                                spacing: Theme.space.sm
+
+                                Text {
+                                    text: ThemeLinear.index(sectionWrap.index + 1)
+                                    color: ThemeLinear.faint
+                                    font.family: Theme.type.data.family
+                                    font.pixelSize: Theme.type.data.size
+                                }
+                                Text {
+                                    text: ThemeLinear.code(sectionWrap.modelData.title || Lang.t(sectionWrap.modelData.label))
+                                    color: ThemeLinear.muted
+                                    font.family: Theme.type.micro.family
+                                    font.pixelSize: Theme.type.micro.size
+                                    font.weight: 600
+                                    font.letterSpacing: Theme.type.micro.tracking
+                                    font.capitalization: Font.AllUppercase
+                                }
+                                Rectangle {
+                                    Layout.fillWidth: true
+                                    Layout.alignment: Qt.AlignVCenter
+                                    height: ThemeLinear.hairline
+                                    color: ThemeLinear.rule
+                                }
+                            }
                             ThemedText {
+                                visible: !Theme.linear
                                 Layout.fillWidth: true
                                 Layout.topMargin: Theme.space.md
                                 Layout.leftMargin: Theme.space.md
@@ -467,16 +595,37 @@ Item {
                                         Layout.fillWidth: true
                                         visible: shown
                                         implicitHeight: sr.implicitHeight + Theme.space.md * 2
-                                        color: rowHover.hovered
-                                            ? Theme.stateLayer(Theme.color.surfaceContainer, Theme.color.fgSurface, Theme.components.stateHover)
-                                            : Theme.color.surfaceContainer
+                                        color: Theme.linear
+                                            ? (rowHover.hovered ? ThemeLinear.ghost : "transparent")
+                                            : rowHover.hovered
+                                                ? Theme.stateLayer(Theme.color.surfaceContainer, Theme.color.fgSurface, Theme.components.stateHover)
+                                                : Theme.color.surfaceContainer
                                         Behavior on color { MotionColorAnimation { role: "hover" } }
                                         HoverHandler { id: rowHover }
 
-                                        topLeftRadius: isFirst ? big : small
-                                        topRightRadius: isFirst ? big : small
-                                        bottomLeftRadius: isLast ? big : small
-                                        bottomRightRadius: isLast ? big : small
+                                        // Linear: акцентна засічка зліва на hover
+                                        Rectangle {
+                                            visible: Theme.linear && rowHover.hovered
+                                            anchors.left: parent.left
+                                            anchors.top: parent.top
+                                            anchors.bottom: parent.bottom
+                                            width: 2
+                                            color: ThemeLinear.accent
+                                        }
+                                        // Linear: 1px лінійка знизу
+                                        Rectangle {
+                                            visible: Theme.linear
+                                            anchors.left: parent.left
+                                            anchors.right: parent.right
+                                            anchors.bottom: parent.bottom
+                                            height: ThemeLinear.hairline
+                                            color: ThemeLinear.rule
+                                        }
+
+                                        topLeftRadius: Theme.linear ? 0 : (isFirst ? big : small)
+                                        topRightRadius: Theme.linear ? 0 : (isFirst ? big : small)
+                                        bottomLeftRadius: Theme.linear ? 0 : (isLast ? big : small)
+                                        bottomRightRadius: Theme.linear ? 0 : (isLast ? big : small)
                                         Behavior on topLeftRadius { MotionAnimation { role: "morph" } }
                                         Behavior on topRightRadius { MotionAnimation { role: "morph" } }
                                         Behavior on bottomLeftRadius { MotionAnimation { role: "morph" } }
