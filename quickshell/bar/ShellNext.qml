@@ -181,6 +181,8 @@ ShellRoot {
         function open(): void   { settingsWindow.open() }
         function toggle(): void { settingsWindow.toggle() }
         function close(): void  { settingsWindow.close() }
+        function openPage(name: string): void { settingsWindow.openPage(name) }
+        function apps(): void   { settingsWindow.openPage("page.apps") }
     }
 
     IpcHandler {

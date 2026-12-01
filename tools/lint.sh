@@ -162,7 +162,7 @@ section "Tests"
 if ! command -v python3 >/dev/null 2>&1; then
     warn "python3 is not installed — skipping tests"
 else
-    for test in tools/test_genconfig.py tools/test_palette.py tools/test_pkgman.py; do
+    for test in tools/test_genconfig.py tools/test_apps.py tools/test_palette.py tools/test_pkgman.py; do
         [ -f "$test" ] || { warn "$test missing — skipped"; continue; }
         if out="$(python3 "$test" 2>&1)"; then
             ok "$(basename "$test" .py)"

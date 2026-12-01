@@ -82,6 +82,7 @@ Three designs — **Material 3 Expressive**, **Nothing** and **Linear** — one 
 | 🖥 **Display centre** | Per-output on/off, resolution, refresh rate, scale, rotation, arrangement and adaptive sync. Every apply asks you to keep it, otherwise the previous layout returns after 18 seconds. <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> or `edots display`. |
 | 🖼 **Wallpapers by color** | The picker sorts your wallpapers into Blue / Purple / Pink / Red / Orange / Yellow / Green / Cyan / Monochrome. Files are never touched; the index lives in `~/.cache/quickshell`. |
 | ⚙️ **Settings app** | A separate window with live controls, search across every option and a ↺ reset on each control. Persisted to `~/.config/quickshell/*.json`. |
+| 🧭 **Default applications** | *Settings → Applications* picks the browser, mail client, terminal, file manager, archive tool, editor, PDF/image/video viewer once and applies it to the whole session — `xdg-mime` defaults, `environment.d` and fish. The same choices drive `edots open <path|url>`, `edots term`, `edots browse` and `edots files`, so every bind and app follows them. |
 | 🧱 **Plugins** | Drop a folder with `plugin.json` into `~/.config/edots/plugins` to add a surface panel, a bar module, or both. Enable, inspect and reload them in *Settings → Plugins*; `edots plugin` lists them and `edots plugin open <id>` opens a panel. The bundled World Clock is a complete example. |
 | 🎥 **Screen tools** | Screenshot / region OCR / Google Lens / recording overlay, all in the bar shell (screentool) with a recording indicator. <kbd>Super</kbd>+<kbd>U</kbd>, `edots ocr`, `edots lens`. |
 | 🌙 **Night light** | Warm the screen with `gammastep` — manual temperature or an automatic sunrise/sunset schedule, from the bar, Settings or `edots nightlight`. |
@@ -298,6 +299,7 @@ Defined in `mango/binds.conf`; press <kbd>Super</kbd>+<kbd>/</kbd> for the live 
 | <kbd>Super</kbd>+<kbd>P</kbd> | Media player |
 | <kbd>Super</kbd>+<kbd>O</kbd> | Power menu |
 | <kbd>Super</kbd>+<kbd>A</kbd> | Settings |
+| <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd> | Default applications (Settings → Applications) |
 | <kbd>Super</kbd>+<kbd>D</kbd> | Dashboard |
 | <kbd>Super</kbd>+<kbd>T</kbd> | Task manager |
 | <kbd>Super</kbd>+<kbd>/</kbd> | Keybind cheat-sheet |
@@ -308,8 +310,8 @@ Defined in `mango/binds.conf`; press <kbd>Super</kbd>+<kbd>/</kbd> for the live 
 | <kbd>Super</kbd>+<kbd>F3</kbd> | Suspend (lock, then suspend) |
 | <kbd>Super</kbd>+<kbd>Esc</kbd> | Close every open surface |
 | <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> | Restart the bar shell |
-| <kbd>Super</kbd>+<kbd>B</kbd> / <kbd>Super</kbd>+<kbd>E</kbd> | Firefox / Files |
-| <kbd>Super</kbd>+<kbd>Return</kbd> | Terminal |
+| <kbd>Super</kbd>+<kbd>B</kbd> / <kbd>Super</kbd>+<kbd>E</kbd> | Default browser / file manager (`edots browse`, `edots files`) |
+| <kbd>Super</kbd>+<kbd>Return</kbd> | Default terminal (`edots term`) |
 | <kbd>Super</kbd>+<kbd>Q</kbd> | Close window |
 | <kbd>Super</kbd>+<kbd>R</kbd> | Reload MangoWM config |
 | <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd> | Toggle dock |
@@ -586,6 +588,7 @@ Every piece of bar state is in one folder, `~/.config/quickshell/config/`:
 | `settings.json` | legacy live document, created by `Config.qml` on first start |
 | `theme.json` `bar.json` `clock.json` `monitor.json` `widgets.json` | Settings → Appearance / Bar / Clock / Monitors / Modules |
 | `lockscreen.json` `session.json` `capture.json` `nightlight.json` `updates.json` `general.json` | the matching Settings pages |
+| `apps.json` | default applications (browser, terminal, file manager, viewers, …) |
 | `colors.json` `colors-linear.json` `dock-colors.json` `current-wallpaper.txt` | palettes written by `wallcolors.py` — Material/Nothing and Linear |
 | `dock.json` | dock settings (was `~/.config/quickshell-dock/config.json`) |
 | `plugins.json` `per-app-audio.json` `audio-studio.json` | runtime state of Plugins / per-app audio / Audio Studio |

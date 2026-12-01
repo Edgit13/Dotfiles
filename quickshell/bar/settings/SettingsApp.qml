@@ -85,9 +85,18 @@ Item {
         return -1
     }
 
+    // Open a page by schema name, e.g. settingsWindow.openPage("page.apps").
+    function openPage(name: string): bool {
+        const idx = pageIndex(name)
+        if (idx < 0) return false
+        currentIndex = idx
+        return true
+    }
+
     readonly property int pluginsPageIndex: pageIndex("page.plugins")
     readonly property int wallpapersPageIndex: pageIndex("page.wallpapers")
     readonly property int aboutPageIndex: pageIndex("page.about")
+    readonly property int appsPageIndex: pageIndex("page.apps")
 
     onCurrentIndexChanged: {
         pageIn.restart()
@@ -648,6 +657,13 @@ Item {
                                 }
                             }
                         }
+                    }
+
+                    // ───────── Applications ─────────
+                    PageApps {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: visible ? Math.max(760, flick.height - Theme.space.xl * 2) : 0
+                        visible: app.currentIndex === app.appsPageIndex && !SettingsSearch.active
                     }
 
                     // ───────── Plugins ─────────

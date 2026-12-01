@@ -52,6 +52,7 @@ SCHEMA_CANDIDATES = (
 # Files the generator owns. colors.json and current-wallpaper.txt are created
 # from the wallpaper, not from hardware, so they are deliberately absent.
 MANAGED_FILES = (
+    "apps.json",
     "general.json",
     "theme.json",
     "bar.json",
