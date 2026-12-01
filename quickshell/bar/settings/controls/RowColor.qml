@@ -23,9 +23,9 @@ RowLayout {
         spacing: 2
         Text {
             Layout.fillWidth: true
-            text: Lang.label(r.cat, r.key, r.field)
-            color: M3.m3OnSurface
-            font: M3.bodyLarge
+            text: Theme.linear ? ThemeLinear.code(Lang.label(r.cat, r.key, r.field)) : Lang.label(r.cat, r.key, r.field)
+            color: Theme.linear ? ThemeLinear.ink : M3.m3OnSurface
+            font: Theme.linear ? Theme.type.data : M3.bodyLarge
         }
         Text {
             Layout.fillWidth: true
@@ -45,11 +45,11 @@ RowLayout {
 
     Rectangle {
         id: swatch
-        implicitWidth: 32; implicitHeight: 32
-        radius: M3.rS
+        implicitWidth: Theme.linear ? 26 : 32; implicitHeight: Theme.linear ? 26 : 32
+        radius: Theme.linear ? 0 : M3.rS
         color: r.value
         border.width: 1
-        border.color: M3.outline
+        border.color: Theme.linear ? ThemeLinear.line : M3.outline
         MouseArea {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor

@@ -112,11 +112,16 @@ Releases are tagged `vX.Y.Z`. Run `./tools/release.sh X.Y.Z` to cut one.
   select, <kbd>Enter</kbd> opens, <kbd>Delete</kbd> dismisses,
   <kbd>P</kbd> pins, <kbd>S</kbd> snoozes, <kbd>C</kbd> copies — and in-panel
   menus close on an outside click without closing the center.
-- **Linear**, a third design language next to Material 3 and Nothing: 2–6 px
-  corners, 1 px hairlines instead of shadows, flat surfaces, monospaced
-  uppercase labels with wider tracking, and quieter motion. It reuses the same
-  widgets, keybinds and layout; `edots theme toggleDesign` cycles through all
-  three and the switch animates.
+- **Linear**, a third design language next to Material 3 and Nothing: 0–4 px
+  corners, 1 px outlines, corner ticks, a faint blueprint grid, flat surfaces,
+  monospaced uppercase labels with indices and mechanical motion (no overshoot,
+  wipe/scan instead of scale). It is a full custom pass, not a token swap: a new
+  primitive library (`quickshell/bar/linear/`), Linear branches in the shared
+  Material controls, a rail-style bar, console dashboard tabs, ruled settings
+  with section indices and a dedicated `LockLinear.qml` scene (mono clock with a
+  seconds scale, command-line password field, power command row). Keybinds and
+  layout are unchanged; `edots theme toggleDesign` cycles through all three and
+  the switch animates.
 - A native palette engine, `mango/scripts/palette.py`. It samples the
   wallpaper in a perceptual LCh space, scores dominant colours, maps them to
   semantic roles with Edots' own colour associations (Ember, Amber, Jade,

@@ -22,8 +22,9 @@ RowLayout {
         spacing: 0
         ThemedText {
             Layout.fillWidth: true
-            text: r.label
-            style: Theme.type.bodyLarge
+            text: Theme.linear ? ThemeLinear.code(r.label) : r.label
+            style: Theme.linear ? Theme.type.data : Theme.type.bodyLarge
+            color: Theme.linear ? ThemeLinear.ink : Theme.color.fgSurface
         }
         ThemedText {
             Layout.fillWidth: true

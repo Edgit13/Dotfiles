@@ -17,7 +17,7 @@ Singleton {
 
     readonly property var _tables: ({
         // Linear: майже прямі кути — лінія важливіша за округлення.
-        linear:     { none: 0, xs: 2, sm: 4, md: 6, lg: 10, xl: 14, xxl: 20 },
+        linear:     { none: 0, xs: 1, sm: 2, md: 3, lg: 4, xl: 6, xxl: 10 },
         // Pixel (Android 16): картки 28, діалоги 28, списки «connected» 28 / 4, пігулки скрізь
         pixel:      { none: 0, xs: 4, sm: 12, md: 20, lg: 28, xl: 32, xxl: 48 },
         material:   { none: 0, xs: 4, sm: 8,  md: 12, lg: 16, xl: 28, xxl: 48 },
@@ -46,6 +46,7 @@ Singleton {
     readonly property real xxl: token("xxl")
 
     // ролі (M3E: різні форми для різних компонентів; pressed — морф у менший радіус)
+    // Linear: усе — майже прямокутник; різниця між ролями 0–4 px, не пігулки.
     readonly property real button: linear ? token("xs") : full
     readonly property real buttonPressed: linear ? token("none") : token("md")
     readonly property real iconButton: linear ? token("xs") : full
@@ -58,13 +59,13 @@ Singleton {
     readonly property real tooltip: linear ? token("xs") : pixel ? token("sm") : token("xs")
     readonly property real dialog: linear ? token("lg") : pixel ? token("lg") : token("xl")
     readonly property real sheet: linear ? token("xl") : pixel ? token("xl") : token("xxl")
-    readonly property real listItem: linear ? token("sm") : pixel ? token("lg") : token("md")
+    readonly property real listItem: linear ? token("none") : pixel ? token("lg") : token("md")
     readonly property real listEdge: linear ? token("sm") : token("lg")     // перший/останній елемент згрупованого списку
-    readonly property real listInner: token("xs")    // внутрішні елементи (connected list)
+    readonly property real listInner: linear ? token("none") : token("xs")    // внутрішні елементи (connected list)
     readonly property real navItem: linear ? token("xs") : full
-    readonly property real slider: linear ? token("xs") : full
-    readonly property real switchShape: linear ? token("xs") : full
-    readonly property real badge: linear ? token("xs") : full
+    readonly property real slider: linear ? full : full
+    readonly property real switchShape: linear ? full : full
+    readonly property real badge: linear ? token("none") : full
 
     // bar / morph-поверхні: pill → expanded → dialog
     readonly property real island: linear ? token("sm") : full

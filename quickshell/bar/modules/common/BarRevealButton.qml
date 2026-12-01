@@ -43,7 +43,7 @@ BarModule {
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.glyph
                 color: root.glyphColor
-                scale: btn.hovered ? 1.1 : 1.0
+                scale: btn.hovered && !Theme.linear ? 1.1 : 1.0
                 transformOrigin: Item.Center
                 Behavior on color { MotionColorAnimation { role: "hover" } }
                 Behavior on scale { MotionAnimation { role: "hover" } }
@@ -51,9 +51,10 @@ BarModule {
             ThemedText {
                 id: labelItem
                 anchors.verticalCenter: parent.verticalCenter
-                text: root.label
-                style: Theme.type.labelMedium
+                text: Theme.linear ? ThemeLinear.code(root.label) : root.label
+                style: Theme.linear ? Theme.type.micro : Theme.type.labelMedium
                 color: root.labelColor
+                font.capitalization: Theme.linear ? Font.AllUppercase : Font.MixedCase
                 elide: Text.ElideRight
                 width: Math.min(implicitWidth, root.maxLabelWidth)
                 opacity: btn.hovered ? 1 : 0
@@ -80,7 +81,7 @@ BarModule {
                 visible: root.verticalLabel.length > 0
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: root.verticalLabel
-                style: Theme.type.labelSmall
+                style: Theme.linear ? Theme.type.micro : Theme.type.labelSmall
                 color: root.verticalLabelColor
             }
         }

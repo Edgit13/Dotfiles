@@ -22,18 +22,20 @@ Singleton {
     readonly property bool linear: ThemeSettings.linear
     // Pixel: Google Sans (Flex) → Roboto Flex; без них — як раніше
     readonly property string sans: nothing ? ThemeNothing.sans
-        : linear ? _pick(["Inter", "Roboto", "Noto Sans", "Cantarell"])
+        : linear ? _pick(["IBM Plex Sans", "Inter", "Roboto", "Noto Sans", "Cantarell"])
         : ThemeSettings.cornerStyle === "pixel"
             ? _pick(["Google Sans Flex", "Google Sans", "Google Sans Text", "Product Sans", "Roboto Flex", "Inter", "Roboto", "Noto Sans", "Cantarell"])
             : _pick(["SF Pro Display", "Inter", "Roboto", "Noto Sans", "Cantarell"])
-    readonly property string mono: nothing ? ThemeNothing.mono : _pick(["SF Mono", "JetBrainsMono Nerd Font", "JetBrains Mono", "monospace"])
+    readonly property string mono: nothing ? ThemeNothing.mono
+        : linear ? _pick(["JetBrainsMono Nerd Font", "JetBrains Mono", "IBM Plex Mono", "SF Mono", "monospace"])
+        : _pick(["SF Mono", "JetBrainsMono Nerd Font", "JetBrains Mono", "monospace"])
     // dot-matrix (лише Nothing; в Material = звичайний sans)
     readonly property string dot:  nothing ? ThemeNothing.dot : sans
     readonly property string icons: "Material Symbols Rounded"
 
     // size / line-height / weight / tracking (px, M3 spec) × uiScale
     function _t(size, line, weight, tracking, family, caps) {
-        const upper = !!caps && (nothing || linear)
+        const upper = !!caps && nothing
         return {
             caps: upper,
             family: family || sans,
@@ -57,9 +59,19 @@ Singleton {
     readonly property var bodyLarge:  _t(16, 24, 400, 0.5)
     readonly property var bodyMedium: _t(14, 20, 400, 0.25)
     readonly property var bodySmall:  _t(12, 16, 400, 0.4)
-    readonly property var labelLarge:  _t(14, 20, 500, nothing ? 0.8 : linear ? 1.2 : 0.1, (nothing || linear) ? mono : sans, true)
-    readonly property var labelMedium: _t(12, 16, 500, nothing ? 1.0 : linear ? 1.4 : 0.5, (nothing || linear) ? mono : sans, true)
-    readonly property var labelSmall:  _t(11, 16, 500, nothing ? 1.2 : linear ? 1.6 : 0.5, (nothing || linear) ? mono : sans, true)
+    readonly property var labelLarge:  _t(14, 20, 500, nothing ? 0.8 : linear ? 0.1 : 0.1, nothing ? mono : sans, true)
+    readonly property var labelMedium: _t(12, 16, 500, nothing ? 1.0 : linear ? 0.1 : 0.5, nothing ? mono : sans, true)
+    readonly property var labelSmall:  _t(11, 16, 500, nothing ? 1.2 : linear ? 0.1 : 0.5, nothing ? mono : sans, true)
+
+    // Linear: приладова типографіка — мікро-підписи, індекси, показники.
+    // micro — «01 / CLOCK», кнопки, секції (10 px, широкий трекінг)
+    // data — числа, адреси, метрики (tabular)
+    readonly property var micro:        linear ? _t(10, 14, 600, 1.6, mono) : _t(10, 14, 600, 1.0, mono, true)
+    readonly property var microStrong:  linear ? _t(11, 14, 700, 1.8, mono) : _t(11, 14, 700, 1.2, mono, true)
+    readonly property var data:         _t(13, 18, 500, linear ? 0.1 : 0, mono)
+    readonly property var dataLarge:    _t(18, 24, 400, linear ? 0.1 : 0, mono)
+    readonly property var readout:      _t(30, 32, 300, linear ? -0.4 : 0, mono)
+    readonly property var readoutLarge: _t(46, 48, 200, linear ? -1.0 : 0, mono)
 
     // моно (годинник, числа): tabular-вигляд
     readonly property var monoLarge:  _t(22, 28, nothing ? 400 : 500, 0, nothing ? dot : mono)
@@ -67,7 +79,9 @@ Singleton {
     readonly property var monoSmall:  _t(12, 16, 500, 0, mono)
 
     // годинник у барі: у Nothing — dot-matrix (мін. ~18px, щоб точки читались)
-    readonly property var clockBar: nothing ? _t(18, 22, 400, 0.5, dot) : _t(14, 20, 500, 0, mono)
+    readonly property var clockBar: nothing ? _t(18, 22, 400, 0.5, dot)
+        : linear ? _t(13, 18, 500, 0.7, mono)
+        : _t(14, 20, 500, 0, mono)
 
     // іконки (Material Symbols Rounded — єдиний icon pack)
     readonly property int iconXS: Math.round(16 * k)

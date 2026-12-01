@@ -10,7 +10,7 @@ Rectangle {
 
     implicitWidth: Theme.components.dp(10)
     implicitHeight: implicitWidth
-    radius: hovered ? Theme.components.dp(2) : width / 2
+    radius: Theme.linear ? 0 : hovered ? Theme.components.dp(2) : width / 2
     color: Theme.color.error
     Behavior on radius { MotionAnimation { role: "morph" } }
 

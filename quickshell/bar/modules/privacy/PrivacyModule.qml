@@ -173,7 +173,7 @@ BarModule {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: Theme.components.dp(5)
                                 height: width
-                                radius: width / 2
+                                radius: Theme.linear ? 0 : width / 2
                                 color: root.tipAccent
                             }
                             ThemedText {

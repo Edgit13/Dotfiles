@@ -1,4 +1,5 @@
 import "root:/theme"
+import "root:/linear"
 import "root:/services"
 import QtQuick
 
@@ -41,11 +42,11 @@ Item {
                 readonly property bool isActive: root.activeIdx === index + 1
                 readonly property bool isFilled: root.filled(index + 1)
                 
-                width: isActive ? 14 : 6
-                height: 6
-                radius: 3
-                color: Theme.color.fgSurface
-                opacity: isActive ? 1 : (isFilled ? 0.7 : 0.2)
+                width: Theme.linear ? 8 : (isActive ? 14 : 6)
+                height: Theme.linear ? 8 : 6
+                radius: Theme.linear ? 0 : 3
+                color: Theme.linear ? (isActive ? ThemeLinear.accent : ThemeLinear.tickColor) : Theme.color.fgSurface
+                opacity: Theme.linear ? (isActive ? 1 : (isFilled ? 0.85 : 0.35)) : (isActive ? 1 : (isFilled ? 0.7 : 0.2))
                 Behavior on width { MotionAnimation { role: "morph" } }
                 Behavior on opacity { MotionAnimation { role: "stateChange" } }
 
@@ -71,11 +72,11 @@ Item {
                 readonly property bool isActive: root.activeIdx === index + 1
                 readonly property bool isFilled: root.filled(index + 1)
                 
-                width: 6
-                height: isActive ? 14 : 6
-                radius: 3
-                color: Theme.color.fgSurface
-                opacity: isActive ? 1 : (isFilled ? 0.7 : 0.2)
+                width: Theme.linear ? 8 : 6
+                height: Theme.linear ? 8 : (isActive ? 14 : 6)
+                radius: Theme.linear ? 0 : 3
+                color: Theme.linear ? (isActive ? ThemeLinear.accent : ThemeLinear.tickColor) : Theme.color.fgSurface
+                opacity: Theme.linear ? (isActive ? 1 : (isFilled ? 0.85 : 0.35)) : (isActive ? 1 : (isFilled ? 0.7 : 0.2))
                 Behavior on height { MotionAnimation { role: "morph" } }
                 Behavior on opacity { MotionAnimation { role: "stateChange" } }
 

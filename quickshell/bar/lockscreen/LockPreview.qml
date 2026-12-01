@@ -104,11 +104,21 @@ Item {
             height: root.full ? root.height : 1080
             scale: root.full ? 1 : frame.width / 1920
             transformOrigin: Item.TopLeft
-            sourceComponent: Theme.settings.nothing ? cNothing : cM3
+            sourceComponent: Theme.settings.nothing ? cNothing
+                           : Theme.settings.linear ? cLinear : cM3
         }
         Component {
             id: cM3
             LockM3 {
+                anchors.fill: parent
+                ctl: root
+                preview: true
+                editable: root.editable
+            }
+        }
+        Component {
+            id: cLinear
+            LockLinear {
                 anchors.fill: parent
                 ctl: root
                 preview: true
@@ -130,14 +140,14 @@ Item {
         anchors.fill: parent
         visible: false
         layer.enabled: true
-        Rectangle { anchors.fill: parent; radius: Theme.shape.cardLarge * 0.7 }
+        Rectangle { anchors.fill: parent; radius: Theme.settings.linear ? 0 : Theme.shape.cardLarge * 0.7 }
     }
     Rectangle {
         visible: !root.full
         anchors.fill: parent
-        radius: Theme.shape.cardLarge * 0.7
+        radius: Theme.settings.linear ? 0 : Theme.shape.cardLarge * 0.7
         color: "transparent"
         border.width: 1
-        border.color: Theme.color.outlineVariant
+        border.color: Theme.settings.linear ? ThemeLinear.line : Theme.color.outlineVariant
     }
 }

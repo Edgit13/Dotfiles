@@ -17,19 +17,31 @@ Singleton {
     readonly property bool hasWall: typeof wall.primary === "string"
     readonly property bool hasLinear: typeof linearWall.primary === "string"
     readonly property bool useWall: ThemeSettings.dynamicColor && !ThemeSettings.nothing
-        && (ThemeSettings.linear ? hasLinear : hasWall)
+        && (ThemeSettings.linear ? (hasLinear || hasWall) : hasWall)
 
     FileView {
         path: Quickshell.env("HOME") + "/.config/quickshell/config/colors.json"
         watchChanges: true
         printErrors: false
-        onFileChanged: reload()
+        onFileChanged: { reload(); linearPoke.left = 4; linearPoke.restart() }
         onLoaded: {
             try { root.wall = JSON.parse(text()) } catch (e) { root.wall = ({}) }
         }
     }
 
+    // colors-linear.json пишеться трохи пізніше за colors.json (семплінг зображення),
+    // а inotify-слідкування губиться при атомарній заміні файлу — тож перечитуємо
+    // його кілька разів після кожної зміни colors.json.
+    Timer {
+        id: linearPoke
+        property int left: 0
+        interval: 700
+        repeat: true
+        onTriggered: { linearFile.reload(); if (--left <= 0) stop() }
+    }
+
     FileView {
+        id: linearFile
         path: Quickshell.env("HOME") + "/.config/quickshell/config/colors-linear.json"
         watchChanges: true
         printErrors: false
@@ -43,7 +55,7 @@ Singleton {
         : ThemeSettings.linear ? (useWall ? "linear-wall" : "linear-accent")
         : useWall ? (dark && wall.md3 === true ? "matugen" : "wallpaper-seed") : "accent"
     readonly property string seed: ThemeSettings.linear
-        ? (useWall ? linearWall.primary : ThemeSettings.accent)
+        ? (useWall ? (hasLinear ? linearWall.primary : wall.primary) : ThemeSettings.accent)
         : useWall ? wall.primary : ThemeSettings.accent
 
     // builtScheme — цільова схема; scheme — та, що показується (під час fade — проміжна)
@@ -83,7 +95,7 @@ Singleton {
 
     function _build() {
         if (ThemeSettings.nothing) return ThemeNothing.makeScheme(dark)
-        if (ThemeSettings.linear) return ThemeLinear.makeScheme(dark, useWall ? linearWall : ({}), seed)
+        if (ThemeSettings.linear) return ThemeLinear.makeScheme(dark, (useWall && hasLinear) ? linearWall : ({}), seed)
         const gen = ThemeTonal.makeScheme(seed, dark)
         if (useWall && dark && wall.md3 === true) {
             for (const k in wall) {

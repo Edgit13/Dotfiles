@@ -1,0 +1,12 @@
+module linear
+LinearLabel 1.0 LinearLabel.qml
+LinearRule 1.0 LinearRule.qml
+LinearGrid 1.0 LinearGrid.qml
+LinearFrame 1.0 LinearFrame.qml
+LinearBrackets 1.0 LinearBrackets.qml
+LinearButton 1.0 LinearButton.qml
+LinearIconButton 1.0 LinearIconButton.qml
+LinearSwitch 1.0 LinearSwitch.qml
+LinearSlider 1.0 LinearSlider.qml
+LinearSegmented 1.0 LinearSegmented.qml
+LinearMeter 1.0 LinearMeter.qml

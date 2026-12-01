@@ -26,7 +26,7 @@ Item {
     implicitWidth: shown ? (vertical ? cross : contentW) : 0
     implicitHeight: shown ? (vertical ? contentH : cross) : 0
     opacity: shown ? 1 : 0
-    scale: shown ? 1.0 : 0.84
+    scale: shown || Theme.linear ? 1.0 : 0.84
     transformOrigin: Item.Center
     clip: true                                // вміст ніколи не виступає за межі модуля (в т.ч. під час анімації)
     visible: enabledByConfig && (shown || implicitWidth > 0.5 || implicitHeight > 0.5)

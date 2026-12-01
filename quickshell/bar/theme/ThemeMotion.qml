@@ -13,10 +13,29 @@ Singleton {
     readonly property bool enabled: ThemeSettings.animations
     readonly property bool reduced: ThemeSettings.reduceMotion
     readonly property bool expressive: ThemeSettings.expressiveMotion && !reduced && !ThemeSettings.nothing && !ThemeSettings.linear
+    readonly property bool linear: ThemeSettings.linear
     readonly property real speed: ThemeSettings.animationSpeed
 
     // cubic-bezier: [x1, y1, x2, y2, 1, 1]
     function curve(name) {
+        // Linear: механіка. Жодного overshoot; короткий розгін і різке гальмування,
+        // щоб рух читався як перемикання приладу, а не як «пружна гума».
+        if (linear) {
+            switch (name) {
+            case "standard":             return [0.2, 0, 0, 1, 1, 1]
+            case "standardDecelerate":   return [0, 0, 0.2, 1, 1, 1]
+            case "standardAccelerate":   return [0.4, 0, 1, 1, 1, 1]
+            case "emphasizedDecelerate": return [0, 0, 0.2, 1, 1, 1]
+            case "emphasizedAccelerate": return [0.4, 0, 1, 1, 1, 1]
+            case "spatialFast":          return [0.2, 0, 0, 1, 1, 1]
+            case "spatialDefault":       return [0.2, 0, 0, 1, 1, 1]
+            case "spatialSlow":          return [0.2, 0, 0, 1, 1, 1]
+            case "effectsFast":          return [0.4, 0, 0.2, 1, 1, 1]
+            case "effectsDefault":       return [0.4, 0, 0.2, 1, 1, 1]
+            case "effectsSlow":          return [0.4, 0, 0.2, 1, 1, 1]
+            default:                     return [0.2, 0, 0, 1, 1, 1]
+            }
+        }
         switch (name) {
         // M3 standard / emphasized
         case "standard":             return [0.2, 0, 0, 1, 1, 1]
@@ -53,13 +72,18 @@ Singleton {
         press:       { ms: 100, spatial: false, curve: "standard" },
         hover:       { ms: 150, spatial: false, curve: "effectsFast" },
         stateChange: { ms: 200, spatial: false, curve: "effectsDefault" },
-        fade:        { ms: 300, spatial: false, curve: "effectsSlow" }
+        fade:        { ms: 300, spatial: false, curve: "effectsSlow" },
+        // Linear: лінія, що проходить/проявляється (hover-підкреслення, scan-смуга)
+        wipe:        { ms: 280, spatial: false, curve: "effectsDefault" },
+        scan:        { ms: 800, spatial: false, curve: "standard" }
     })
 
     function scaled(ms, spatial) {
         if (!enabled) return 0
         if (reduced) return spatial ? 0 : Math.min(ms, 100)
-        return Math.round(ms / speed)
+        // Linear: усе швидше й без «дихання» — 45% від M3-тривалості.
+        const factor = linear ? 0.45 : 1
+        return Math.max(60, Math.round(ms * factor / speed))
     }
     function _role(role) { return _roles[role] || _roles.stateChange }
     function duration(role) { const r = _role(role); return scaled(r.ms, r.spatial) }

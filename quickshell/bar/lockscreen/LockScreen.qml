@@ -9,14 +9,16 @@ import Quickshell.Io
 // Shared Material 3 foundation (colors.json is watched inside M3.qml).
 import "material"
 import "root:/theme"
+import "root:/linear"
 import "root:/settings"
 
 Item {
     id: root
 
     readonly property string home: Quickshell.env("HOME")
-    // дизайн "Nothing" → окрема сцена (LockNothing.qml); інакше — M3 Expressive сцена нижче
+    // дизайн "Nothing" → LockNothing.qml; "Linear" → LockLinear.qml; інакше (Material) → LockM3.qml
     readonly property bool nothing: Theme.settings.nothing
+    readonly property bool linear: Theme.settings.linear
     property bool authenticating: false
     property bool showPassword: false
     property int errorCount: 0
@@ -327,14 +329,22 @@ Item {
 
         WlSessionLockSurface {
             id: surf
-            color: M3.surface
+            color: root.linear ? ThemeLinear.panel : M3.surface
 
-            // ============ M3 EXPRESSIVE SCENE (лише коли дизайн ≠ Nothing) ============
+            // ============ M3 EXPRESSIVE SCENE (лише коли дизайн ≠ Nothing/Linear) ============
             Loader {
                 id: m3Loader
                 anchors.fill: parent
-                active: !root.nothing
+                active: !root.nothing && !root.linear
                 sourceComponent: Component { LockM3 { ctl: root } }
+            }
+
+            // ============ LINEAR SCENE ============
+            Loader {
+                id: linearLoader
+                anchors.fill: parent
+                active: root.linear
+                sourceComponent: Component { LockLinear { ctl: root } }
             }
 
             // ============ NOTHING SCENE (дизайн Nothing) ============
@@ -348,7 +358,7 @@ Item {
             Connections {
                 target: root
                 function onSuccessTickChanged() {
-                    if (!root.nothing && Settings.get("lockscreen", "successFlash") !== false)
+                    if (!root.nothing && !root.linear && Settings.get("lockscreen", "successFlash") !== false)
                         successFlashAnim.restart()
                 }
             }
@@ -357,7 +367,7 @@ Item {
             Rectangle {
                 id: successFlash
                 anchors.fill: parent
-                color: root.nothing ? M3.m3OnSurface : M3.primary
+                color: root.linear ? ThemeLinear.accent : root.nothing ? M3.m3OnSurface : M3.primary
                 opacity: 0
                 z: 100
                 SequentialAnimation {
@@ -379,12 +389,27 @@ Item {
 
                 Rectangle {
                     anchors.centerIn: parent
-                    width: 400
+                    width: root.linear ? Math.min(440, confirmPower.width - 64) : 400
                     height: col2.implicitHeight + M3.s24 * 2
-                    radius: root.nothing ? ThemeNothing.corners.lg : 32
-                    color: M3.surfaceContainerHigh
+                    radius: root.linear ? Theme.shape.dialog : root.nothing ? ThemeNothing.corners.lg : 32
+                    color: root.linear ? ThemeLinear.panel : M3.surfaceContainerHigh
                     border.width: 1
-                    border.color: root.nothing ? M3.outline : M3.outlineVariant
+                    border.color: root.linear ? ThemeLinear.line : root.nothing ? M3.outline : M3.outlineVariant
+
+                    Rectangle {
+                        visible: root.linear
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        height: 2
+                        color: ThemeLinear.accent
+                    }
+                    LinearBrackets {
+                        visible: root.linear
+                        anchors.fill: parent
+                        color: ThemeLinear.accentLine
+                        inset: -1
+                    }
                     scale: confirmPower.visible ? 1.0 : 0.9
                     Behavior on scale {
                         NumberAnimation {
@@ -405,12 +430,13 @@ Item {
                         Rectangle {
                             anchors.horizontalCenter: parent.horizontalCenter
                             width: 56; height: 56
-                            radius: M3.rFull
-                            color: root.nothing ? "transparent" : M3.errorContainer
-                            border.width: root.nothing ? 1 : 0
-                            border.color: ThemeNothing.red
+                            radius: root.linear ? Theme.shape.iconButton : M3.rFull
+                            color: root.linear ? "transparent" : root.nothing ? "transparent" : M3.errorContainer
+                            border.width: root.linear ? 1 : root.nothing ? 1 : 0
+                            border.color: root.linear ? ThemeLinear.bad : ThemeNothing.red
 
                             SequentialAnimation on scale {
+                                running: !root.linear
                                 loops: Animation.Infinite
                                 NumberAnimation { from: 1.0; to: 1.06; duration: 1800; easing.type: Easing.InOutSine }
                                 NumberAnimation { from: 1.06; to: 1.0; duration: 1800; easing.type: Easing.InOutSine }
@@ -419,7 +445,7 @@ Item {
                             Text {
                                 anchors.centerIn: parent
                                 text: "power_settings_new"
-                                color: M3.error
+                                color: root.linear ? ThemeLinear.bad : M3.error
                                 font { family: "Material Symbols Rounded"; pixelSize: 26 }
                             }
                         }
@@ -431,10 +457,15 @@ Item {
                                 const t = Lang.t("lock.confirm").replace("{cmd}", root.powerExec[root.powerExec.length - 1])
                                 return root.nothing ? t.toUpperCase() : t
                             }
-                            color: M3.m3OnSurface
-                            font: root.nothing
+                            color: root.linear ? ThemeLinear.ink : M3.m3OnSurface
+                            font: root.linear
+                                  ? ({ family: Theme.type.data.family, pixelSize: 13, weight: Font.Medium, letterSpacing: 0.6 })
+                                  : root.nothing
                                   ? ({ family: M3.fontMono, pixelSize: 16, weight: Font.Medium, letterSpacing: 3 })
                                   : M3.titleLarge
+                            horizontalAlignment: Text.AlignHCenter
+                            width: parent.width
+                            wrapMode: Text.Wrap
 
                         }
 
@@ -443,15 +474,21 @@ Item {
                             spacing: M3.s12
 
                             Rectangle {
-                                width: 140; height: 44; radius: M3.rFull
-                                color: root.nothing
+                                width: root.linear ? 160 : 140; height: 44
+                                radius: root.linear ? Theme.shape.button : M3.rFull
+                                color: root.linear
+                                     ? (yesMa.pressed ? ThemeLinear.alpha(ThemeLinear.bad, 0.20)
+                                        : yesMa.containsMouse ? ThemeLinear.alpha(ThemeLinear.bad, 0.12) : "transparent")
+                                     : root.nothing
                                      ? (yesMa.pressed ? Qt.darker(ThemeNothing.red, 1.2)
                                         : yesMa.containsMouse ? Qt.lighter(ThemeNothing.red, 1.15) : ThemeNothing.red)
                                      : yesMa.pressed      ? M3.pressedOf(M3.errorContainer)
                                      : yesMa.containsMouse ? M3.hoverOf(M3.errorContainer)
                                      : M3.errorContainer
+                                border.width: root.linear ? 1 : 0
+                                border.color: ThemeLinear.bad
                                 Behavior on color { ColorAnimation { duration: M3.durFast } }
-                                scale: yesMa.pressed ? 0.95 : 1.0
+                                scale: yesMa.pressed && !root.linear ? 0.95 : 1.0
                                 Behavior on scale { NumberAnimation { duration: 120 } }
                                 Row {
                                     anchors.centerIn: parent
@@ -459,14 +496,16 @@ Item {
                                     Text {
                                         anchors.verticalCenter: parent.verticalCenter
                                         text: "check"
-                                        color: root.nothing ? "#FFFFFF" : M3.error
+                                        color: root.linear ? ThemeLinear.bad : root.nothing ? "#FFFFFF" : M3.error
                                         font { family: "Material Symbols Rounded"; pixelSize: 16 }
                                     }
                                     Text {
                                         anchors.verticalCenter: parent.verticalCenter
-                                        text: Lang.t("lock.yes")
-                                        color: root.nothing ? "#FFFFFF" : M3.error
-                                        font: M3.labelLarge
+                                        text: root.linear ? ThemeLinear.code(Lang.t("lock.yes")) : Lang.t("lock.yes")
+                                        color: root.linear ? ThemeLinear.bad : root.nothing ? "#FFFFFF" : M3.error
+                                        font: root.linear
+                                              ? ({ family: Theme.type.micro.family, pixelSize: Theme.type.micro.size, weight: 700, letterSpacing: Theme.type.micro.tracking, capitalization: Font.AllUppercase })
+                                              : M3.labelLarge
                                     }
                                 }
                                 MouseArea {
@@ -482,17 +521,21 @@ Item {
                             }
 
                             Rectangle {
-                                width: 140; height: 44; radius: M3.rFull
-                                border.width: root.nothing ? 1 : 0
-                                border.color: M3.outline
-                                color: root.nothing
+                                width: root.linear ? 160 : 140; height: 44
+                                radius: root.linear ? Theme.shape.button : M3.rFull
+                                border.width: (root.nothing || root.linear) ? 1 : 0
+                                border.color: root.linear ? ThemeLinear.accent : M3.outline
+                                color: root.linear
+                                     ? (noMa.pressed ? ThemeLinear.accentWash
+                                        : noMa.containsMouse ? ThemeLinear.ghost : "transparent")
+                                     : root.nothing
                                      ? (noMa.pressed ? Qt.rgba(M3.fg.r, M3.fg.g, M3.fg.b, 0.16)
                                         : noMa.containsMouse ? Qt.rgba(M3.fg.r, M3.fg.g, M3.fg.b, 0.08) : "transparent")
                                      : noMa.pressed      ? M3.pressedOf(M3.primary)
                                      : noMa.containsMouse ? M3.hoverOf(M3.primary)
                                      : M3.primary
                                 Behavior on color { ColorAnimation { duration: M3.durFast } }
-                                scale: noMa.pressed ? 0.95 : 1.0
+                                scale: noMa.pressed && !root.linear ? 0.95 : 1.0
                                 Behavior on scale { NumberAnimation { duration: 120 } }
                                 Row {
                                     anchors.centerIn: parent
@@ -500,14 +543,16 @@ Item {
                                     Text {
                                         anchors.verticalCenter: parent.verticalCenter
                                         text: "close"
-                                        color: root.nothing ? M3.m3OnSurface : M3.m3OnPrimary
+                                        color: root.linear ? ThemeLinear.accent : root.nothing ? M3.m3OnSurface : M3.m3OnPrimary
                                         font { family: "Material Symbols Rounded"; pixelSize: 16 }
                                     }
                                     Text {
                                         anchors.verticalCenter: parent.verticalCenter
-                                        text: Lang.t("lock.cancel")
-                                        color: root.nothing ? M3.m3OnSurface : M3.m3OnPrimary
-                                        font: M3.labelLarge
+                                        text: root.linear ? ThemeLinear.code(Lang.t("lock.cancel")) : Lang.t("lock.cancel")
+                                        color: root.linear ? ThemeLinear.accent : root.nothing ? M3.m3OnSurface : M3.m3OnPrimary
+                                        font: root.linear
+                                              ? ({ family: Theme.type.micro.family, pixelSize: Theme.type.micro.size, weight: 700, letterSpacing: Theme.type.micro.tracking, capitalization: Font.AllUppercase })
+                                              : M3.labelLarge
                                     }
                                 }
                                 MouseArea {

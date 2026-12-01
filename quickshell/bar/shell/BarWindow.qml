@@ -1,4 +1,5 @@
 import "root:/theme"
+import "root:/linear"
 import "root:/shell"
 import "root:/modules/common"
 import "root:/modules/workspace"
@@ -340,14 +341,41 @@ PanelWindow {
             visible: !win.islands
             level: win.flat ? 0 : 0.5
             radius: win.flat ? 0 : Theme.shape.radius("full", win.thickness)
-            color: Theme.settings.nothing ? Theme.color.surface : Theme.color.surfaceContainer
+            color: Theme.linear ? ThemeLinear.panel
+                 : Theme.settings.nothing ? Theme.color.surface : Theme.color.surfaceContainer
+        }
+
+        // ── Linear: рейка, а не капсула ─────────────────────────────
+        // 1px контур, кутові засічки та акцентна лінія з внутрішнього краю.
+        LinearBrackets {
+            visible: Theme.linear && !win.islands && !win.pill
+            anchors.fill: parent
+            color: ThemeLinear.accentLine
+            length: Math.max(4, Math.round(6 * Theme.settings.uiScale))
+            inset: -1
+        }
+        Rectangle {
+            visible: Theme.linear && !win.islands && !win.pill
+            color: ThemeLinear.accent
+            width: win.vertical ? 2 : parent.width
+            height: win.vertical ? parent.height : 2
+            x: win.position === "right" ? 0 : win.position === "left" ? parent.width - width : 0
+            y: win.position === "bottom" ? 0 : parent.height - height
+        }
+        Rectangle {
+            visible: Theme.linear && !win.islands && !win.pill
+            anchors.fill: parent
+            color: "transparent"
+            radius: win.flat ? 0 : Theme.shape.radius("full", win.thickness)
+            border.width: ThemeLinear.hairline
+            border.color: ThemeLinear.line
         }
 
         // ---- floating capsules (style: islands) ----
         // Три окремі капсули за групами BarLayout: leading / center / trailing.
         readonly property real islandPadX: Theme.space.xs
-        readonly property color islandFill: Theme.settings.nothing
-            ? Theme.color.surface : Theme.color.surfaceContainer
+        readonly property color islandFill: Theme.linear ? ThemeLinear.panel
+            : Theme.settings.nothing ? Theme.color.surface : Theme.color.surfaceContainer
         // капсула живе, поки її група має вміст або ще доанімовується прозорість
         readonly property bool leadingIsland: win.islands && layout.leadingWidth > 1
         readonly property bool centerIsland: win.islands && layout.centerWidth > 1
@@ -365,6 +393,13 @@ PanelWindow {
             level: 0.6
             radius: Theme.shape.radius("full", height)
             color: surface.islandFill
+            Rectangle {
+                anchors.fill: parent
+                radius: parent.radius
+                color: "transparent"
+                border.width: Theme.linear ? ThemeLinear.hairline : 0
+                border.color: ThemeLinear.line
+            }
         }
         ElevationShadow {
             id: islandCenter
@@ -378,6 +413,13 @@ PanelWindow {
             level: 0.6
             radius: Theme.shape.radius("full", height)
             color: surface.islandFill
+            Rectangle {
+                anchors.fill: parent
+                radius: parent.radius
+                color: "transparent"
+                border.width: Theme.linear ? ThemeLinear.hairline : 0
+                border.color: ThemeLinear.line
+            }
         }
         ElevationShadow {
             id: islandRight
@@ -391,6 +433,13 @@ PanelWindow {
             level: 0.6
             radius: Theme.shape.radius("full", height)
             color: surface.islandFill
+            Rectangle {
+                anchors.fill: parent
+                radius: parent.radius
+                color: "transparent"
+                border.width: Theme.linear ? ThemeLinear.hairline : 0
+                border.color: ThemeLinear.line
+            }
         }
 
         BarLayout {

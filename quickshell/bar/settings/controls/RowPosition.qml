@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import "root:/theme"
+import "root:/linear"
 import ".."
 import "../material"
 import QtQuick
@@ -36,8 +37,9 @@ RowLayout {
         spacing: 0
         ThemedText {
             Layout.fillWidth: true
-            text: Lang.label(r.cat, r.key, r.field)
-            style: Theme.type.bodyLarge
+            text: Theme.linear ? ThemeLinear.code(Lang.label(r.cat, r.key, r.field)) : Lang.label(r.cat, r.key, r.field)
+            style: Theme.linear ? Theme.type.data : Theme.type.bodyLarge
+            color: Theme.linear ? ThemeLinear.ink : Theme.color.fgSurface
         }
         ThemedText {
             Layout.fillWidth: true
@@ -55,10 +57,10 @@ RowLayout {
         id: frame
         Layout.preferredWidth: Theme.components.dp(168)
         Layout.preferredHeight: Theme.components.dp(104)
-        radius: Theme.shape.md
-        color: Theme.color.surfaceContainerHighest
+        radius: Theme.linear ? 0 : Theme.shape.md
+        color: Theme.linear ? "transparent" : Theme.color.surfaceContainerHighest
         border.width: 1
-        border.color: Theme.color.outlineVariant
+        border.color: Theme.linear ? ThemeLinear.line : Theme.color.outlineVariant
 
         Item {
             id: area
@@ -66,6 +68,15 @@ RowLayout {
             anchors.margins: Theme.space.sm
             readonly property real cw: width / 3
             readonly property real ch: height / 3
+
+            // Linear: сітка 3×3 лінійками замість точок
+            LinearGrid {
+                visible: Theme.linear
+                anchors.fill: parent
+                step: area.width / 3
+                majorEvery: 0
+                opacity: 0.8
+            }
 
             Repeater {
                 model: 9
@@ -81,11 +92,13 @@ RowLayout {
 
                     Rectangle {                       // крапка клітинки
                         anchors.centerIn: parent
-                        width: ma.containsMouse ? Theme.components.dp(10) : Theme.components.dp(6)
+                        width: Theme.linear ? Theme.components.dp(4)
+                             : ma.containsMouse ? Theme.components.dp(10) : Theme.components.dp(6)
                         height: width
-                        radius: width / 2
-                        color: Theme.color.outline
-                        opacity: ma.containsMouse ? 0.9 : 0.5
+                        radius: Theme.linear ? 0 : width / 2
+                        color: Theme.linear ? (ma.containsMouse ? ThemeLinear.accent : ThemeLinear.tickColor)
+                             : Theme.color.outline
+                        opacity: Theme.linear ? (ma.containsMouse ? 1 : 0.7) : ma.containsMouse ? 0.9 : 0.5
                         Behavior on width { MotionAnimation { role: "press" } }
                         Behavior on opacity { MotionAnimation { role: "hover" } }
                     }
@@ -105,12 +118,14 @@ RowLayout {
                 readonly property bool horiz: r.rc.c === 1 && r.rc.r !== 1
                 readonly property bool vert: r.rc.r === 1 && r.rc.c !== 1
                 readonly property bool corner: r.rc.r !== 1 && r.rc.c !== 1
-                width: horiz ? Theme.components.dp(40) : vert ? Theme.components.dp(12)
+                width: Theme.linear ? (horiz ? area.cw - Theme.space.sm : vert ? 2 : corner ? 8 : 6)
+                     : horiz ? Theme.components.dp(40) : vert ? Theme.components.dp(12)
                      : corner ? Theme.components.dp(22) : Theme.components.dp(26)
-                height: horiz ? Theme.components.dp(12) : vert ? Theme.components.dp(36)
+                height: Theme.linear ? (horiz ? 2 : vert ? area.ch - Theme.space.sm : corner ? 8 : 6)
+                      : horiz ? Theme.components.dp(12) : vert ? Theme.components.dp(36)
                       : corner ? Theme.components.dp(22) : Theme.components.dp(26)
-                radius: corner ? Theme.shape.radius("lg", height) : Math.min(width, height) / 2
-                color: Theme.color.primary
+                radius: Theme.linear ? 0 : corner ? Theme.shape.radius("lg", height) : Math.min(width, height) / 2
+                color: Theme.linear ? ThemeLinear.accent : Theme.color.primary
                 x: (r.rc.c + 0.5) * area.cw - width / 2
                 y: (r.rc.r + 0.5) * area.ch - height / 2
                 Behavior on x { MotionAnimation { role: "move" } }

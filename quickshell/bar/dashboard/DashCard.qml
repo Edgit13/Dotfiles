@@ -1,13 +1,19 @@
 import "root:/theme"
+import "root:/linear"
 import QtQuick
 import QtQuick.Layouts
 
 // DashCard — плоска тональна M3 Expressive картка (без тіні, як у dux-shell).
+// Linear: нейтральна панель, 1px контур, кутові засічки, моно-заголовок з індексом,
+// а колір картки лишається лише сигнальною смугою зверху (fill).
 // DashCard { title: "Погода"; fill: Theme.color.tertiaryContainer; content: [ ... ] }
 Item {
     id: root
     default property alias content: body.data
     property string title: ""
+    property string meta: ""
+    property int order: 0
+    property bool grid: false
     property color fill: Theme.color.surfaceContainerHigh
     property real cornerRadius: Theme.shape.cardLarge
     property real pad: Theme.space.lg
@@ -16,12 +22,38 @@ Item {
     implicitHeight: Math.max(72, col.implicitHeight + pad * 2)
 
     Rectangle {
+        id: panel
         anchors.fill: parent
-        radius: root.cornerRadius
-        color: Theme.settings.nothing ? Theme.color.surfaceContainerLow : root.fill
-        border.width: Theme.settings.nothing ? 1 : 0
-        border.color: Qt.rgba(Theme.color.fgSurface.r, Theme.color.fgSurface.g, Theme.color.fgSurface.b, 0.22)
+        radius: Theme.linear ? Theme.shape.card : root.cornerRadius
+        color: Theme.linear ? ThemeLinear.panel
+             : Theme.settings.nothing ? Theme.color.surfaceContainerLow : root.fill
+        border.width: (Theme.linear || Theme.settings.nothing) ? 1 : 0
+        border.color: Theme.linear ? ThemeLinear.line
+            : Qt.rgba(Theme.color.fgSurface.r, Theme.color.fgSurface.g, Theme.color.fgSurface.b, 0.22)
         Behavior on color { MotionColorAnimation { role: "hover" } }
+    }
+
+    // Linear: колір картки — лише 2px сигнальна смуга зверху
+    Rectangle {
+        visible: Theme.linear
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        height: 2
+        color: root.fill
+    }
+
+    LinearGrid {
+        visible: Theme.linear && root.grid
+        anchors.fill: parent
+        opacity: 0.55
+    }
+
+    LinearBrackets {
+        anchors.fill: parent
+        visible: Theme.linear
+        color: ThemeLinear.accentLine
+        inset: -1
     }
 
     ColumnLayout {
@@ -30,21 +62,51 @@ Item {
         anchors.margins: root.pad
         spacing: Theme.space.sm
 
-        Row {
+        RowLayout {
             visible: root.title.length > 0
-            spacing: Theme.space.xs
+            Layout.fillWidth: true
+            spacing: Theme.space.sm
+
             Rectangle {
-                visible: Theme.settings.nothing
-                width: 5; height: 5; radius: 2.5
-                anchors.verticalCenter: parent.verticalCenter
+                visible: Theme.linear
+                width: 4
+                height: 4
+                color: ThemeLinear.accent
+                Layout.alignment: Qt.AlignVCenter
+            }
+            Rectangle {
+                visible: Theme.settings.nothing && !Theme.linear
+                width: 5
+                height: 5
+                radius: 2.5
                 color: ThemeNothing.red
+                Layout.alignment: Qt.AlignVCenter
+            }
+            LinearLabel {
+                visible: Theme.linear
+                index: root.order > 0 ? root.order : ""
+                value: root.title
+                tone: ThemeLinear.ink
+                strong: true
             }
             ThemedText {
-                anchors.verticalCenter: parent.verticalCenter
+                visible: !Theme.linear
+                Layout.alignment: Qt.AlignVCenter
                 text: Theme.settings.nothing ? root.title.toUpperCase() : root.title
                 style: Theme.settings.nothing ? Theme.type.labelMedium : Theme.type.titleSmall
                 color: Theme.color.fgSurfaceVariant
                 font.letterSpacing: Theme.settings.nothing ? 2 : style.tracking
+            }
+            Rectangle {
+                visible: Theme.linear
+                Layout.fillWidth: true
+                height: ThemeLinear.hairline
+                color: ThemeLinear.rule
+            }
+            LinearLabel {
+                visible: Theme.linear && root.meta.length > 0
+                value: root.meta
+                tone: ThemeLinear.faint
             }
         }
 

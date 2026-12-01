@@ -1,4 +1,5 @@
 import "root:/theme"
+import "root:/linear"
 import "root:/dashboard"
 import "root:/services"
 import "root:/shell"
@@ -48,6 +49,8 @@ Item {
 
     property int currentTab: 0
 
+    SystemClock { id: dashClock; precision: SystemClock.Minutes }
+
     readonly property int contentHeight: Math.max(300, Math.round(effectiveHeight) - 120)
 
     readonly property var tabs: [
@@ -85,19 +88,48 @@ Item {
         x: root._offsetX
         y: root._offsetY
         opacity: root.occupies ? 1 : 0
-        scale:   root.occupies ? 1 : 0.96
+        scale:   root.occupies ? 1 : (Theme.linear ? 1 : 0.96)
         transformOrigin: root._origin
 
-        Behavior on x       { NumberAnimation { duration: 440; easing.type: Easing.OutCubic } }
-        Behavior on y       { NumberAnimation { duration: 440; easing.type: Easing.OutCubic } }
-        Behavior on opacity { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
-        Behavior on scale   { NumberAnimation { duration: 440; easing.type: Easing.OutCubic } }
+        Behavior on x       { MotionAnimation { role: "move" } }
+        Behavior on y       { MotionAnimation { role: "move" } }
+        Behavior on opacity { MotionAnimation { role: "fade" } }
+        Behavior on scale   { MotionAnimation { role: "morph" } }
 
         ElevationShadow {
             anchors.fill: parent
             level: Theme.elevation.resting
             radius: Theme.shape.cardLarge
-            color: Theme.color.surfaceContainer
+            color: Theme.linear ? ThemeLinear.panel : Theme.color.surfaceContainer
+        }
+
+        // Linear: консольна панель із сіткою, контуром і кутовими засічками
+        Rectangle {
+            visible: Theme.linear
+            anchors.fill: parent
+            color: "transparent"
+            radius: Theme.shape.cardLarge
+            border.width: ThemeLinear.hairline
+            border.color: ThemeLinear.line
+        }
+        LinearGrid {
+            visible: Theme.linear
+            anchors.fill: parent
+            opacity: 0.30
+        }
+        Rectangle {
+            visible: Theme.linear
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            height: 2
+            color: ThemeLinear.accent
+        }
+        LinearBrackets {
+            visible: Theme.linear
+            anchors.fill: parent
+            color: ThemeLinear.accentLine
+            inset: -1
         }
 
         ColumnLayout {
@@ -105,8 +137,23 @@ Item {
             anchors.margins: Theme.space.lg
             spacing: Theme.space.md
 
+            // ── Linear: заголовок консолі ──
+            RowLayout {
+                visible: Theme.linear
+                Layout.fillWidth: true
+                spacing: Theme.space.sm
+
+                Rectangle { width: 4; height: 4; color: ThemeLinear.accent; Layout.alignment: Qt.AlignVCenter }
+                LinearLabel { value: "console"; accent: true; strong: true }
+                Rectangle { Layout.fillWidth: true; height: ThemeLinear.hairline; color: ThemeLinear.rule }
+                LinearLabel { value: ThemeLinear.accentName; tone: ThemeLinear.accent }
+                LinearLabel { value: ThemeLinear.mood; tone: ThemeLinear.faint }
+                LinearLabel { value: Qt.formatDateTime(dashClock.date, "HH:mm"); tone: ThemeLinear.ink; strong: true }
+            }
+
             // ── Tab bar (M3 navigation bar: pill під іконкою, підпис нижче) ──
             RowLayout {
+                visible: !Theme.linear
                 Layout.fillWidth: true
                 spacing: Theme.space.xs
 
@@ -192,6 +239,105 @@ Item {
                     }
                     MouseArea {
                         id: closeMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: ShellState.closeDashboard()
+                    }
+                }
+            }
+
+            // ── Linear: смуга вкладок як таблиця ──
+            RowLayout {
+                visible: Theme.linear
+                Layout.fillWidth: true
+                spacing: 0
+
+                Repeater {
+                    model: root.tabs
+                    Rectangle {
+                        id: ltab
+                        required property var modelData
+                        required property int index
+                        readonly property bool current: index === root.currentTab
+                        readonly property bool last: index === root.tabs.length - 1
+
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: Theme.components.dp(40)
+                        radius: 0
+                        color: current ? ThemeLinear.accentWash
+                             : ltabMa.containsMouse ? ThemeLinear.ghost : "transparent"
+                        Behavior on color { ColorAnimation { duration: ThemeLinear.ms("hover") } }
+
+                        Rectangle {
+                            visible: !ltab.last
+                            anchors.right: parent.right
+                            anchors.top: parent.top
+                            anchors.bottom: parent.bottom
+                            width: ThemeLinear.hairline
+                            color: ThemeLinear.rule
+                        }
+                        Rectangle {
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.bottom: parent.bottom
+                            height: 2
+                            color: ThemeLinear.accent
+                            opacity: ltab.current ? 1 : 0
+                            Behavior on opacity { NumberAnimation { duration: ThemeLinear.ms("state") } }
+                        }
+
+                        RowLayout {
+                            anchors.centerIn: parent
+                            spacing: Theme.space.xs
+                            Text {
+                                text: ThemeLinear.index(ltab.index + 1)
+                                color: ltab.current ? ThemeLinear.accent : ThemeLinear.faint
+                                font.family: Theme.type.data.family
+                                font.pixelSize: Theme.type.micro.size
+                            }
+                            Text {
+                                text: ltab.modelData.glyph
+                                font { family: Theme.type.icons; pixelSize: Theme.type.iconXS }
+                                color: ltab.current ? ThemeLinear.accent : ThemeLinear.muted
+                            }
+                            Text {
+                                text: ThemeLinear.code(ltab.modelData.label)
+                                color: ltab.current ? ThemeLinear.accent : ThemeLinear.muted
+                                font.family: Theme.type.micro.family
+                                font.pixelSize: Theme.type.micro.size
+                                font.weight: ltab.current ? 700 : 500
+                                font.letterSpacing: Theme.type.micro.tracking
+                                font.capitalization: Font.AllUppercase
+                                elide: Text.ElideRight
+                            }
+                        }
+                        MouseArea {
+                            id: ltabMa
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.currentTab = ltab.index
+                        }
+                    }
+                }
+
+                Rectangle {
+                    Layout.alignment: Qt.AlignVCenter
+                    implicitWidth: Theme.components.dp(32)
+                    implicitHeight: Theme.components.dp(32)
+                    radius: Theme.shape.iconButton
+                    color: closeLinMa.containsMouse ? ThemeLinear.ghost : "transparent"
+                    border.width: ThemeLinear.hairline
+                    border.color: ThemeLinear.line
+                    Text {
+                        anchors.centerIn: parent
+                        text: "\ue5cd"
+                        font { family: Theme.type.icons; pixelSize: Theme.type.iconXS }
+                        color: closeLinMa.containsMouse ? ThemeLinear.accent : ThemeLinear.muted
+                    }
+                    MouseArea {
+                        id: closeLinMa
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor

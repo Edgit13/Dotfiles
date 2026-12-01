@@ -1,5 +1,6 @@
 import "root:/theme"
 import "root:/services"
+import "root:/linear"
 import QtQuick
 import QtQuick.Layouts
 
@@ -19,13 +20,33 @@ Item {
 
         RowLayout {
             Layout.fillWidth: true
-            ThemedText { text: label; style: Theme.type.titleSmall; Layout.fillWidth: true }
-            ThemedText { text: Math.round(percent) + "%"; style: Theme.type.titleSmall; color: Theme.color.primary }
+            ThemedText {
+                text: Theme.linear ? ThemeLinear.code(label) : label
+                style: Theme.linear ? Theme.type.micro : Theme.type.titleSmall
+                color: Theme.linear ? ThemeLinear.muted : Theme.color.fgSurface
+                font.capitalization: Theme.linear ? Font.AllUppercase : Font.MixedCase
+                Layout.fillWidth: true
+            }
+            ThemedText {
+                text: Math.round(percent) + "%"
+                style: Theme.linear ? Theme.type.data : Theme.type.titleSmall
+                color: Theme.linear ? ThemeLinear.accent : Theme.color.primary
+            }
+        }
+        LinearMeter {
+            visible: Theme.linear
+            Layout.fillWidth: true
+            height: 4
+            segments: 32
+            gap: 1
+            value: Math.max(0, Math.min(1, percent / 100))
+            barColor: percent > 85 ? ThemeLinear.bad : ThemeLinear.accent
         }
         Rectangle {
+            visible: !Theme.linear
             Layout.fillWidth: true
             implicitHeight: Theme.settings.nothing ? 14 : 8
-            radius: 4
+            radius: Theme.linear ? 0 : 4
             color: Theme.settings.nothing ? "transparent" : Theme.color.surfaceContainerHighest
             Rectangle {
                 visible: !Theme.settings.nothing
@@ -60,8 +81,8 @@ Item {
         ThemedText {
             visible: sub.length > 0
             text: sub
-            style: Theme.type.labelSmall
-            color: Theme.color.fgSurfaceVariant
+            style: Theme.linear ? Theme.type.micro : Theme.type.labelSmall
+            color: Theme.linear ? ThemeLinear.faint : Theme.color.fgSurfaceVariant
         }
     }
 
