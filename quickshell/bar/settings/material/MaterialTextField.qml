@@ -13,6 +13,11 @@ ColumnLayout {
     property string placeholder: ""
     property string text: input.text
     property bool enabled_: true
+    signal accepted()
+
+    function clear() { input.text = "" }
+    function focusInput() { input.forceActiveFocus() }
+
     spacing: Theme.space.xs
     Layout.fillWidth: true
 
@@ -80,6 +85,7 @@ ColumnLayout {
                 style: Theme.linear ? Theme.type.data : Theme.type.bodyLarge
                 color: ThemeLinear.muted
             }
+            onAccepted: tf.accepted()
         }
 
         // Linear: акцентна лінія під полем у фокусі

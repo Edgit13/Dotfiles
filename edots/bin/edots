@@ -27,6 +27,7 @@ AUDIO_HELPER="$HOME/.config/quickshell/bar/scripts/audioinfo.py"
 [ -f "$AUDIO_HELPER" ] || AUDIO_HELPER="$REPO_DIR/quickshell/bar/scripts/audioinfo.py"
 HARDWARE_HELPER="$REPO_DIR/edots/bin/hardware.py"
 CONFIG_HELPER="$REPO_DIR/edots/bin/genconfig.py"
+APPS_HELPER="$REPO_DIR/edots/bin/apps.py"
 PRODUCT_HELPER="$REPO_DIR/edots/bin/pkgman.py"
 THEME_HELPER="$HOME/.config/mango/scripts/wallcolors.py"
 [ -f "$THEME_HELPER" ] || THEME_HELPER="$REPO_DIR/mango/scripts/wallcolors.py"
@@ -377,6 +378,21 @@ ${C_BOLD}Surfaces${C_OFF}
   edots binds                 keybind cheat-sheet  (Super+/)
   edots settings              settings app         (Super+A)
   edots dashboard             dashboard            (Super+D)
+
+${C_BOLD}Default applications${C_OFF}
+  edots apps ui               open Settings → Applications
+  edots apps                  show every role and the app that will open it
+  edots apps scan [--refresh] rescan installed .desktop entries
+  edots apps list --role browser [--all]
+  edots apps set <role> <desktop-id|command>   choose an app, apply it system-wide
+  edots apps unset <role>     back to automatic detection
+  edots apps apply            rewrite MIME defaults and environment files
+  edots apps detect           suggest the best app for each role
+  edots apps resolve <role>   print the exact command for a role
+  edots open <path|url>       open with the right default app
+  edots files [path]          open a folder in the file manager
+  edots term [-- command…]    open the terminal (optionally running a command)
+  edots browse [url]          open the browser
   edots tasks                 task manager         (Super+T)
   edots notifications [open|toggle|close|clear|read|clear-read|dnd]
   edots notifications [mute|unmute] <app>   mute/unmute one app
@@ -456,7 +472,36 @@ case "$cmd" in
         fi
         ;;
 
-    launcher|apps)         ipc_open pill toggleLauncher ;;
+    launcher)              ipc_open pill toggleLauncher ;;
+
+    apps)
+        case "${1:-}" in
+            ui|menu)
+                ipc_open settingsapp apps
+                ;;
+            *)
+                [ -f "$APPS_HELPER" ] || die "apps.py not found: $APPS_HELPER"
+                python3 "$APPS_HELPER" "$@"
+                ;;
+        esac
+        ;;
+    open)
+        [ -f "$APPS_HELPER" ] || die "apps.py not found: $APPS_HELPER"
+        [ "$#" -ge 1 ] || die "usage: edots open <path|url>"
+        python3 "$APPS_HELPER" open "$@"
+        ;;
+    files)
+        [ -f "$APPS_HELPER" ] || die "apps.py not found: $APPS_HELPER"
+        python3 "$APPS_HELPER" files "$@"
+        ;;
+    term|terminal)
+        [ -f "$APPS_HELPER" ] || die "apps.py not found: $APPS_HELPER"
+        python3 "$APPS_HELPER" term "$@"
+        ;;
+    browse|browser)
+        [ -f "$APPS_HELPER" ] || die "apps.py not found: $APPS_HELPER"
+        python3 "$APPS_HELPER" browse "$@"
+        ;;
     wall|wallpaper|walls)  ipc_open pill toggleWallpaper ;;
     clipboard|clip)        ipc_open pill toggleClipboard ;;
     wifi|network)          ipc_open pill toggleWifi ;;

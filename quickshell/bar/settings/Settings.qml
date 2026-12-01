@@ -17,6 +17,8 @@ Singleton {
     // blockLoading lets _disk() block on a read when it re-reads a file just
     // before writing it, so a manual edit can never be overwritten by state
     // this singleton loaded earlier.
+    FileView { id: rApps;       path: root.base + "apps.json";       watchChanges: true; printErrors: false; blockLoading: true
+               onFileChanged: reload(); onTextChanged: root._onFile("apps.json", text()) }
     FileView { id: rGeneral;    path: root.base + "general.json";    watchChanges: true; printErrors: false; blockLoading: true
                onFileChanged: reload(); onTextChanged: root._onFile("general.json", text()) }
     FileView { id: rTheme;      path: root.base + "theme.json";      watchChanges: true; printErrors: false; blockLoading: true
@@ -42,6 +44,7 @@ Singleton {
     FileView { id: rColors;     path: root.base + "colors.json";     watchChanges: true; printErrors: false; blockLoading: true
                onFileChanged: reload(); onTextChanged: root._onFile("colors.json", text()) }
 
+    FileView { id: wApps;    path: root.base + "apps.json";      atomicWrites: true; printErrors: false }
     FileView { id: wGeneral; path: root.base + "general.json";   atomicWrites: true; printErrors: false }
     FileView { id: wTheme;  path: root.base + "theme.json";      atomicWrites: true; printErrors: false }
     FileView { id: wBar;    path: root.base + "bar.json";        atomicWrites: true; printErrors: false }
@@ -57,6 +60,7 @@ Singleton {
 
     function _writer(file) {
         switch (file) {
+        case "apps.json":       return wApps
         case "general.json":    return wGeneral
         case "theme.json":      return wTheme
         case "bar.json":        return wBar
@@ -75,6 +79,7 @@ Singleton {
 
     function _reader(file) {
         switch (file) {
+        case "apps.json":       return rApps
         case "general.json":    return rGeneral
         case "theme.json":      return rTheme
         case "bar.json":        return rBar

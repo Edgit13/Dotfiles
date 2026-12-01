@@ -10,6 +10,19 @@ Releases are tagged `vX.Y.Z`. Run `./tools/release.sh X.Y.Z` to cut one.
 
 ### Added
 
+- System-wide default applications. *Settings → Applications* selects the
+  browser, mail client, terminal, file manager, archive manager, editor and
+  PDF/image/video viewer, and `edots/bin/apps.py` applies the choice to the
+  freedesktop MIME database (`xdg-mime`), `~/.config/environment.d`, a generated
+  fish file. Choices are stored as full entries in
+  `~/.config/quickshell/config/apps.json`, with the legacy `general.json`
+  strings kept in sync, so the Settings page and the CLI can never disagree.
+  New commands: `edots apps` (status/scan/list/set/unset/apply/detect/resolve),
+  `edots apps ui` (opens Settings → Applications, also Super+Shift+A),
+  `edots open`, `edots files`, `edots term` and `edots browse`. The existing
+  Super+E / Super+Return / Super+B binds now follow the configured apps instead
+  of hard-coded commands. The launcher's old `edots apps` alias became
+  `edots launcher`. Covered by `tools/test_apps.py`.
 - Hardware-aware config generator: `edots config generate` creates
   `theme.json`, `bar.json`, `clock.json`, `monitor.json`, `widgets.json`,
   `lockscreen.json`, `session.json`, `capture.json`, `nightlight.json`,

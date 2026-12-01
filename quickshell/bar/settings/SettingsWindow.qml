@@ -25,6 +25,12 @@ PanelWindow {
     function close(): void  { win.visible = false }
     function toggle(): void { win.visible ? win.close() : win.open() }
 
+    // Open the settings app directly on one page: edots apps → page.apps.
+    function openPage(name: string): void {
+        win.open()
+        app.openPage(name)
+    }
+
     onVisibleChanged: if (visible) { Settings.refresh(); card.forceActiveFocus() }
 
     // scrim
@@ -72,6 +78,7 @@ PanelWindow {
         Keys.onEscapePressed: win.close()
 
         SettingsApp {
+            id: app
             anchors.fill: parent
             anchors.margins: Theme.space.sm
         }

@@ -7,6 +7,25 @@ Singleton {
     id: root
 
     readonly property var schema: ({
+        // Default applications. Stored as full entries (desktop id, name,
+        // icon, Exec) so the picker can render a choice without scanning on
+        // every paint. The legacy general.json strings are kept in sync by
+        // edots/bin/apps.py, and the Applications page hides them.
+        apps: {
+            file: "apps.json",
+            label: "section.apps",
+            fields: {
+                browser:     { type: "map", default: {}, hidden: true },
+                mail:        { type: "map", default: {}, hidden: true },
+                terminal:    { type: "map", default: {}, hidden: true },
+                fileManager: { type: "map", default: {}, hidden: true },
+                archive:     { type: "map", default: {}, hidden: true },
+                editor:      { type: "map", default: {}, hidden: true },
+                pdfViewer:   { type: "map", default: {}, hidden: true },
+                imageViewer: { type: "map", default: {}, hidden: true },
+                videoPlayer: { type: "map", default: {}, hidden: true }
+            }
+        },
         general: {
             file: "general.json",
             label: "section.general",
@@ -16,9 +35,9 @@ Singleton {
                 autoStart:       { type: "bool", default: false, label: "Open dashboard on login" },
                 notifEnabled:    { type: "bool", default: true,  label: "Desktop notifications" },
                 weatherCity:     { type: "str",  default: "", label: "Weather city", desc: "Empty = auto-detect by IP" },
-                terminalCommand: { type: "str",  default: "ghostty", label: "Terminal" },
-                fileManager:     { type: "str",  default: "nautilus", label: "File manager" },
-                browser:         { type: "str",  default: "firefox", label: "Browser" }
+                terminalCommand: { type: "str",  default: "ghostty", label: "Terminal", hidden: true },
+                fileManager:     { type: "str",  default: "nautilus", label: "File manager", hidden: true },
+                browser:         { type: "str",  default: "firefox", label: "Browser", hidden: true }
             }
         },
         theme: {
@@ -380,6 +399,7 @@ Singleton {
         { name: "page.clock",      icon: "schedule",        group: "group.desktop",  cats: ["clock"] },
         { name: "page.nightlight", icon: "bedtime",         group: "group.desktop",  cats: ["nightlight"] },
         { name: "page.general",    icon: "tune",            group: "group.system",   cats: ["general"] },
+        { name: "page.apps",       icon: "apps",            group: "group.system",   cats: [] },
         { name: "page.session",    icon: "bedtime",         group: "group.system",   cats: ["session"] },
         { name: "page.lockscreen", icon: "lock",            group: "group.system",   cats: ["lockscreen"] },
         { name: "page.osd",        icon: "volume_up",       group: "group.system",   cats: ["osd"] },
