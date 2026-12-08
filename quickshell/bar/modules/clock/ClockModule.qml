@@ -1,6 +1,7 @@
 import "root:/theme"
 import "root:/shell"
 import "root:/services"
+import "root:/states"
 import "root:/modules/common"
 import Quickshell
 import QtQuick
@@ -59,12 +60,22 @@ BarModule {
                 font.letterSpacing: Theme.linear ? 0.7 : 0
             }
             Rectangle {
+                visible: !HolidayState.active
                 anchors.verticalCenter: parent.verticalCenter
                 width: Theme.linear ? 1 : 3
                 height: Theme.linear ? 12 : 3
                 radius: Theme.linear ? 0 : 1.5
                 color: Theme.linear ? ThemeLinear.accent
                      : Theme.settings.nothing ? ThemeNothing.red : Theme.color.outline
+            }
+            Text {
+                visible: HolidayState.active
+                anchors.verticalCenter: parent.verticalCenter
+                text: "❄"
+                color: HolidayState.accent
+                font.pixelSize: 11
+                font.weight: Font.DemiBold
+                opacity: 0.9
             }
             ThemedText {
                 anchors.verticalCenter: parent.verticalCenter
@@ -85,6 +96,14 @@ BarModule {
                 style: Theme.type.monoSmall
                 emphasized: true
                 horizontalAlignment: Text.AlignHCenter
+            }
+            Text {
+                visible: HolidayState.active
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: "❄"
+                color: HolidayState.accent
+                font.pixelSize: 9
+                opacity: 0.85
             }
         }
     }

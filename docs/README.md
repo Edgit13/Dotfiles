@@ -47,6 +47,10 @@ python3 -m http.server -d docs 8080
   `https://ekhub.pp.ua`. `assets/img/og.png` is a 1200x630 crop of `banner.png`
   — regenerate it when the banner changes. `<meta name="theme-color">` matches
   the page background.
+- Winter artwork lives in `brand/newyear/`. The site copies the seasonal
+  `nook-rice-newyear-banner.png`, `nook-rice-newyear-icon.png` and
+  `nook-logo-newyear.svg` into `assets/img/`; keep the base files in `brand/`
+  untouched so the normal identity can be restored later.
 - `404.html`, `robots.txt` and `sitemap.xml` are served as-is; nginx maps the
   404 with `error_page`, so add new pages to the sitemap by hand.
 
@@ -80,7 +84,38 @@ sudo nginx -t && sudo systemctl reload nginx
 ```
 
 It disables directory listing, hides dotfiles and the repo README, adds
-`nosniff`/frame/referrer headers and caches assets for a week.
+`nosniff`/frame/referrer headers and makes every file revalidate instead of
+being cached for a week.
+
+### Caching
+
+No filename in `docs/` changes when its content does (no build step, no hashed
+assets), so a long cache is unsafe: a deploy could show new HTML with an old
+`style.css` or an old image. `tools/deploy-docs.sh` copies the site to a
+temporary directory and runs `tools/version-docs.py`, which appends
+`?v=<content-hash>` to every local asset URL. A changed stylesheet, script or
+image therefore gets a new URL and bypasses both caches, while the working tree
+stays clean. Deploy with `make deploy`; copying `docs/` by hand skips that step.
+
+nginx also uses `expires -1` (`Cache-Control: no-cache`) for everything, so
+pages revalidate on every request; the browser still stores the file and the
+ETag turns that into a `304`, not a download.
+
+Cloudflare sits in front of nginx and has its own cache. `make deploy` purges
+the zone automatically when credentials are available:
+
+```sh
+mkdir -p ~/.config/edots
+printf '%s\n' 'EDOTS_CF_ZONE=<zone-id>' 'EDOTS_CF_TOKEN=<api-token>' \
+    > ~/.config/edots/cloudflare.env
+chmod 600 ~/.config/edots/cloudflare.env
+```
+
+Create the token with *Zone → Cache Purge → Purge* for `ekhub.pp.ua`; the zone
+id is on the domain's overview page. Without credentials the script prints a
+reminder and you can use *Caching → Configuration → Purge Everything* once.
+Purge once after installing the current nginx config, then a hard reload
+(`Ctrl+Shift+R`) is enough.
 
 Public access goes through a **Cloudflare Tunnel**, so the box opens no inbound
 ports and the home IP stays hidden; TLS terminates at Cloudflare. The tunnel

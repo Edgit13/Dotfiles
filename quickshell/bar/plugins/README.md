@@ -1,4 +1,4 @@
-# Edots plugins
+# 🧱 Edots plugins
 
 A plugin is a folder with a `plugin.json` manifest. It can add a **surface**
 panel (opened from the bar, Settings, a keybind or IPC) and/or a module in the

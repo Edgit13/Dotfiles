@@ -30,7 +30,7 @@ Singleton {
             file: "general.json",
             label: "section.general",
             fields: {
-                language:        { type: "enum", options: ["en","uk"], default: "en", label: "Language" },
+                language:        { type: "enum", options: ["en","uk","pl","de","es"], default: "en", label: "Language" },
                 userName:        { type: "str",  default: "", label: "Display name", desc: "Empty = system user" },
                 autoStart:       { type: "bool", default: false, label: "Open dashboard on login" },
                 notifEnabled:    { type: "bool", default: true,  label: "Desktop notifications" },
@@ -57,7 +57,8 @@ Singleton {
                 expressiveMotion: { type: "bool", default: true, label: "Expressive motion" },
                 reduceMotion:     { type: "bool", default: false, label: "Reduce motion" },
                 shadows:          { type: "bool", default: true,  label: "Shadows", desc: "Disable on weak GPUs (e.g. Intel UHD 620) if shadows flicker." },
-                animationSpeed:   { type: "num", min: 0.25, max: 3.0, step: 0.05, default: 1.0, label: "Animation speed", suffix: "×" }
+                animationSpeed:   { type: "num", min: 0.25, max: 3.0, step: 0.05, default: 1.0, label: "Animation speed", suffix: "×" },
+                holiday:          { type: "bool", default: true, label: "New Year trim", desc: "A small string of lights on the bar and a snowflake in the clock from 1 December to 7 January. Layout never changes." }
             }
         },
         bar: {

@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="screenshots/banner.png" alt="Nook — a MangoWM + Quickshell rice" width="100%">
+<img src="brand/newyear/nook-rice/nook-rice-newyear-banner.png" alt="Nook — a MangoWM + Quickshell rice" width="100%">
 
 <br>
 
-<img src="screenshots/icon.png" alt="Edots" width="96">
+<img src="brand/newyear/nook-rice/nook-rice-newyear-icon.png" alt="Edots" width="96">
 
 # Edots
 
@@ -66,6 +66,7 @@ Three designs — **Material 3 Expressive**, **Nothing** and **Linear** — one 
 | 🔐 **Polkit agent** | Privileged actions (`pkexec`, updates, mounting disks) ask for the password in an Edots dialog on the monitor you are using — the same Material 3 / Nothing card, <kbd>Enter</kbd> confirms, <kbd>Esc</kbd> cancels, a wrong password lets you retry. No `polkit-gnome` needed; the shell registers itself with polkitd. |
 | 🔊 **OSD** | Volume and brightness overlays on the active monitor. |
 | 🎮 **Game mode** | One switch turns off blur, animations and effects; the bar shows a pill while it is active. |
+| 🎄 **New Year trim** | From 1 December to 7 January the bar grows a tiny string of lights on its screen-facing edge and the clock separator becomes a snowflake. Material gets soft glowing bulbs, Nothing flat red-and-ink dots that blink like a glyph LED, Linear small square ticks inside the strip. It never changes layout, stops twinkling with Reduce motion or Game mode, and can be switched off in *Settings → Appearance → New Year trim*. |
 
 ### 🎚 Sound
 
@@ -281,6 +282,22 @@ edots pkg remove nook-toolbox
 Every action is idempotent and reversible: symlinks are unlinked, replaced files are
 moved to `~/.local/state/edots/` instead of deleted, and `--dry-run` / `--json` make it
 scriptable. See [docs/install.html](docs/install.html) for the full product table.
+
+### Edots Installer
+
+The companion app installer is a standalone Rust/egui app, so it does not depend on
+GTK, Qt or a browser. It handles **pacman**, **AUR**, **Flatpak** and the Edots
+products, follows the live `theme.json` / `colors.json` palette, and installs itself
+into the app launcher:
+
+```sh
+git clone https://github.com/Edgit13/edots-installer
+cd edots-installer && ./install.sh
+edots-installer
+```
+
+`./install.sh` puts `edots-installer` in `~/.local/bin`, adds a desktop entry and
+installs its icon. Try `--demo` for a simulated catalog that never touches the system.
 
 <br>
 
