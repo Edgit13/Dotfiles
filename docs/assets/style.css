@@ -576,6 +576,67 @@ section.no-rule { border-top: 0; }
 .product-foot .go { margin-left: auto; color: var(--card-accent, var(--accent)); }
 .product-card:hover .product-foot .go { color: var(--ink); }
 
+/* ── native apps ─────────────────────────────────────────────────── */
+.app-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 26px;
+}
+.app-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: linear-gradient(180deg, var(--panel), var(--bg-soft));
+    color: var(--ink);
+    transition: border-color 0.2s var(--ease), transform 0.25s var(--ease);
+}
+.app-card:hover { border-color: var(--line-strong); transform: translateY(-2px); color: var(--ink); }
+.app-shot {
+    display: block;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg-soft);
+}
+.app-shot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    display: block;
+    transition: transform 0.4s var(--ease-out);
+}
+.app-card:hover .app-shot img { transform: scale(1.015); }
+.app-copy {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 18px 20px 20px;
+}
+.app-copy .product-icon { flex: 0 0 auto; }
+.app-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.app-text b { font-size: 19px; font-weight: 600; letter-spacing: -0.02em; }
+.app-text > span { color: var(--muted); font-size: 14px; line-height: 1.5; }
+.app-tag {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--faint) !important;
+}
+.app-copy .go {
+    margin-left: auto;
+    flex: 0 0 auto;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    white-space: nowrap;
+}
+.app-card:hover .go { color: var(--ink); }
+
 .rail-nav { display: flex; align-items: center; gap: 8px; }
 .rail-btn {
     display: grid;
@@ -1168,7 +1229,7 @@ footer {
 }
 .foot-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1.3fr) repeat(4, minmax(0, 1fr));
     gap: 34px;
 }
 .foot-brand p { max-width: 34ch; margin: 14px 0 0; color: var(--muted); font-size: 14px; }
@@ -1242,6 +1303,7 @@ footer {
     .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 26px; }
     .section-head { flex-direction: column; align-items: flex-start; }
     .rail-track { grid-auto-columns: 84vw; }
+    .app-grid { grid-template-columns: 1fr; }
     .lab { grid-template-columns: 1fr; }
     .lab-walls { border-right: 0; border-bottom: 1px solid var(--line); }
     .swatch-grid { grid-template-columns: 1fr 1fr; }
@@ -1262,3 +1324,89 @@ footer {
     }
     .reveal { opacity: 1; transform: none; }
 }
+
+/* ── New Year trim (optional) ────────────────────────────────────── */
+:root {
+    --holiday-gold: #e8c9a0;
+    --holiday-red: #e01b24;
+    --holiday-ice: #9fd0ff;
+}
+
+body.holiday .topbar::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -1px 0;
+    height: 3px;
+    background:
+        radial-gradient(circle 1.5px at 8px 50%, var(--holiday-gold) 98%, transparent) 0 0 / 34px 100% repeat-x,
+        radial-gradient(circle 1.5px at 22px 50%, var(--holiday-red) 98%, transparent) 0 0 / 34px 100% repeat-x,
+        radial-gradient(circle 1.5px at 30px 50%, var(--holiday-ice) 98%, transparent) 0 0 / 68px 100% repeat-x;
+    opacity: 0.85;
+    filter: drop-shadow(0 0 3px rgba(232, 201, 160, 0.5));
+    animation: holiday-twinkle 3.8s var(--ease) infinite;
+    pointer-events: none;
+}
+@keyframes holiday-twinkle {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+}
+
+body.holiday .brand .brand-dot { color: var(--holiday-gold); }
+body.holiday .dot {
+    background: var(--holiday-gold);
+    box-shadow: 0 0 0 4px rgba(232, 201, 160, 0.14), 0 0 12px rgba(232, 201, 160, 0.45);
+}
+body.holiday h1 .grad {
+    background: linear-gradient(100deg, var(--ink) 10%, var(--holiday-gold) 52%, var(--holiday-ice) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+}
+body.holiday .eyebrow::after {
+    content: "❄ New Year";
+    padding: 2px 8px;
+    border: 1px solid rgba(232, 201, 160, 0.32);
+    border-radius: 999px;
+    color: var(--holiday-gold);
+    letter-spacing: 0.14em;
+}
+
+.holiday-toggle {
+    display: inline-grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    margin-left: 2px;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--faint);
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+    transition: color 0.18s var(--ease), border-color 0.18s var(--ease),
+        background 0.18s var(--ease), box-shadow 0.18s var(--ease);
+}
+.holiday-toggle:hover { color: var(--ink); border-color: var(--line-strong); }
+.holiday-toggle[aria-pressed="true"] {
+    color: #171006;
+    background: var(--holiday-gold);
+    border-color: var(--holiday-gold);
+    box-shadow: 0 0 14px rgba(232, 201, 160, 0.35);
+}
+
+.holiday-snow {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    display: none;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+body.holiday .holiday-snow { display: block; }
+
+@media (max-width: 760px) {
+    body.holiday .eyebrow::after { display: none; }
+}
+

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "Edots products",
-  "description": "Installable parts of the Edots ecosystem. Read by `edots pkg`; the website cards mirror this catalog.",
+  "description": "Installable parts of the Edots ecosystem. Read by `edots pkg`; the website product cards mirror this catalog, while the two standalone apps have their own pages.",
   "products": {
     "edots-desktop": {
       "name": "Edots Desktop",
