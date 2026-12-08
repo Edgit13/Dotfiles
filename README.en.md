@@ -9,7 +9,7 @@
 # Edots
 
 **Nook's MangoWM + Quickshell rice.**
-Material 3 Expressive and Nothing — two designs, one wallpaper palette.
+Material 3 Expressive, Nothing and Linear — three designs, one wallpaper palette.
 
 [![Wayland](https://img.shields.io/badge/Wayland-MangoWM-6B4EBA?style=flat-square&logo=wayland&logoColor=F4F1EA)](https://github.com/DreamMaoMao/mangowc)
 [![Quickshell](https://img.shields.io/badge/Shell-Quickshell-E01B24?style=flat-square)](https://quickshell.org)
@@ -47,7 +47,7 @@ wallpaper repaints the bar, GTK, terminals, Firefox, rofi and KDE.
 
 | | |
 |---|---|
-| 🎨 **Two designs** | Material 3 Expressive and Nothing, light and dark, switchable live. |
+| 🎨 **Three designs** | Material 3 Expressive, Nothing and Linear, light and dark, switchable live. |
 | 🧩 **Modular bar** | Full strip, compact pill or three floating islands, on any edge and per monitor. In Morph mode the panel grows out of the bar — from the clicked module, the pill itself, or each island capsule independently. |
 | 🔔 **Notifications** | Own daemon: popups, center, unread state, pin, snooze, per-app mute, search, filters, copy, clear-read and Do Not Disturb. |
 | 🪄 **Surfaces** | Launcher, wallpapers, clipboard, mixer, audio, display, Wi-Fi, media, power, updates, keybinds. |
@@ -63,6 +63,8 @@ wallpaper repaints the bar, GTK, terminals, Firefox, rofi and KDE.
 | 🔒 **Lock screen** | Quickshell + PAM, ken burns, parallax, power menu, lock-before-suspend, optional Face ID. |
 | 🌙 **Idle & session** | Lock, display-off and suspend timers written live to `swayidle`. |
 | 🧱 **Plugins** | Drop in a folder with `plugin.json` for a panel, a bar module, or both. |
+| 🎄 **New Year trim** | From 1 December to 7 January the bar gets a small string of lights and the clock separator becomes a snowflake. Layout never changes; switch it off in *Settings → Appearance*. |
+| 📦 **Edots Installer** | A standalone Rust/egui app for pacman, AUR, Flatpak and Edots products, themed like the shell. [Source](https://github.com/Edgit13/edots-installer). |
 | 🩺 **`edots` CLI** | Every surface plus `edots doctor` for a full health check. |
 
 ## Quick start

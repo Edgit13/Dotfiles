@@ -64,3 +64,12 @@ kdeglobals
 edots/edot-browser/build/
 edots/edot-browser/rust-adblock/target/
 edots/player/target/
+
+# ==========================================================================
+# Standalone repositories kept in the tree
+# ==========================================================================
+# Hidden AI workspace — local only, never part of this repository.
+edots/Bohrium/
+
+# The installer is its own repository (github.com/Edgit13/edots-installer).
+edots/edots-installer/

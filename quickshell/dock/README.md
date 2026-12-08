@@ -1,70 +1,77 @@
-# M3 Dock — a Material 3 dock for Quickshell
+# 🧷 Dock
 
-A standalone Quickshell dock (based on [ml4w-dock](https://github.com/mylinuxforwork/ml4w-dock)),
-restyled to Material 3 and wired into the `wallcolors.py` wallpaper pipeline.
-It is compositor-agnostic (MangoWM, Sway, Hyprland — plain Wayland
-layer-shell + foreign-toplevel, no compositor-specific APIs), shows on **all
-monitors**, and recolors live when the wallpaper changes.
+A Material 3 dock for the Edots shell, based on
+[ml4w-dock](https://github.com/mylinuxforwork/ml4w-dock). It recolours live with the wallpaper
+(it shares the bar's `Theme`) and uses plain Wayland layer-shell +
+foreign-toplevel, so it has no compositor-specific code.
 
-A `state` file in this directory controls visibility: `0` hides the dock,
-`1` shows it. The quickshell process keeps running while hidden and watches
-the file, so toggling is instant. `toggle-dock.sh` is the entry point: it
-starts the dock if it is not running, and flips the state file if it is.
-
-## Layout
+> **Where the code is.** The dock used to be a separate Quickshell process. It now lives
+> **inside the bar shell**, in [`../bar/dock/`](../bar/dock). This folder only keeps the
+> visibility `state` file and the `toggle-dock.sh` helper.
 
 ```
-~/Dotfiles/quickshell/dock/
-├── shell.qml            # entry point (qs -p)
-├── toggle-dock.sh       # start-if-not-running, otherwise flip state 0<->1
-├── state                # 1 = show, 0 = hide (created by toggle-dock.sh)
-├── README.md
-└── DockApp/
-    ├── DockLoader.qml        # lifecycle + IPC + state file, one dock per monitor
-    ├── DockClickCatcher.qml  # transparent surface: dismisses open menus on outside clicks
-    ├── DockWindow.qml        # layer-shell panel, pill, mask, context menu
-    ├── DockItem.qml          # app icon + M3 active indicator + tooltip
-    ├── DockLauncherButton.qml
-    ├── DockMenu.qml          # M3 context menu (8dp, state-layer rows)
-    ├── DockSettings.qml      # config singleton (~/.config/quickshell/config/dock.json)
-    ├── DockSettingsWindow.qml
-    ├── DockSwitch.qml        # M3 switch
-    ├── DockTheme.qml         # M3 color roles, watches the colors file
-    └── config.json           # documented defaults
+quickshell/
+├── bar/dock/
+│   ├── DockLoader.qml          # lifecycle, the `dock` IPC target, the state file
+│   ├── DockWindow.qml          # layer-shell panel, pill, input mask, context menu
+│   ├── DockItem.qml            # app icon + active indicator + tooltip
+│   ├── DockLauncherButton.qml  # opens the launcher
+│   ├── DockMenu.qml            # context menu
+│   ├── DockClickCatcher.qml    # dismisses open menus on outside clicks (one per monitor)
+│   ├── DockSettings.qml        # config singleton
+│   ├── DockSettingsWindow.qml  # settings dialog
+│   ├── DockSwitch.qml
+│   ├── DockTheme.qml           # colour roles, watches the colours file
+│   └── config.json             # documented defaults
+└── dock/
+    ├── state                   # 1 = show, 0 = hide
+    ├── toggle-dock.sh          # flips the state file
+    └── README.md
 ```
 
-## Start
+## Use
+
+The dock starts with the bar. Toggle it with <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd>
+(see `mango/binds.conf`), with `toggle-dock.sh`, or through IPC:
 
 ```sh
-qs -p ~/Dotfiles/quickshell/dock
+qs -p ~/.config/quickshell/bar/shell.qml ipc call dock <function>
 ```
 
-To start it with your compositor, add it to the autostart (MangoWM
-`~/.config/mango/autostart`, Sway `~/.config/sway/config`, Hyprland
-`exec-once`):
-
-```sh
-qs -p ~/Dotfiles/quickshell/dock
-```
-
-## IPC
-
-```sh
-qs -p ~/Dotfiles/quickshell/dock ipc call dock <function>
-```
-
-| Function | Description |
-| --- | --- |
+| Function | What it does |
+|---|---|
 | `toggle` / `enable` / `disable` | Show or hide the dock |
-| `autohideToggle` / `autohideOn` / `autohideOff` | Toggle autohide |
-| `reload` | Re-read `config.json` and the colors file |
+| `autohideToggle` / `autohideOn` / `autohideOff` | Autohide |
+| `reload` | Re-read the config and the colours file |
 | `settings` | Open the settings dialog |
-| `edit` | Open `config.json` in the configured editor |
+| `edit` | Open the config in the configured editor |
 
-## Colors (Material 3)
+The dock is drawn on the main monitor (`BarConfig.mainMonitor`, first screen as a fallback);
+a click-catcher runs on every monitor. Right-click an icon to pin or unpin it.
+
+> `toggle-dock.sh` and `DockLoader.qml` both expect the repository at
+> `~/Dotfiles` (`~/Dotfiles/quickshell/dock/state`).
+
 ## Config
 
-`~/.config/quickshell/config/dock.json` is created on first start and merged
-over the built-in defaults (`DockApp/config.json` documents every key). Only
-the values you want to change need to be there. The dock writes `enabled`,
-`autohide` and the pinned list back into it (right-click an icon → Pin to Dock).
+`~/.config/quickshell/config/dock.json` is created on first start and merged over the
+built-in defaults (`bar/dock/config.json` documents every key), so only the values you
+change need to be there. The dock writes `enabled`, `autohide` and the pinned list back into it.
+
+| Key | Default | Meaning |
+|---|---|---|
+| `dock.enabled` | `true` | Master switch |
+| `dock.autohide` | `false` | Hide when the pointer leaves (`hideDelay` ms) |
+| `dock.iconSize` | `28` | Icon size |
+| `dock.spacing` · `dock.marginBottom` | `8` · `8` | Gap between icons · distance from the screen edge |
+| `dock.reserveSpace` | `true` | Keep windows clear of the dock |
+| `dock.launcherButton` | `true` | Show the launcher button; `launcherCommand` runs on click |
+| `pill.radius` · `pill.padding` | `26` · `8` | Shape of the background pill |
+| `opacity.normal` | `0.92` | Pill opacity |
+| `apps.pinned` | `["firefox", "kitty"]` | Pinned applications |
+
+## Colours
+
+The dock shares the bar's `Theme`. `DockTheme.qml` is only a compatibility shim that keeps the
+old Material 3 role names, so the dock follows the active design (Material, Nothing or Linear)
+and repaints live whenever `wallcolors.py` rewrites `colors.json`.

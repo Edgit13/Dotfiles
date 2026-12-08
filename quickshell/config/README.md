@@ -1,4 +1,4 @@
-# Bar state
+# 🗄 Bar state
 
 Everything the bar persists lives in this folder. It is **per-machine state**,
 not part of the rice: the files are ignored by git and the installer creates
@@ -7,7 +7,7 @@ them from the detected hardware.
 ```
 ~/.config/quickshell/config/
 ├── general.json      language, terminal, file manager, browser
-├── theme.json        design, UI scale, motion, shadows
+├── theme.json        design, UI scale, motion, shadows, New Year trim
 ├── bar.json          bar style, modules, OSD, notifications, game mode
 ├── clock.json        locale/time format
 ├── monitor.json      process watchdog for the shell

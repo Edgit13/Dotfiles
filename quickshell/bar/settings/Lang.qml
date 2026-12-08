@@ -814,6 +814,8 @@ Singleton {
             "f.theme.shadows.label":           "Тіні",
             "f.theme.shadows.desc":            "Вимкни на слабких GPU (наприклад, Intel UHD 620), якщо тіні мерехтять.",
             "f.theme.animationSpeed.label":    "Швидкість анімацій",
+            "f.theme.holiday.label":           "Новорічний трим",
+            "f.theme.holiday.desc":            "Гірлянда на барі та сніжинка в годиннику з 1 грудня до 7 січня. Розкладка не змінюється.",
 
             "f.bar.position.label":            "Позиція",
             "f.bar.style.label":               "Стиль",
@@ -1202,7 +1204,57 @@ Singleton {
             "o.lockscreen.fillMode.stretch":     "Розтягнути",
             "o.lockscreen.passwordStyle.dots":   "Крапки",
             "o.lockscreen.passwordStyle.shapes": "Фігури",
-            "o.lockscreen.passwordStyle.text":   "Текст"
+            "o.lockscreen.passwordStyle.text":   "Текст",
+
+            // ───────── дашборд / редактор локскріна / пошук ─────────
+            "ui.dash.brightness": "Яскравість",
+            "ui.dash.disp.scanning": "Пошук дисплеїв…",
+            "ui.dash.disp.none": "Дисплеї не знайдено",
+            "ui.dash.disp.one": "{n} дисплей",
+            "ui.dash.disp.many": "{n} дисплеїв",
+            "ui.dash.disp.sources": "Вбудованих: {n} · DDC/CI: {m}",
+            "ui.dash.disp.ddcerr": "DDC/CI: частину моніторів не вдалося прочитати.",
+            "ui.dash.cpu": "Процесор",
+            "ui.dash.ram": "Пам'ять",
+            "ui.dash.disk": "Диск (/)",
+            "ui.dash.gib": "ГіБ",
+            "ui.dash.up.dh": "{d} д {h} год",
+            "ui.dash.up.hm": "{h} год {m} хв",
+            "ui.dash.up.m": "{m} хв",
+            "ui.dash.timer": "Таймер",
+            "ui.dash.timer.done": "Час вийшов",
+            "ui.dash.min": " хв",
+            "ui.dash.listening": "Слухаєте з",
+            "ui.dash.caught": "Усе опрацьовано",
+            "ui.dash.clearall": "Очистити все",
+            "ui.lyrics.loading": "Шукаю текст…",
+            "ui.lyrics.none": "Тексту для цього треку немає",
+            "ui.search.found": "{n} знайдено",
+            "ui.search.none": "Нічого не знайдено",
+            "ui.lw.clock": "Годинник",
+            "ui.lw.date": "Дата",
+            "ui.lw.weather": "Погода",
+            "ui.lw.media": "Зараз грає",
+            "ui.lw.notif": "Сповіщення",
+            "ui.lw.user": "Профіль / Face ID",
+            "ui.lw.password": "Пароль",
+            "ui.lw.power": "Живлення",
+            "ui.lw.show": "Показувати",
+            "ui.lw.shape": "Форма",
+            "ui.lw.shapecolor": "Колір форми",
+            "ui.lw.size": "Розмір",
+            "ui.lw.reset": "Скинути віджет",
+            "ui.lw.resetall": "Скинути все",
+            "ui.lw.desk.hint": "Тягни віджети де завгодно  ·  Esc — готово",
+            "ui.lw.desk.title": "Локскрін",
+            "ui.lw.desk.done": "Готово",
+            "ui.lw.edit.hint": "Тягни елементи прямо на прев'ю. Вибери віджет нижче, щоб змінити форму, колір і розмір.",
+            "ui.lw.edit.full": "Редагувати на весь екран",
+            "o.general.language.pl": "Polski",
+            "o.general.language.de": "Deutsch",
+            "o.general.language.es": "Español",
+            "o.general.language.uk": "Українська",
+            "o.general.language.en": "English"
         },
 
         en: {
@@ -1900,12 +1952,64 @@ Singleton {
 
             // назви мов — рідними мовами в обох словниках
             "o.general.language.uk": "Українська",
-            "o.general.language.en": "English"
+            "o.general.language.en": "English",
+
+            // ───────── dashboard / lock editor / search ─────────
+            "ui.dash.brightness": "Brightness",
+            "ui.dash.disp.scanning": "Searching for displays…",
+            "ui.dash.disp.none": "No displays found",
+            "ui.dash.disp.one": "{n} display",
+            "ui.dash.disp.many": "{n} displays",
+            "ui.dash.disp.sources": "Built-in: {n} · DDC/CI: {m}",
+            "ui.dash.disp.ddcerr": "DDC/CI: some monitors could not be read.",
+            "ui.dash.cpu": "CPU",
+            "ui.dash.ram": "Memory",
+            "ui.dash.disk": "Disk (/)",
+            "ui.dash.gib": "GiB",
+            "ui.dash.up.dh": "{d}d {h}h",
+            "ui.dash.up.hm": "{h}h {m}m",
+            "ui.dash.up.m": "{m}m",
+            "ui.dash.timer": "Timer",
+            "ui.dash.timer.done": "Time's up",
+            "ui.dash.min": " min",
+            "ui.dash.listening": "Listening from",
+            "ui.dash.caught": "You're all caught up",
+            "ui.dash.clearall": "Clear All",
+            "ui.lyrics.loading": "Looking for lyrics…",
+            "ui.lyrics.none": "No lyrics for this track",
+            "ui.search.found": "{n} found",
+            "ui.search.none": "No settings found",
+            "ui.lw.clock": "Clock",
+            "ui.lw.date": "Date",
+            "ui.lw.weather": "Weather",
+            "ui.lw.media": "Now playing",
+            "ui.lw.notif": "Notifications",
+            "ui.lw.user": "Profile / Face ID",
+            "ui.lw.password": "Password",
+            "ui.lw.power": "Power",
+            "ui.lw.show": "Show",
+            "ui.lw.shape": "Shape",
+            "ui.lw.shapecolor": "Shape color",
+            "ui.lw.size": "Size",
+            "ui.lw.reset": "Reset widget",
+            "ui.lw.resetall": "Reset all",
+            "ui.lw.desk.hint": "Drag widgets anywhere  ·  Esc to finish",
+            "ui.lw.desk.title": "Lock screen",
+            "ui.lw.desk.done": "Done",
+            "ui.lw.edit.hint": "Drag elements right on the preview. Pick a widget below to change its shape, colour and size.",
+            "ui.lw.edit.full": "Edit on full screen",
+            "o.general.language.pl": "Polski",
+            "o.general.language.de": "Deutsch",
+            "o.general.language.es": "Español"
         }
     })
 
+    // додаткові мови — окремі файли LangPl/De/Es/Fr (partial: чого немає → en)
+    readonly property var extra: ({ pl: LangPl.strings, de: LangDe.strings, es: LangEs.strings })
+    function _dict(l) { return strings[l] || extra[l] }
+
     function t(key) {
-        const c = strings[current]
+        const c = _dict(current)
         if (c && c[key] !== undefined) return c[key]
         const e = strings.en[key]
         return e !== undefined ? e : key
@@ -1913,7 +2017,7 @@ Singleton {
     function tn(key, n) { return t(key).replace("{n}", n) }
 
     function _lookup(k) {
-        const c = strings[current]
+        const c = _dict(current)
         if (c && c[k] !== undefined) return c[k]
         const e = strings.en[k]
         return e !== undefined ? e : undefined
