@@ -324,4 +324,121 @@
             });
         }
     }
+
+    /* ── New Year trim ───────────────────────────────────────── */
+    (() => {
+        const KEY = "edots-holiday";
+        const season = () => {
+            const now = new Date();
+            const month = now.getMonth();
+            const day = now.getDate();
+            return (month === 11 && day >= 1) || (month === 0 && day <= 7);
+        };
+
+        let saved = null;
+        try { saved = localStorage.getItem(KEY); } catch { /* storage may be blocked */ }
+        let on = saved === "on" || (saved !== "off" && season());
+
+        const nav = document.querySelector(".nav");
+        if (!nav) return;
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "holiday-toggle";
+        button.textContent = "❄";
+        button.title = "New Year trim";
+        button.setAttribute("aria-label", "New Year trim");
+        const github = nav.querySelector(".nav-github");
+        nav.insertBefore(button, github || null);
+
+        // The canvas is created once and reused; snow itself only runs while on.
+        const canvas = document.createElement("canvas");
+        canvas.className = "holiday-snow";
+        canvas.setAttribute("aria-hidden", "true");
+        document.body.append(canvas);
+        const ctx = canvas.getContext("2d");
+
+        let flakes = [];
+        let frame = 0;
+        let last = 0;
+        let width = 0;
+        let height = 0;
+
+        const populate = () => {
+            const count = Math.max(18, Math.min(70, Math.round(width / 28)));
+            flakes = Array.from({ length: count }, () => ({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                r: 0.7 + Math.random() * 1.7,
+                vy: 0.18 + Math.random() * 0.42,
+                vx: -0.12 + Math.random() * 0.24,
+                a: 0.25 + Math.random() * 0.45,
+                p: Math.random() * Math.PI * 2
+            }));
+        };
+
+        const resize = () => {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = Math.round(width * dpr);
+            canvas.height = Math.round(height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            populate();
+        };
+
+        const step = (time) => {
+            if (!on) return;
+            const dt = Math.min(50, time - last || 16);
+            last = time;
+            ctx.clearRect(0, 0, width, height);
+            for (const f of flakes) {
+                f.p += dt / 900;
+                f.y += f.vy * dt / 16;
+                f.x += (f.vx + Math.sin(f.p) * 0.22) * dt / 16;
+                if (f.y - f.r > height) { f.y = -f.r * 2; f.x = Math.random() * width; }
+                if (f.x < -4) f.x = width + 4;
+                if (f.x > width + 4) f.x = -4;
+                ctx.globalAlpha = f.a * (0.75 + Math.sin(f.p * 2) * 0.25);
+                ctx.beginPath();
+                ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                ctx.fillStyle = "#f4f1ea";
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+            frame = requestAnimationFrame(step);
+        };
+
+        const start = () => {
+            if (reduce || frame) return;
+            resize();
+            last = 0;
+            frame = requestAnimationFrame(step);
+        };
+        const stop = () => {
+            cancelAnimationFrame(frame);
+            frame = 0;
+            ctx.clearRect(0, 0, width, height);
+        };
+
+        const apply = () => {
+            document.body.classList.toggle("holiday", on);
+            button.setAttribute("aria-pressed", String(on));
+            if (on) start(); else stop();
+        };
+
+        button.addEventListener("click", () => {
+            on = !on;
+            try { localStorage.setItem(KEY, on ? "on" : "off"); } catch { /* ignore */ }
+            apply();
+        });
+
+        document.addEventListener("visibilitychange", () => {
+            if (document.hidden) stop();
+            else if (on) start();
+        });
+        window.addEventListener("resize", () => { if (on) resize(); }, { passive: true });
+
+        apply();
+    })();
 })();

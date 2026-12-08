@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edots Files — Edots</title>
+<meta name="description" content="Edots Files: a fast, theme-aware file manager for the Edots desktop. Rust + egui, no GTK or Qt, and it follows the shell palette live.">
+<link rel="canonical" href="https://ekhub.pp.ua/products/edots-fm.html">
+<meta name="theme-color" content="#07080a">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Edots">
+<meta property="og:title" content="Edots Files — Edots">
+<meta property="og:description" content="A native file manager that speaks Material 3, Nothing and Linear. Tabs, thumbnails and a live palette from the running shell.">
+<meta property="og:url" content="https://ekhub.pp.ua/products/edots-fm.html">
+<meta property="og:image" content="https://ekhub.pp.ua/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/img/icon.png">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body style="--product-accent:#e8c9a0">
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><img src="../assets/img/logo.svg" alt=""><span>Edots<span class="brand-dot">.</span></span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">≡</button>
+    <nav class="nav" id="site-nav">
+      <a href="../index.html#products" aria-current="page">Products</a>
+      <a href="../index.html#apps">Apps</a>
+      <a href="../index.html#design">Design</a>
+      <a href="../index.html#palette">Palette</a>
+      <a href="../install.html">Install</a>
+      <a href="../themes.html">Themes</a>
+      <a class="nav-github" href="https://github.com/Edgit13/Dotfiles">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <div class="wrap" style="padding-top:34px">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../index.html">Edots</a><span>/</span>
+      <a href="../index.html#apps">Apps</a><span>/</span>
+      <span>Edots Files</span>
+    </nav>
+  </div>
+
+  <header class="product-hero">
+    <div class="wrap product-hero-grid">
+      <div>
+        <span class="product-icon-lg"><img src="../assets/img/products/files.svg" alt=""></span>
+        <span class="kicker">App · MIT</span>
+        <h1>Edots Files</h1>
+        <p class="lede">A fast, native file manager that follows the shell.
+          <strong>Rust + egui</strong>, no GTK or Qt, and no second design system — the
+          <strong>Material</strong>, <strong>Nothing</strong> and <strong>Linear</strong> palettes
+          arrive live from the running desktop.</p>
+        <div class="badges">
+          <span class="badge accent">App</span>
+          <span class="badge">v0.1.0</span>
+          <span class="badge">MIT</span>
+          <span class="badge">Rust + egui</span>
+        </div>
+        <div class="product-actions">
+          <a class="btn btn-primary" href="#install">Install <span class="arrow">→</span></a>
+          <a class="btn" href="https://github.com/Edgit13/edots-fm">Source ↗</a>
+          <a class="btn btn-ghost" href="edots-installer.html">Edots Installer</a>
+        </div>
+      </div>
+      <div class="install-box">
+        <h4>Install from source</h4>
+        <pre><code><span class="p">$</span> <span class="k">git</span> clone https://github.com/Edgit13/edots-fm
+<span class="p">$</span> <span class="k">cd</span> edots-fm
+<span class="p">$</span> ./install.sh</code></pre>
+        <p style="margin:14px 0 0;color:var(--muted);font-size:13px">
+          Builds the release binary and installs it to <code>~/.local/bin</code>, with a desktop
+          entry and icon. Works with or without Edots.
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <section>
+    <div class="wrap">
+      <figure>
+        <a class="frame" href="../assets/img/apps/files.png">
+          <img src="../assets/img/apps/files.png" alt="Edots Files showing the Wallpapers folder with thumbnails" loading="lazy">
+        </a>
+        <figcaption class="fig-cap">The Wallpapers folder in Linear — places, tabs and thumbnails, no GTK chrome.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <span class="kicker">What you get</span>
+      <h2 style="font-size:34px">A file manager<br>that belongs here.</h2>
+      <div class="feature-list" style="margin-top:26px">
+        <div class="feature-row">
+          <span class="idx">01</span>
+          <h4>Follows the shell</h4>
+          <p>Reads <code>theme.json</code>, <code>colors.json</code> and
+             <code>colors-linear.json</code> once a second, then cross-fades design, mode, scale and
+             animation speed. Change the theme in the bar; the window follows.</p>
+        </div>
+        <div class="feature-row">
+          <span class="idx">02</span>
+          <h4>Tabs and places</h4>
+          <p>A places sidebar, back/forward/up history, in-folder search, hidden files and
+             list/details/grid views. Middle-click a folder or place to open a new tab.</p>
+        </div>
+        <div class="feature-row">
+          <span class="idx">03</span>
+          <h4>Real thumbnails</h4>
+          <p>PNG, JPEG, WebP and GIF previews decode off the UI thread, so a folder of wallpapers
+             stays responsive while the grid fills in.</p>
+        </div>
+        <div class="feature-row">
+          <span class="idx">04</span>
+          <h4>Keyboard first</h4>
+          <p>Address bar, search, tabs, copy/cut/paste, trash, permanent delete, rename, new folder
+             and history — all on familiar shortcuts.</p>
+        </div>
+        <div class="feature-row">
+          <span class="idx">05</span>
+          <h4>One window</h4>
+          <p>Paths forward over a Unix socket, so <code>edots-fm ~/Pictures</code> opens a tab in the
+             running window instead of starting a second one.</p>
+        </div>
+        <div class="feature-row">
+          <span class="idx">06</span>
+          <h4>Standalone too</h4>
+          <p>Auto, Edots or Standalone theme sources. Without the shell it keeps its own design,
+             accent and corner-radius settings in <code>~/.config/edots-fm</code>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <div class="install-grid">
+        <div>
+          <span class="kicker">Install</span>
+          <h2 style="font-size:34px">Clone, build,<br>open a folder.</h2>
+          <p class="sub" style="margin-top:14px">A normal Cargo project. The script builds the release
+            binary and places it in the user prefix; no root is needed.</p>
+          <pre><code><span class="p">$</span> <span class="k">git</span> clone https://github.com/Edgit13/edots-fm
+<span class="p">$</span> <span class="k">cd</span> edots-fm
+<span class="p">$</span> ./install.sh
+
+<span class="c"># or run it straight from the tree</span>
+<span class="p">$</span> <span class="k">cargo</span> run --release -- ~/Pictures</code></pre>
+          <div class="note" style="margin-top:18px">
+            <strong>Also on the launcher.</strong> <code>./install.sh</code> writes
+            <code>edots-fm.desktop</code> and the icon, so the app appears with the rest of the
+            Edots tools after the next application scan.
+          </div>
+        </div>
+        <div>
+          <h3 style="font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)">Requirements</h3>
+          <table>
+            <tr><th>Item</th><th>Value</th></tr>
+            <tr><td>System</td><td>Wayland or X11</td></tr>
+            <tr><td>Toolchain</td><td>Rust stable, 2021 edition</td></tr>
+            <tr><td>Runtime</td><td><code>xdg-open</code> for “open with”</td></tr>
+            <tr><td>Optional</td><td>Google Sans Flex, IBM Plex Sans, JetBrains Mono</td></tr>
+            <tr><td>Target</td><td><code>~/.local/bin/edots-fm</code></td></tr>
+          </table>
+          <div class="note" style="margin-top:18px">
+            <strong>No Qt, no GTK.</strong> The whole window is egui, so the app starts without a
+            toolkit theme engine — and without pulling one in.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="license-box">
+        <p><b>MIT licensed.</b> Standalone repository, part of the Edots desktop family.</p>
+        <a class="btn" href="https://github.com/Edgit13/edots-fm/blob/main/LICENSE">Read the licence</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="no-rule">
+    <div class="wrap">
+      <h2 style="font-size:26px;margin-bottom:18px">More from Edots</h2>
+      <div class="related">
+        <a href="edots-installer.html"><img src="../assets/img/products/installer.svg" alt=""><span><b>Edots Installer</b><span>App · MIT</span></span></a>
+        <a href="edots-desktop.html"><img src="../assets/img/products/edots.svg" alt=""><span><b>Edots Desktop</b><span>Desktop · MIT</span></span></a>
+        <a href="nook-toolbox.html"><img src="../assets/img/products/toolbox.svg" alt=""><span><b>Nook Toolbox</b><span>Utilities · MIT</span></span></a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="../index.html"><img src="../assets/img/logo.svg" alt=""><span>Edots<span class="brand-dot">.</span></span></a>
+        <p>A Wayland desktop by Nook. One Quickshell process, three design languages, and a
+           palette that starts with your wallpaper.</p>
+      </div>
+      <div class="foot-col">
+        <h4>Products</h4>
+        <a href="edots-desktop.html">Edots Desktop</a>
+        <a href="nook-wallpapers.html">Nook Wallpapers</a>
+        <a href="nook-toolbox.html">Nook Toolbox</a>
+        <a href="edots-plugins.html">Edots Plugins</a>
+      </div>
+      <div class="foot-col">
+        <h4>Apps</h4>
+        <a href="edots-installer.html">Edots Installer</a>
+        <a href="edots-fm.html">Edots Files</a>
+      </div>
+      <div class="foot-col">
+        <h4>Docs</h4>
+        <a href="../install.html">Install</a>
+        <a href="../themes.html">Themes</a>
+        <a href="../keybinds.html">Keybinds</a>
+        <a href="../plugins.html">Plugins</a>
+      </div>
+      <div class="foot-col">
+        <h4>Elsewhere</h4>
+        <a href="https://github.com/Edgit13/Dotfiles">GitHub</a>
+        <a href="https://github.com/Edgit13/edots-fm">Files source</a>
+        <a href="https://quickshell.org">Quickshell</a>
+        <a href="https://github.com/Edgit13/Rice-Wallpapers">Wallpapers</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Nook · MIT code · CC BY 4.0 wallpapers</span>
+      <span>Built with MangoWM + Quickshell</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/app.js" defer></script>
+
+</body>
+</html>

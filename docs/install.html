@@ -30,6 +30,7 @@
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">≡</button>
     <nav class="nav" id="site-nav">
       <a href="index.html#products">Products</a>
+      <a href="index.html#apps">Apps</a>
       <a href="index.html#design">Design</a>
       <a href="index.html#palette">Palette</a>
       <a href="install.html" aria-current="page">Install</a>
@@ -202,6 +203,28 @@ edots pkg remove nook-toolbox  # symlinks unlinked, copies moved to state</code>
 
   <section>
     <div class="wrap">
+      <h2>Apps</h2>
+      <div class="prose">
+        <p>Two native companions live in their own repositories and install with their own script.
+          Both are Rust + egui, and both read the shell theme, so they match the desktop without a
+          restart.</p>
+        <table>
+          <tr><th>App</th><th>What it does</th><th>Install</th></tr>
+          <tr><td><a href="products/edots-installer.html">Edots Installer</a></td>
+              <td>pacman, AUR, Flatpak and the Edots products in one window</td>
+              <td><code>./install.sh</code></td></tr>
+          <tr><td><a href="products/edots-fm.html">Edots Files</a></td>
+              <td>File manager with tabs, thumbnails and a live palette</td>
+              <td><code>./install.sh</code></td></tr>
+        </table>
+        <p>Each script adds a desktop entry and an icon, so the app appears in the launcher after
+          the next application scan. Both work standalone, without the Edots session.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
       <h2>NixOS</h2>
       <div class="prose">
         <p>The <code>nix/</code> folder has modules for NixOS plus home-manager, including the
@@ -228,6 +251,11 @@ edots pkg remove nook-toolbox  # symlinks unlinked, copies moved to state</code>
         <a href="products/nook-wallpapers.html">Nook Wallpapers</a>
         <a href="products/nook-toolbox.html">Nook Toolbox</a>
         <a href="products/edots-plugins.html">Edots Plugins</a>
+      </div>
+      <div class="foot-col">
+        <h4>Apps</h4>
+        <a href="products/edots-installer.html">Edots Installer</a>
+        <a href="products/edots-fm.html">Edots Files</a>
       </div>
       <div class="foot-col">
         <h4>Docs</h4>

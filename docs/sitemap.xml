@@ -31,6 +31,16 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://ekhub.pp.ua/products/edots-installer.html</loc>
+    <lastmod>2026-12-08</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ekhub.pp.ua/products/edots-fm.html</loc>
+    <lastmod>2026-12-08</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://ekhub.pp.ua/keybinds.html</loc>
     <lastmod>2026-11-27</lastmod>
     <priority>0.6</priority>

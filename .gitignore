@@ -70,6 +70,3 @@ edots/player/target/
 # ==========================================================================
 # Hidden AI workspace — local only, never part of this repository.
 edots/Bohrium/
-
-# The installer is its own repository (github.com/Edgit13/edots-installer).
-edots/edots-installer/

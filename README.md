@@ -265,7 +265,7 @@ manager. The catalog is `edots/products.json`; installed state lives in
 
 | Product | What it is | Licence |
 |---|---|---|
-| **Edots Desktop** | shell, dashboard, lock screen, installer and palette engine | MIT |
+| **Edots Desktop** | shell, dashboard, lock screen and palette engine | MIT |
 | **Nook Wallpapers** | wallpaper collection and the colour index | CC BY 4.0 |
 | **Nook Toolbox** | `upkg`, `utimer` and the task manager | MIT |
 | **Edots Plugins** | plugin SDK with the World Clock example | MIT |
@@ -298,6 +298,21 @@ edots-installer
 
 `./install.sh` puts `edots-installer` in `~/.local/bin`, adds a desktop entry and
 installs its icon. Try `--demo` for a simulated catalog that never touches the system.
+
+### Edots Files
+
+A native file manager built with Rust and egui: tabs, a places sidebar, thumbnails and
+single-instance paths, with no GTK or Qt. It reads the same `theme.json` and colour
+files as the bar, so Material, Nothing and Linear follow the shell live.
+
+```sh
+git clone https://github.com/Edgit13/edots-fm
+cd edots-fm && ./install.sh
+edots-fm ~/Pictures
+```
+
+`./install.sh` installs the binary, a desktop entry and an icon. Without Edots it
+still runs standalone, with its own design and accent settings.
 
 <br>
 
