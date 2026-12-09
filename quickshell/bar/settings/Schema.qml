@@ -58,7 +58,7 @@ Singleton {
                 reduceMotion:     { type: "bool", default: false, label: "Reduce motion" },
                 shadows:          { type: "bool", default: true,  label: "Shadows", desc: "Disable on weak GPUs (e.g. Intel UHD 620) if shadows flicker." },
                 animationSpeed:   { type: "num", min: 0.25, max: 3.0, step: 0.05, default: 1.0, label: "Animation speed", suffix: "×" },
-                holiday:          { type: "bool", default: true, label: "New Year trim", desc: "A small string of lights on the bar and a snowflake in the clock from 1 December to 7 January. Layout never changes." }
+                holiday:          { type: "bool", default: true, label: "New Year trim", desc: "A snowflake in the clock from 1 December to 7 January. Layout never changes." }
             }
         },
         bar: {
