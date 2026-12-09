@@ -83,7 +83,7 @@ python3 -m http.server -d docs 8080
   from `screenshots/installer.png` and `screenshots/edots-fm.png`.
 - **New Year trim.** The switch lives in Settings → New Year trim. `app.js`
   draws a light snowfall (a few flakes are six-spoke stars) and `style.css`
-  adds a thin garland under the sidebar wordmark, a quiet glint
+  adds a thin garland under the top bar and the sidebar wordmark, a quiet glint
   on every section rule, a frosted top edge on screenshots, and a warmer hero
   word. It switches on by itself between 1 December and 7 January and respects
   `prefers-reduced-motion`. A narrower Christmas window (24–25 December and
