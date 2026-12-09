@@ -1332,20 +1332,6 @@ footer {
     --holiday-ice: #9fd0ff;
 }
 
-body.holiday .topbar::after {
-    content: "";
-    position: absolute;
-    inset: auto 0 -1px 0;
-    height: 2px;
-    background:
-        radial-gradient(circle 1.2px at 8px 50%, var(--holiday-gold) 98%, transparent) 0 0 / 42px 100% repeat-x,
-        radial-gradient(circle 1.2px at 26px 50%, var(--holiday-red) 98%, transparent) 0 0 / 42px 100% repeat-x,
-        radial-gradient(circle 1.2px at 34px 50%, var(--holiday-ice) 98%, transparent) 0 0 / 84px 100% repeat-x;
-    opacity: 0.55;
-    filter: drop-shadow(0 0 2px rgba(232, 201, 160, 0.3));
-    animation: holiday-twinkle 5.6s var(--ease) infinite;
-    pointer-events: none;
-}
 @keyframes holiday-twinkle {
     0%, 100% { opacity: 0.4; }
     50% { opacity: 0.85; }
