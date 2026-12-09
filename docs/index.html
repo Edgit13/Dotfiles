@@ -20,6 +20,7 @@
 <meta name="twitter:description" content="One Quickshell desktop for MangoWM. Three design languages, a palette distilled from your wallpaper, four products under one package manager.">
 <meta name="twitter:image" content="https://ekhub.pp.ua/assets/img/og.png">
 <link rel="icon" href="assets/img/icon.png">
+<script src="assets/prefs.js"></script>
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -45,23 +46,23 @@
   <div class="hero wrap">
     <div class="hero-grid">
       <div class="hero-copy">
-        <span class="eyebrow"><span class="dot"></span> Nook · MangoWM + Quickshell</span>
-        <h1>A desktop that looks like a <span class="grad">system</span>.</h1>
-        <p class="lede">
+        <span class="eyebrow" data-i18n="hero.eyebrow" data-i18n-html><span class="dot"></span> Nook · MangoWM + Quickshell</span>
+        <h1 data-i18n="hero.title" data-i18n-html>A desktop that looks like a <span class="grad">system</span>.</h1>
+        <p class="lede" data-i18n="hero.lede" data-i18n-html>
           One Quickshell process, three design languages and a palette distilled from your
           wallpaper. <strong>Edots</strong> replaces the usual waybar + mako + fuzzel + swaylock
           stack with a single, coherent shell.
         </p>
         <div class="actions">
-          <a class="btn btn-primary" href="install.html">Install Edots <span class="arrow">→</span></a>
-          <a class="btn" href="#products">Browse products</a>
-          <a class="btn btn-ghost" href="https://github.com/Edgit13/Dotfiles">Source ↗</a>
+          <a class="btn btn-primary" href="install.html" data-i18n="hero.install" data-i18n-html>Install Edots <span class="arrow">→</span></a>
+          <a class="btn" href="#products" data-i18n="hero.products">Browse products</a>
+          <a class="btn btn-ghost" href="https://github.com/Edgit13/Dotfiles" data-i18n="hero.source">Source ↗</a>
         </div>
         <div class="stats">
-          <div class="stat"><b>03</b><span>design languages</span></div>
-          <div class="stat"><b>04</b><span>products</span></div>
-          <div class="stat"><b>02</b><span>native apps</span></div>
-          <div class="stat"><b>MIT</b><span>code licence</span></div>
+          <div class="stat"><b>03</b><span data-i18n="stat.designs">design languages</span></div>
+          <div class="stat"><b>04</b><span data-i18n="stat.products">products</span></div>
+          <div class="stat"><b>02</b><span data-i18n="stat.apps">native apps</span></div>
+          <div class="stat"><b>MIT</b><span data-i18n="stat.licence">code licence</span></div>
         </div>
       </div>
 
@@ -124,9 +125,9 @@
     <div class="wrap">
       <div class="section-head">
         <div>
-          <span class="kicker">Products</span>
-          <h2>Four products,<br>one ecosystem.</h2>
-          <p class="sub">Edots is not one folder. The desktop, the wallpapers, the small tools and the
+          <span class="kicker" data-i18n="products.kicker">Products</span>
+          <h2 data-i18n="products.title" data-i18n-html>Four products,<br>one ecosystem.</h2>
+          <p class="sub" data-i18n="products.sub" data-i18n-html>Edots is not one folder. The desktop, the wallpapers, the small tools and the
             plugin SDK install, update and verify independently — with <code>edots pkg</code>.</p>
         </div>
         <div class="rail-nav">
@@ -222,12 +223,12 @@
     <div class="wrap">
       <div class="section-head">
         <div>
-          <span class="kicker">Apps</span>
-          <h2>Native companions,<br>same palette.</h2>
-          <p class="sub">Two standalone Rust + egui apps that run without Edots — but read its
+          <span class="kicker" data-i18n="apps.kicker">Apps</span>
+          <h2 data-i18n="apps.title" data-i18n-html>Native companions,<br>same palette.</h2>
+          <p class="sub" data-i18n="apps.sub" data-i18n-html>Two standalone Rust + egui apps that run without Edots — but read its
             <code>theme.json</code> and colour files, so the desktop and its tools stay one system.</p>
         </div>
-        <a class="btn btn-ghost" href="products/edots-installer.html">Open the apps <span class="arrow">→</span></a>
+        <a class="btn btn-ghost" href="products/edots-installer.html" data-i18n="apps.open" data-i18n-html>Open the apps <span class="arrow">→</span></a>
       </div>
 
       <div class="app-grid">
@@ -264,9 +265,9 @@
     <div class="wrap">
       <div class="section-head">
         <div>
-          <span class="kicker">Design</span>
-          <h2>Three languages,<br>one set of widgets.</h2>
-          <p class="sub">Switch in Settings or with <code>edots theme toggleDesign</code>. The widgets,
+          <span class="kicker" data-i18n="design.kicker">Design</span>
+          <h2 data-i18n="design.title" data-i18n-html>Three languages,<br>one set of widgets.</h2>
+          <p class="sub" data-i18n="design.sub" data-i18n-html>Switch in Settings or with <code>edots theme toggleDesign</code>. The widgets,
             keybinds and colour pipeline stay identical; shapes, type and accents change.</p>
         </div>
       </div>
@@ -320,12 +321,12 @@
     <div class="wrap">
       <div class="section-head">
         <div>
-          <span class="kicker">Palette</span>
-          <h2>A colour scheme,<br>not a colour.</h2>
-          <p class="sub">The native engine samples the wallpaper, builds a full semantic scheme and
+          <span class="kicker" data-i18n="palette.kicker">Palette</span>
+          <h2 data-i18n="palette.title" data-i18n-html>A colour scheme,<br>not a colour.</h2>
+          <p class="sub" data-i18n="palette.sub" data-i18n-html>The native engine samples the wallpaper, builds a full semantic scheme and
             labels every hue with an association. Pick a mood — the swatches are real engine output.</p>
         </div>
-        <a class="btn btn-ghost" href="themes.html">How it works <span class="arrow">→</span></a>
+        <a class="btn btn-ghost" href="themes.html" data-i18n="palette.more" data-i18n-html>How it works <span class="arrow">→</span></a>
       </div>
 
       <div class="lab" data-lab>
@@ -359,9 +360,9 @@
     <div class="wrap">
       <div class="section-head">
         <div>
-          <span class="kicker">Surfaces</span>
-          <h2>One shell,<br>no stitching.</h2>
-          <p class="sub">Everything is one Quickshell process. Surfaces grow out of the bar in morph
+          <span class="kicker" data-i18n="surfaces.kicker">Surfaces</span>
+          <h2 data-i18n="surfaces.title" data-i18n-html>One shell,<br>no stitching.</h2>
+          <p class="sub" data-i18n="surfaces.sub" data-i18n-html>Everything is one Quickshell process. Surfaces grow out of the bar in morph
             mode or open as floating cards in window mode.</p>
         </div>
       </div>
@@ -401,8 +402,8 @@
 
   <section>
     <div class="wrap">
-      <h2 style="margin-bottom:12px">What is inside</h2>
-      <p class="sub">The parts you would otherwise assemble from five different projects.</p>
+      <h2 style="margin-bottom:12px" data-i18n="inside.title">What is inside</h2>
+      <p class="sub" data-i18n="inside.sub">The parts you would otherwise assemble from five different projects.</p>
 
       <div class="grid" style="margin-top:28px">
         <div class="card"><span class="num">01</span><span class="tag lav">Bar</span><h4>Modular bar</h4>
@@ -440,15 +441,15 @@
     <div class="wrap">
       <div class="install-grid">
         <div>
-          <span class="kicker">Install</span>
-          <h2>From clone to a<br>working session.</h2>
-          <p class="sub" style="margin-top:14px">The installer checks the machine first, links the
+          <span class="kicker" data-i18n="install.kicker">Install</span>
+          <h2 data-i18n="install.title" data-i18n-html>From clone to a<br>working session.</h2>
+          <p class="sub" style="margin-top:14px" data-i18n="install.sub" data-i18n-html>The installer checks the machine first, links the
             configs, builds the product state and prints a health report. Nothing is installed
             silently; <code>--dry-run</code> is always available.</p>
 
           <div class="actions">
-            <a class="btn btn-primary" href="install.html">Full install guide <span class="arrow">→</span></a>
-            <a class="btn" href="keybinds.html">Keybinds</a>
+            <a class="btn btn-primary" href="install.html" data-i18n="install.guide" data-i18n-html>Full install guide <span class="arrow">→</span></a>
+            <a class="btn" href="keybinds.html" data-i18n="install.keybinds">Keybinds</a>
           </div>
 
           <div class="note" style="margin-top:28px">
@@ -481,7 +482,7 @@
 
   <section class="no-rule">
     <div class="wrap">
-      <h2>Start here</h2>
+      <h2 data-i18n="start.title">Start here</h2>
       <div class="grid" style="margin-top:24px">
         <a class="card" href="install.html"><h4>Install →</h4><p>Requirements, the installer, health check and updates.</p></a>
         <a class="card" href="themes.html"><h4>Themes →</h4><p>Material, Nothing, Linear, transitions and palette sync.</p></a>

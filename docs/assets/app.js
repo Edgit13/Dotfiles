@@ -1,4 +1,4 @@
-/* Edots site — motion, carousel and the palette lab.
+/* Edots site — sidebar, settings, language, motion and the palette lab.
    Progressive enhancement: the page is complete without JavaScript. */
 
 (() => {
@@ -44,6 +44,515 @@
             }
         });
     }
+
+    /* ── site sidebar, settings and language ──────────────────── */
+    const PREF_KEY = "edots-prefs";
+    const root = document.documentElement;
+    const siteRoot = (() => {
+        const tag = [...document.scripts].find((s) => /(?:^|\/)assets\/app\.js(?:\?|$)/.test(s.src));
+        return tag ? new URL("../", tag.src) : new URL("./", location.href);
+    })();
+    const siteURL = (path) => new URL(path, siteRoot).href;
+
+    const STRINGS = {
+        en: {
+            "side.explore": "Explore",
+            "side.docs": "Docs",
+            "side.elsewhere": "Elsewhere",
+            "side.products": "Products",
+            "side.apps": "Apps",
+            "side.design": "Design",
+            "side.palette": "Palette",
+            "side.install": "Install",
+            "side.themes": "Themes",
+            "side.keybinds": "Keybinds",
+            "side.plugins": "Plugins",
+            "side.settings": "Settings",
+            "side.github": "GitHub",
+            "side.installer": "Installer source",
+            "side.files": "Files source",
+            "settings.title": "Site settings",
+            "settings.sub": "Saved in this browser — no account, no cookies.",
+            "settings.theme": "Theme",
+            "settings.theme.hint": "Paper is warmer and easier in daylight.",
+            "settings.size": "Text size",
+            "settings.size.hint": "Scales the whole page, not just the copy.",
+            "settings.language": "Language",
+            "settings.language.hint": "Menus and the home page; the long docs stay in English.",
+            "settings.holiday": "New Year trim",
+            "settings.holiday.hint": "Snow and a twinkling bar, December 1 – January 7.",
+            "settings.reset": "Reset",
+            "settings.done": "Done",
+            "settings.theme.linear": "Linear",
+            "settings.theme.paper": "Paper",
+            "settings.size.s": "Small",
+            "settings.size.m": "Default",
+            "settings.size.l": "Large",
+            "settings.lang.en": "English",
+            "settings.lang.uk": "Українська",
+            "hero.eyebrow": "<span class=\"dot\"></span> Nook · MangoWM + Quickshell",
+            "hero.title": "A desktop that looks like a <span class=\"grad\">system</span>.",
+            "hero.lede": "One Quickshell process, three design languages and a palette distilled from your wallpaper. <strong>Edots</strong> replaces the usual waybar + mako + fuzzel + swaylock stack with a single, coherent shell.",
+            "hero.install": "Install Edots <span class=\"arrow\">→</span>",
+            "hero.products": "Browse products",
+            "hero.source": "Source ↗",
+            "stat.designs": "design languages",
+            "stat.products": "products",
+            "stat.apps": "native apps",
+            "stat.licence": "code licence",
+            "products.kicker": "Products",
+            "products.title": "Four products,<br>one ecosystem.",
+            "products.sub": "Edots is not one folder. The desktop, the wallpapers, the small tools and the plugin SDK install, update and verify independently — with <code>edots pkg</code>.",
+            "apps.kicker": "Apps",
+            "apps.title": "Native companions,<br>same palette.",
+            "apps.sub": "Two standalone Rust + egui apps that run without Edots — but read its <code>theme.json</code> and colour files, so the desktop and its tools stay one system.",
+            "apps.open": "Open the apps <span class=\"arrow\">→</span>",
+            "design.kicker": "Design",
+            "design.title": "Three languages,<br>one set of widgets.",
+            "design.sub": "Switch in Settings or with <code>edots theme toggleDesign</code>. The widgets, keybinds and colour pipeline stay identical; shapes, type and accents change.",
+            "palette.kicker": "Palette",
+            "palette.title": "A colour scheme,<br>not a colour.",
+            "palette.sub": "The native engine samples the wallpaper, builds a full semantic scheme and labels every hue with an association. Pick a mood — the swatches are real engine output.",
+            "palette.more": "How it works <span class=\"arrow\">→</span>",
+            "surfaces.kicker": "Surfaces",
+            "surfaces.title": "One shell,<br>no stitching.",
+            "surfaces.sub": "Everything is one Quickshell process. Surfaces grow out of the bar in morph mode or open as floating cards in window mode.",
+            "inside.title": "What is inside",
+            "inside.sub": "The parts you would otherwise assemble from five different projects.",
+            "install.kicker": "Install",
+            "install.title": "From clone to a<br>working session.",
+            "install.sub": "The installer checks the machine first, links the configs, builds the product state and prints a health report. Nothing is installed silently; <code>--dry-run</code> is always available.",
+            "install.guide": "Full install guide <span class=\"arrow\">→</span>",
+            "install.keybinds": "Keybinds",
+            "start.title": "Start here",
+            "page.overview": "Overview"
+        },
+        uk: {
+            "side.explore": "Огляд",
+            "side.docs": "Документація",
+            "side.elsewhere": "Інше",
+            "side.products": "Продукти",
+            "side.apps": "Застосунки",
+            "side.design": "Дизайн",
+            "side.palette": "Палітра",
+            "side.install": "Встановлення",
+            "side.themes": "Теми",
+            "side.keybinds": "Клавіші",
+            "side.plugins": "Плагіни",
+            "side.settings": "Налаштування",
+            "side.github": "GitHub",
+            "side.installer": "Джерело інсталятора",
+            "side.files": "Джерело Files",
+            "settings.title": "Налаштування сайту",
+            "settings.sub": "Зберігається у цьому браузері — без акаунта й cookie.",
+            "settings.theme": "Тема",
+            "settings.theme.hint": "Paper тепліша і краще читається вдень.",
+            "settings.size": "Розмір тексту",
+            "settings.size.hint": "Масштабує всю сторінку, а не лише текст.",
+            "settings.language": "Мова",
+            "settings.language.hint": "Меню та головна; довгі доки лишаються англійською.",
+            "settings.holiday": "Новорічне оздоблення",
+            "settings.holiday.hint": "Сніг і гірлянда, 1 грудня – 7 січня.",
+            "settings.reset": "Скинути",
+            "settings.done": "Готово",
+            "settings.theme.linear": "Linear",
+            "settings.theme.paper": "Paper",
+            "settings.size.s": "Малий",
+            "settings.size.m": "Звичайний",
+            "settings.size.l": "Великий",
+            "settings.lang.en": "English",
+            "settings.lang.uk": "Українська",
+            "hero.eyebrow": "<span class=\"dot\"></span> Nook · MangoWM + Quickshell",
+            "hero.title": "Десктоп,<br>що виглядає<br>як <span class=\"grad\">система</span>.",
+            "hero.lede": "Один процес Quickshell, три мови дизайну і палітра, народжена зі шпалер. <strong>Edots</strong> замінює звичний стек waybar + mako + fuzzel + swaylock однією цілісною оболонкою.",
+            "hero.install": "Встановити Edots <span class=\"arrow\">→</span>",
+            "hero.products": "Оглянути продукти",
+            "hero.source": "Джерело ↗",
+            "stat.designs": "мови дизайну",
+            "stat.products": "продукти",
+            "stat.apps": "застосунки",
+            "stat.licence": "ліцензія коду",
+            "products.kicker": "Продукти",
+            "products.title": "Чотири продукти,<br>одна екосистема.",
+            "products.sub": "Edots — це не одна тека. Десктоп, шпалери, дрібні інструменти й SDK плагінів встановлюються, оновлюються та перевіряються незалежно — через <code>edots pkg</code>.",
+            "apps.kicker": "Застосунки",
+            "apps.title": "Нативні супутники,<br>та сама палітра.",
+            "apps.sub": "Два самостійні застосунки на Rust + egui, які працюють без Edots — але читають його <code>theme.json</code> і файли кольорів, тож десктоп і його інструменти лишаються однією системою.",
+            "apps.open": "Відкрити застосунки <span class=\"arrow\">→</span>",
+            "design.kicker": "Дизайн",
+            "design.title": "Три мови,<br>один набір віджетів.",
+            "design.sub": "Перемикайте в Налаштуваннях або командою <code>edots theme toggleDesign</code>. Віджети, клавіші й конвеєр кольорів не змінюються; змінюються форми, шрифт і акценти.",
+            "palette.kicker": "Палітра",
+            "palette.title": "Колірна схема,<br>а не колір.",
+            "palette.sub": "Нативний рушій семплує шпалери, будує повну семантичну схему й підписує кожен відтінок асоціацією. Оберіть настрій — зразки є реальним результатом рушія.",
+            "palette.more": "Як це працює <span class=\"arrow\">→</span>",
+            "surfaces.kicker": "Поверхні",
+            "surfaces.title": "Одна оболонка,<br>без зшивання.",
+            "surfaces.sub": "Усе — один процес Quickshell. Поверхні виростають із бару в morph-режимі або відкриваються плаваючими картками у віконному режимі.",
+            "inside.title": "Що всередині",
+            "inside.sub": "Частини, які інакше довелося б збирати з п'яти різних проєктів.",
+            "install.kicker": "Встановлення",
+            "install.title": "Від клону до<br>робочої сесії.",
+            "install.sub": "Інсталятор спершу перевіряє машину, лінкує конфіги, збирає стан продуктів і друкує звіт здоров'я. Нічого не ставиться мовчки; <code>--dry-run</code> доступний завжди.",
+            "install.guide": "Повний гайд <span class=\"arrow\">→</span>",
+            "install.keybinds": "Клавіші",
+            "start.title": "Почніть тут",
+            "page.overview": "Огляд"
+        }
+    };
+
+    /* Short labels shared by the top bar and footer on every page. The English
+       text in the HTML is the key, so no markup changes are needed. */
+    const CHROME_UK = {
+        "Products": "Продукти",
+        "Apps": "Застосунки",
+        "Design": "Дизайн",
+        "Palette": "Палітра",
+        "Install": "Встановлення",
+        "Themes": "Теми",
+        "Keybinds": "Клавіші",
+        "Plugins": "Плагіни",
+        "Docs": "Документація",
+        "Elsewhere": "Інше",
+        "Open →": "Відкрити →",
+        "Open the apps": "Відкрити застосунки",
+        "How it works": "Як це працює",
+        "Full install guide": "Повний гайд",
+        "drag · scroll": "тягни · прокручуй",
+        "Installer source": "Джерело інсталятора",
+        "Files source": "Джерело Files",
+        "Wallpapers": "Шпалери",
+        "Package manager · MIT": "Менеджер пакетів · MIT",
+        "File manager · MIT": "Файловий менеджер · MIT",
+        "A Wayland desktop by Nook. One Quickshell process, three design languages, and a palette that starts with your wallpaper.":
+            "Wayland-десктоп від Nook. Один процес Quickshell, три мови дизайну й палітра, що починається зі шпалер.",
+        "© 2026 Nook · MIT code · CC BY 4.0 wallpapers": "© 2026 Nook · код MIT · шпалери CC BY 4.0",
+        "Built with MangoWM + Quickshell": "Зроблено на MangoWM + Quickshell",
+        "Previous product": "Попередній продукт",
+        "Next product": "Наступний продукт",
+        "Copy code": "Копіювати код"
+    };
+
+    const chromeNodes = [];
+    const collectChrome = () => {
+        const selector = ".nav a, .foot-col h4, .foot-col a, .foot-brand p, " +
+            ".foot-bottom span, .stat span, .app-tag, .go, .rail-hint:not([data-rail-count])";
+        for (const el of document.querySelectorAll(selector)) {
+            if (el.hasAttribute("data-i18n") || el.children.length) continue;
+            if (!el.dataset.i18nEn) el.dataset.i18nEn = el.textContent.replace(/\s+/g, " ").trim();
+            chromeNodes.push(el);
+        }
+    };
+    collectChrome();
+
+    const applyLanguage = (lang) => {
+        const table = STRINGS[lang] || STRINGS.en;
+        const fallback = STRINGS.en;
+        root.lang = lang;
+
+        for (const el of document.querySelectorAll("[data-i18n]")) {
+            const key = el.dataset.i18n;
+            const value = table[key] ?? fallback[key];
+            if (value === undefined) continue;
+            if ("i18nHtml" in el.dataset) el.innerHTML = value;
+            else el.textContent = value;
+        }
+        for (const el of chromeNodes) {
+            const source = el.dataset.i18nEn;
+            el.textContent = lang === "uk" ? (CHROME_UK[source] || source) : source;
+        }
+
+        const close = lang === "uk" ? "Закрити" : "Close";
+        for (const el of document.querySelectorAll(".settings-close, .side-close")) {
+            el.setAttribute("aria-label", close);
+        }
+        sideToggle?.setAttribute("aria-label", lang === "uk" ? "Меню" : "Menu");
+    };
+
+    const savePrefs = (patch = {}) => {
+        const state = {
+            theme: root.dataset.theme || "linear",
+            size: root.dataset.size || "m",
+            lang: root.lang === "uk" ? "uk" : "en",
+            ...patch
+        };
+        try { localStorage.setItem(PREF_KEY, JSON.stringify(state)); } catch { /* ignore */ }
+        window.EDOTS_PREFS = state;
+    };
+
+    const setThemeColor = () => {
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.content = root.dataset.theme === "paper" ? "#f3e8cd" : "#07080a";
+    };
+
+    /* ── settings drawer ──────────────────────────────────────── */
+    const drawer = document.createElement("dialog");
+    drawer.className = "settings-panel";
+    drawer.id = "site-settings";
+    drawer.setAttribute("aria-labelledby", "settings-title");
+    drawer.innerHTML = `
+        <div class="settings-head">
+            <div>
+                <span class="kicker" id="settings-title" data-i18n="settings.title">Site settings</span>
+                <p class="settings-sub" data-i18n="settings.sub">Saved in this browser — no account, no cookies.</p>
+            </div>
+            <button class="settings-close" type="button" aria-label="Close">×</button>
+        </div>
+        <div class="settings-body">
+            <section class="pref-block">
+                <h3 data-i18n="settings.theme">Theme</h3>
+                <p class="pref-hint" data-i18n="settings.theme.hint">Paper is warmer and easier in daylight.</p>
+                <div class="pref-row" role="group">
+                    <button class="pref-opt" type="button" data-pref="theme" data-value="linear">
+                        <span class="pref-swatch sw-linear" aria-hidden="true"></span>
+                        <span data-i18n="settings.theme.linear">Linear</span>
+                    </button>
+                    <button class="pref-opt" type="button" data-pref="theme" data-value="paper">
+                        <span class="pref-swatch sw-paper" aria-hidden="true"></span>
+                        <span data-i18n="settings.theme.paper">Paper</span>
+                    </button>
+                </div>
+            </section>
+            <section class="pref-block">
+                <h3 data-i18n="settings.size">Text size</h3>
+                <p class="pref-hint" data-i18n="settings.size.hint">Scales the whole page, not just the copy.</p>
+                <div class="pref-row pref-row-three" role="group">
+                    <button class="pref-opt pref-size" type="button" data-pref="size" data-value="s">
+                        <b>Aa</b><span data-i18n="settings.size.s">Small</span>
+                    </button>
+                    <button class="pref-opt pref-size" type="button" data-pref="size" data-value="m">
+                        <b>Aa</b><span data-i18n="settings.size.m">Default</span>
+                    </button>
+                    <button class="pref-opt pref-size" type="button" data-pref="size" data-value="l">
+                        <b>Aa</b><span data-i18n="settings.size.l">Large</span>
+                    </button>
+                </div>
+            </section>
+            <section class="pref-block">
+                <h3 data-i18n="settings.language">Language</h3>
+                <p class="pref-hint" data-i18n="settings.language.hint">Menus and the home page; the long docs stay in English.</p>
+                <div class="pref-row" role="group">
+                    <button class="pref-opt" type="button" data-pref="lang" data-value="en">
+                        <span data-i18n="settings.lang.en">English</span>
+                    </button>
+                    <button class="pref-opt" type="button" data-pref="lang" data-value="uk">
+                        <span data-i18n="settings.lang.uk">Українська</span>
+                    </button>
+                </div>
+            </section>
+            <section class="pref-block pref-holiday" data-holiday-slot></section>
+        </div>
+        <div class="settings-foot">
+            <button class="btn btn-ghost settings-reset" type="button" data-settings-reset data-i18n="settings.reset">Reset</button>
+            <button class="btn btn-primary settings-done" type="button" data-settings-done data-i18n="settings.done">Done</button>
+        </div>
+    `;
+    document.body.append(drawer);
+
+    const syncControls = () => {
+        const state = {
+            theme: root.dataset.theme || "linear",
+            size: root.dataset.size || "m",
+            lang: root.lang === "uk" ? "uk" : "en"
+        };
+        for (const button of drawer.querySelectorAll("[data-pref]")) {
+            const on = state[button.dataset.pref] === button.dataset.value;
+            button.classList.toggle("on", on);
+            button.setAttribute("aria-pressed", String(on));
+        }
+    };
+
+    const setPref = (name, value) => {
+        if (name === "lang") {
+            applyLanguage(value);
+        } else {
+            root.dataset[name] = value;
+        }
+        setThemeColor();
+        savePrefs();
+        syncControls();
+    };
+
+    drawer.addEventListener("click", (event) => {
+        const option = event.target.closest("[data-pref]");
+        if (option) {
+            setPref(option.dataset.pref, option.dataset.value);
+            return;
+        }
+        if (event.target.closest("[data-settings-reset]")) {
+            root.dataset.theme = "linear";
+            root.dataset.size = "m";
+            applyLanguage("en");
+            setThemeColor();
+            savePrefs();
+            syncControls();
+            return;
+        }
+        if (event.target.closest("[data-settings-done]") || event.target.closest(".settings-close")) {
+            drawer.close();
+            return;
+        }
+        if (event.target === drawer) drawer.close();
+    });
+    drawer.addEventListener("close", () => document.querySelector(".side-settings")?.focus());
+
+    /* ── sidebar ──────────────────────────────────────────────── */
+    const NAV_GROUPS = [
+        {
+            label: "Explore",
+            links: [
+                ["products", "Products", "index.html#products"],
+                ["apps", "Apps", "index.html#apps"],
+                ["design", "Design", "index.html#design"],
+                ["palette", "Palette", "index.html#palette"]
+            ]
+        },
+        {
+            label: "Docs",
+            links: [
+                ["install", "Install", "install.html"],
+                ["themes", "Themes", "themes.html"],
+                ["keybinds", "Keybinds", "keybinds.html"],
+                ["plugins", "Plugins", "plugins.html"]
+            ]
+        },
+        {
+            label: "Elsewhere",
+            links: [
+                ["github", "GitHub", "https://github.com/Edgit13/Dotfiles", true],
+                ["installer", "Installer source", "https://github.com/Edgit13/edots-installer", true],
+                ["files", "Files source", "https://github.com/Edgit13/edots-fm", true]
+            ]
+        }
+    ];
+
+    const herePath = (() => {
+        const path = location.pathname.replace(/\/index\.html$/, "/");
+        return path || "/";
+    })();
+
+    const sidebar = document.createElement("aside");
+    sidebar.className = "sidebar";
+    sidebar.id = "site-sidebar";
+    sidebar.setAttribute("aria-label", "Site");
+    sidebar.innerHTML = `
+        <div class="side-brand">
+            <a class="brand" href="${siteURL("index.html")}">
+                <img src="${siteURL("assets/img/logo.svg")}" alt="">
+                <span>Edots<span class="brand-dot">.</span></span>
+            </a>
+            <button class="side-close" type="button" aria-label="Close">×</button>
+        </div>
+        <nav class="side-nav"></nav>
+        <div class="side-foot">
+            <button class="side-settings" type="button" aria-haspopup="dialog">
+                <span class="gear" aria-hidden="true">⚙</span>
+                <span data-i18n="side.settings">Settings</span>
+            </button>
+            <span class="side-note">MIT · <a href="https://github.com/Edgit13/Dotfiles">GitHub ↗</a></span>
+        </div>
+    `;
+    const sideNav = sidebar.querySelector(".side-nav");
+    for (const group of NAV_GROUPS) {
+        const block = document.createElement("div");
+        block.className = "side-group";
+        const label = document.createElement("span");
+        label.className = "side-label";
+        label.dataset.i18n = `side.${group.label.toLowerCase()}`;
+        label.textContent = group.label;
+        block.append(label);
+        for (const [key, text, path, external] of group.links) {
+            const link = document.createElement("a");
+            link.href = external ? path : siteURL(path);
+            link.dataset.i18n = `side.${key}`;
+            link.textContent = text;
+            if (external) {
+                link.target = "_blank";
+                link.rel = "noopener";
+            } else {
+                const target = new URL(link.href);
+                if (!target.hash && target.pathname.replace(/\/index\.html$/, "/") === herePath) {
+                    link.setAttribute("aria-current", "page");
+                }
+            }
+            block.append(link);
+        }
+        sideNav.append(block);
+    }
+    document.body.append(sidebar);
+
+    const scrim = document.createElement("div");
+    scrim.className = "side-scrim";
+    scrim.setAttribute("aria-hidden", "true");
+    document.body.append(scrim);
+
+    const topWrap = document.querySelector(".topbar .wrap");
+    let sideToggle = null;
+    if (topWrap && !topWrap.querySelector(".side-toggle")) {
+        sideToggle = document.createElement("button");
+        sideToggle.className = "side-toggle";
+        sideToggle.type = "button";
+        sideToggle.setAttribute("aria-controls", "site-sidebar");
+        sideToggle.setAttribute("aria-expanded", "false");
+        sideToggle.setAttribute("aria-label", "Menu");
+        sideToggle.innerHTML = "<span></span><span></span>";
+        topWrap.append(sideToggle);
+
+        const pageLabel = document.createElement("span");
+        pageLabel.className = "topbar-page";
+        const home = /(?:^|\/)index\.html$/.test(location.pathname) || /\/$/.test(location.pathname);
+        pageLabel.textContent = home ? "Overview" : (document.title.split("—")[0] || "").trim();
+        if (home) pageLabel.dataset.i18n = "page.overview";
+        topWrap.insertBefore(pageLabel, sideToggle);
+    }
+
+    const narrow = window.matchMedia("(max-width: 1079px)");
+    const syncSidebarAvailability = () => {
+        sidebar.inert = narrow.matches && !document.body.classList.contains("side-open");
+    };
+    narrow.addEventListener("change", syncSidebarAvailability);
+    syncSidebarAvailability();
+
+    const setSidebar = (open) => {
+        document.body.classList.toggle("side-open", open);
+        sideToggle?.setAttribute("aria-expanded", String(open));
+        syncSidebarAvailability();
+        if (open) sidebar.querySelector("a")?.focus({ preventScroll: true });
+    };
+
+    sideToggle?.addEventListener("click", () => {
+        setSidebar(!document.body.classList.contains("side-open"));
+    });
+    sidebar.querySelector(".side-close")?.addEventListener("click", () => {
+        setSidebar(false);
+        sideToggle?.focus({ preventScroll: true });
+    });
+    scrim.addEventListener("click", () => setSidebar(false));
+    sidebar.querySelector(".side-settings")?.addEventListener("click", () => {
+        setSidebar(false);
+        if (!drawer.open) drawer.showModal();
+        syncControls();
+    });
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && document.body.classList.contains("side-open")) {
+            setSidebar(false);
+            sideToggle?.focus({ preventScroll: true });
+        }
+    });
+
+    /* Testing and deep links: ?settings opens the drawer, ?menu opens the
+       sidebar on a narrow screen. Neither writes a preference. */
+    const viewParams = new URLSearchParams(location.search);
+    if (viewParams.has("settings") && !drawer.open) {
+        drawer.showModal();
+        syncControls();
+    }
+    if (viewParams.has("menu")) setSidebar(true);
+
+    applyLanguage(root.lang === "uk" ? "uk" : "en");
+    setThemeColor();
+    syncControls();
+    root.classList.add("has-js");
 
     /* ── reveal on scroll ────────────────────────────────────── */
     if (!reduce && "IntersectionObserver" in window) {
@@ -339,17 +848,21 @@
         try { saved = localStorage.getItem(KEY); } catch { /* storage may be blocked */ }
         let on = saved === "on" || (saved !== "off" && season());
 
-        const nav = document.querySelector(".nav");
-        if (!nav) return;
+        const slot = document.querySelector("[data-holiday-slot]");
+        if (!slot) return;
 
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "holiday-toggle";
-        button.textContent = "❄";
-        button.title = "New Year trim";
-        button.setAttribute("aria-label", "New Year trim");
-        const github = nav.querySelector(".nav-github");
-        nav.insertBefore(button, github || null);
+        const row = document.createElement("label");
+        row.className = "pref-switch";
+        row.innerHTML = `
+            <span class="pref-switch-copy">
+                <b data-i18n="settings.holiday">New Year trim</b>
+                <small data-i18n="settings.holiday.hint">Snow and a twinkling bar, December 1 – January 7.</small>
+            </span>
+            <input type="checkbox" role="switch">
+        `;
+        slot.append(row);
+        const input = row.querySelector("input");
+        applyLanguage(root.lang === "uk" ? "uk" : "en");
 
         // The canvas is created once and reused; snow itself only runs while on.
         const canvas = document.createElement("canvas");
@@ -402,7 +915,7 @@
                 ctx.globalAlpha = f.a * (0.75 + Math.sin(f.p * 2) * 0.25);
                 ctx.beginPath();
                 ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-                ctx.fillStyle = "#f4f1ea";
+                ctx.fillStyle = root.dataset.theme === "paper" ? "#a98549" : "#f4f1ea";
                 ctx.fill();
             }
             ctx.globalAlpha = 1;
@@ -423,12 +936,12 @@
 
         const apply = () => {
             document.body.classList.toggle("holiday", on);
-            button.setAttribute("aria-pressed", String(on));
+            input.checked = on;
             if (on) start(); else stop();
         };
 
-        button.addEventListener("click", () => {
-            on = !on;
+        input.addEventListener("change", () => {
+            on = input.checked;
             try { localStorage.setItem(KEY, on ? "on" : "off"); } catch { /* ignore */ }
             apply();
         });
