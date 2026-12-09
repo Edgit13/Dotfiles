@@ -66,7 +66,7 @@ Three designs — **Material 3 Expressive**, **Nothing** and **Linear** — one 
 | 🔐 **Polkit agent** | Privileged actions (`pkexec`, updates, mounting disks) ask for the password in an Edots dialog on the monitor you are using — the same Material 3 / Nothing card, <kbd>Enter</kbd> confirms, <kbd>Esc</kbd> cancels, a wrong password lets you retry. No `polkit-gnome` needed; the shell registers itself with polkitd. |
 | 🔊 **OSD** | Volume and brightness overlays on the active monitor. |
 | 🎮 **Game mode** | One switch turns off blur, animations and effects; the bar shows a pill while it is active. |
-| 🎄 **New Year trim** | From 1 December to 7 January the bar grows a tiny string of lights on its screen-facing edge and the clock separator becomes a snowflake. Material gets soft glowing bulbs, Nothing flat red-and-ink dots that blink like a glyph LED, Linear small square ticks inside the strip. It never changes layout, stops twinkling with Reduce motion or Game mode, and can be switched off in *Settings → Appearance → New Year trim*. |
+| 🎄 **New Year trim** | From 1 December to 7 January the clock separator becomes a snowflake ❄ in the active design's accent colour. Layout never changes; switch it off in *Settings → Appearance → New Year trim*. |
 
 ### 🎚 Sound
 

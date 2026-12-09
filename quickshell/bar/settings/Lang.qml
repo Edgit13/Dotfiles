@@ -815,7 +815,7 @@ Singleton {
             "f.theme.shadows.desc":            "Вимкни на слабких GPU (наприклад, Intel UHD 620), якщо тіні мерехтять.",
             "f.theme.animationSpeed.label":    "Швидкість анімацій",
             "f.theme.holiday.label":           "Новорічний трим",
-            "f.theme.holiday.desc":            "Гірлянда на барі та сніжинка в годиннику з 1 грудня до 7 січня. Розкладка не змінюється.",
+            "f.theme.holiday.desc":            "Сніжинка в годиннику з 1 грудня до 7 січня. Розкладка не змінюється.",
 
             "f.bar.position.label":            "Позиція",
             "f.bar.style.label":               "Стиль",

@@ -572,16 +572,6 @@ PanelWindow {
                 }
             ]
         }
-
-        // Seasonal detail for the full strip.  In the island style the strip
-        // itself is invisible, so the lights would float in empty space; those
-        // layouts keep the clock snowflake only.
-        HolidayTrim {
-            anchors.fill: parent
-            edge: win.position
-            vertical: win.vertical
-            visible: HolidayState.active && !win.islands
-        }
     }
 
     // ---- МОРФ У ПОВНІЙ СМУЗІ (style: full, openMode: morph) ----
@@ -866,16 +856,6 @@ PanelWindow {
 
         closeOnEscape: BarConfig.pillCloseOnEscape
         baseColor: Theme.settings.nothing ? Theme.color.surface : Theme.color.surfaceContainer
-
-        // Seasonal detail on the pill body (the full strip has its own trim).
-        trim: [
-            HolidayTrim {
-                anchors.fill: parent
-                edge: win.position
-                vertical: win.vertical
-                count: 7
-            }
-        ]
 
         compactWidth: compactRow.implicitWidth + Theme.space.lg * 2
         compactHeight: win.thickness

@@ -33,14 +33,12 @@
 
 ## New Year trim
 
-From **1 December to 7 January** the screen-facing edge of the bar grows a small string of lights and the clock separator becomes a snowflake ❄.
+From **1 December to 7 January** the clock separator becomes a snowflake ❄.
 
-- It never moves anything: the trim is not part of the layout and takes no input, so it works the same on the strip, the pill and the islands.
-- It follows the design: **Material** gets soft bulbs in the `brand/newyear` palette (red, gold, cream, lavender, purple) that breathe slowly; **Nothing** gets flat red and ink dots that blink in hard steps like a glyph LED; **Linear** gets square ticks on a hairline, with no glow and no motion.
-- Twinkling stops with *Animations* off, *Reduce motion* and Game mode.
-- Switch it off in *Settings → Appearance → New Year trim* (`theme.holiday` in `theme.json`). Outside the season nothing is drawn.
+- The snowflake follows the active design's accent colour and never changes the layout.
+- Switch it off in *Settings → Appearance → New Year trim* (`theme.holiday` in `theme.json`). Outside the season it is not drawn.
 
-Code: `states/HolidayState.qml` (season, design, palette), `shell/HolidayTrim.qml` (the lights), `modules/clock/ClockModule.qml` (the snowflake).
+Code: `states/HolidayState.qml` (season and accent), `modules/clock/ClockModule.qml` (the snowflake).
 
 ## Structure
 
@@ -49,7 +47,7 @@ quickshell/bar/
 ├── shell.qml  ShellNext.qml  files.qml    # entry points
 ├── theme/            # tokens: colour, type, motion, shape — Material, Nothing, Linear
 ├── linear/           # Linear primitives: frame, rule, grid, button, slider, meter…
-├── shell/            # BarWindow, MorphSurface, SurfaceOverlay, ShellState, HolidayTrim
+├── shell/            # BarWindow, MorphSurface, SurfaceOverlay, ShellState
 ├── modules/          # bar modules (clock, volume, network, media, …) + common/
 ├── surfaces/         # launcher, wallpapers, clipboard, mixer, audio studio, Wi-Fi, power…
 ├── dashboard/        # dashboard tabs and widgets

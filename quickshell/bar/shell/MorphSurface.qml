@@ -56,10 +56,6 @@ Item {
     property alias hover: hoverSlot.data
     property alias expanded: expandedSlot.data
     property alias dialog: dialogSlot.data
-    // Optional decorative layer above the body fill but below the content.
-    // It is not measured and does not receive input; BarWindow uses it for
-    // the seasonal light string in the pill style.
-    property alias trim: trimSlot.data
 
     // колір тіла за станом; можна перевизначити
     property color baseColor: Theme.settings.nothing
@@ -260,13 +256,6 @@ Item {
             level: body.bodyElevation
             radius: body.bodyRadius
             color: body.bodyColor
-        }
-
-        // Декоративний шар (наприклад, новорічні вогники): над заливкою тіла,
-        // під контентом.  Він не бере участі в layout і не перехоплює мишу.
-        Item {
-            id: trimSlot
-            anchors.fill: parent
         }
 
         // Шар обрізання: вміст фіксованого розміру не виступає за тіло, поки воно росте/стискається
