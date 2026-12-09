@@ -1336,19 +1336,19 @@ body.holiday .topbar::after {
     content: "";
     position: absolute;
     inset: auto 0 -1px 0;
-    height: 3px;
+    height: 2px;
     background:
-        radial-gradient(circle 1.5px at 8px 50%, var(--holiday-gold) 98%, transparent) 0 0 / 34px 100% repeat-x,
-        radial-gradient(circle 1.5px at 22px 50%, var(--holiday-red) 98%, transparent) 0 0 / 34px 100% repeat-x,
-        radial-gradient(circle 1.5px at 30px 50%, var(--holiday-ice) 98%, transparent) 0 0 / 68px 100% repeat-x;
-    opacity: 0.85;
-    filter: drop-shadow(0 0 3px rgba(232, 201, 160, 0.5));
-    animation: holiday-twinkle 3.8s var(--ease) infinite;
+        radial-gradient(circle 1.2px at 8px 50%, var(--holiday-gold) 98%, transparent) 0 0 / 42px 100% repeat-x,
+        radial-gradient(circle 1.2px at 26px 50%, var(--holiday-red) 98%, transparent) 0 0 / 42px 100% repeat-x,
+        radial-gradient(circle 1.2px at 34px 50%, var(--holiday-ice) 98%, transparent) 0 0 / 84px 100% repeat-x;
+    opacity: 0.55;
+    filter: drop-shadow(0 0 2px rgba(232, 201, 160, 0.3));
+    animation: holiday-twinkle 5.6s var(--ease) infinite;
     pointer-events: none;
 }
 @keyframes holiday-twinkle {
-    0%, 100% { opacity: 0.6; }
-    50% { opacity: 1; }
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 0.85; }
 }
 
 body.holiday .brand .brand-dot { color: var(--holiday-gold); }
@@ -1368,6 +1368,81 @@ body.holiday .eyebrow::after {
     border-radius: 999px;
     color: var(--holiday-gold);
     letter-spacing: 0.14em;
+}
+html[lang="uk"] body.holiday .eyebrow::after { content: "❄ Новий рік"; }
+body.holiday[data-holiday="christmas"] .eyebrow::after {
+    content: "✦ Merry Christmas";
+    border-color: rgba(232, 201, 160, 0.45);
+}
+html[lang="uk"] body.holiday[data-holiday="christmas"] .eyebrow::after {
+    content: "✦ Веселого Різдва";
+}
+
+/* A narrow garland on the sidebar rule: five quiet bulbs, not a light show. */
+body.holiday .side-brand { position: relative; }
+body.holiday .side-brand::after {
+    content: "";
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    bottom: -2px;
+    height: 4px;
+    background:
+        radial-gradient(circle 1.3px at 6px 50%, var(--holiday-gold) 98%, transparent) 0 0 / 26px 100% repeat-x,
+        radial-gradient(circle 1.1px at 16px 50%, var(--holiday-red) 98%, transparent) 0 0 / 26px 100% repeat-x,
+        radial-gradient(circle 1.3px at 22px 50%, var(--holiday-ice) 98%, transparent) 0 0 / 52px 100% repeat-x;
+    opacity: 0.5;
+    filter: drop-shadow(0 0 2px rgba(232, 201, 160, 0.28));
+    animation: holiday-twinkle 6.4s var(--ease) infinite;
+    pointer-events: none;
+}
+
+/* A tiny warm glint where each section rule meets the centre. */
+body.holiday section:not(.no-rule) { position: relative; }
+body.holiday section:not(.no-rule)::after {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 50%;
+    width: 38px;
+    height: 1px;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, transparent, var(--holiday-gold), transparent);
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+/* Christmas only: a tiny raised star on the wordmark and a warmer logo. */
+body.holiday[data-holiday="christmas"] .brand-dot::after {
+    content: "✦";
+    margin-left: 2px;
+    color: var(--holiday-gold);
+    font-size: 7px;
+    line-height: 0;
+    vertical-align: 0.55em;
+    opacity: 0.9;
+}
+body.holiday[data-holiday="christmas"] .brand img {
+    filter: drop-shadow(0 0 6px rgba(232, 201, 160, 0.35));
+}
+body.holiday .side-season { color: var(--holiday-gold); opacity: 0.9; }
+
+/* Printed stock needs deeper ink than the dark theme. */
+html[data-theme="paper"] body.holiday {
+    --holiday-gold: #96601f;
+    --holiday-red: #a83724;
+    --holiday-ice: #3f7393;
+}
+
+/* Frosted top edge on screenshots; just enough to catch the season. */
+body.holiday .frame { position: relative; }
+body.holiday .frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(180deg, rgba(159, 208, 255, 0.08), transparent 20%);
+    pointer-events: none;
 }
 
 .holiday-snow {

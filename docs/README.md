@@ -82,10 +82,17 @@ python3 -m http.server -d docs 8080
   hand-written in the `#apps` section of `index.html`; screenshots are copied
   from `screenshots/installer.png` and `screenshots/edots-fm.png`.
 - **New Year trim.** The switch lives in Settings → New Year trim. `app.js`
-  draws a light snowfall and `style.css` adds the twinkling rule under the top
-  bar. It switches on by itself between 1 December and 7 January, respects
-  `prefers-reduced-motion`, and remembers an explicit choice in `localStorage`
-  under `edots-holiday`. No markup changes are needed on a new page.
+  draws a light snowfall (a few flakes are six-spoke stars) and `style.css`
+  adds a thin garland under the top bar and the sidebar wordmark, a quiet glint
+  on every section rule, a frosted top edge on screenshots, and a warmer hero
+  word. It switches on by itself between 1 December and 7 January and respects
+  `prefers-reduced-motion`. A narrower Christmas window (24–25 December and
+  6–7 January) adds a small star to the wordmark and a `Merry Christmas` label.
+  The body carries `data-holiday="season|christmas"`, and the sidebar shows a
+  matching `Winter edition` / `Merry Christmas` note. An explicit choice is
+  remembered in `localStorage` under `edots-holiday`; `?holiday=on|christmas|off`
+  previews a state for screenshots without persisting it. No markup changes are
+  needed on a new page.
 
 ## Motion
 

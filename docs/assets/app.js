@@ -80,7 +80,7 @@
             "settings.language": "Language",
             "settings.language.hint": "Menus and the home page; the long docs stay in English.",
             "settings.holiday": "New Year trim",
-            "settings.holiday.hint": "Snow and a twinkling bar, December 1 – January 7.",
+            "settings.holiday.hint": "Gentle snow, a thin garland and a warmer wordmark, December 1 – January 7.",
             "settings.reset": "Reset",
             "settings.done": "Done",
             "settings.theme.linear": "Linear",
@@ -125,7 +125,9 @@
             "install.guide": "Full install guide <span class=\"arrow\">→</span>",
             "install.keybinds": "Keybinds",
             "start.title": "Start here",
-            "page.overview": "Overview"
+            "page.overview": "Overview",
+            "season.winter": "❄ Winter edition",
+            "season.christmas": "✦ Merry Christmas"
         },
         uk: {
             "side.explore": "Огляд",
@@ -152,7 +154,7 @@
             "settings.language": "Мова",
             "settings.language.hint": "Меню та головна; довгі доки лишаються англійською.",
             "settings.holiday": "Новорічне оздоблення",
-            "settings.holiday.hint": "Сніг і гірлянда, 1 грудня – 7 січня.",
+            "settings.holiday.hint": "Легкий сніг, тонка гірлянда й тепліший логотип, 1 грудня – 7 січня.",
             "settings.reset": "Скинути",
             "settings.done": "Готово",
             "settings.theme.linear": "Linear",
@@ -197,7 +199,9 @@
             "install.guide": "Повний гайд <span class=\"arrow\">→</span>",
             "install.keybinds": "Клавіші",
             "start.title": "Почніть тут",
-            "page.overview": "Огляд"
+            "page.overview": "Огляд",
+            "season.winter": "❄ Зимове видання",
+            "season.christmas": "✦ Веселого Різдва"
         }
     };
 
@@ -450,6 +454,7 @@
                 <span data-i18n="side.settings">Settings</span>
             </button>
             <span class="side-note">MIT · <a href="https://github.com/Edgit13/Dotfiles">GitHub ↗</a></span>
+            <span class="side-note side-season" hidden></span>
         </div>
     `;
     const sideNav = sidebar.querySelector(".side-nav");
@@ -844,9 +849,25 @@
             return (month === 11 && day >= 1) || (month === 0 && day <= 7);
         };
 
+        const isChristmas = () => {
+            const now = new Date();
+            const month = now.getMonth();
+            const day = now.getDate();
+            return (month === 11 && (day === 24 || day === 25))
+                || (month === 0 && (day === 6 || day === 7));
+        };
+
         let saved = null;
         try { saved = localStorage.getItem(KEY); } catch { /* storage may be blocked */ }
         let on = saved === "on" || (saved !== "off" && season());
+
+        /* ?holiday=on|christmas|off overrides the season for screenshots and
+           previews. It is a one-load override and is never persisted. */
+        const forced = new URLSearchParams(location.search).get("holiday");
+        if (forced === "off") on = false;
+        if (forced === "on" || forced === "christmas") on = true;
+        const christmas = on && (forced === "christmas" || isChristmas());
+        const seasonLabel = document.querySelector(".side-season");
 
         const slot = document.querySelector("[data-holiday-slot]");
         if (!slot) return;
@@ -856,7 +877,7 @@
         row.innerHTML = `
             <span class="pref-switch-copy">
                 <b data-i18n="settings.holiday">New Year trim</b>
-                <small data-i18n="settings.holiday.hint">Snow and a twinkling bar, December 1 – January 7.</small>
+                <small data-i18n="settings.holiday.hint">Gentle snow, a thin garland and a warmer wordmark, December 1 – January 7.</small>
             </span>
             <input type="checkbox" role="switch">
         `;
@@ -878,14 +899,14 @@
         let height = 0;
 
         const populate = () => {
-            const count = Math.max(18, Math.min(70, Math.round(width / 28)));
+            const count = Math.max(14, Math.min(62, Math.round(width / (christmas ? 30 : 40))));
             flakes = Array.from({ length: count }, () => ({
                 x: Math.random() * width,
                 y: Math.random() * height,
-                r: 0.7 + Math.random() * 1.7,
-                vy: 0.18 + Math.random() * 0.42,
-                vx: -0.12 + Math.random() * 0.24,
-                a: 0.25 + Math.random() * 0.45,
+                r: 0.7 + Math.random() * 1.55,
+                vy: 0.12 + Math.random() * 0.34,
+                vx: -0.1 + Math.random() * 0.2,
+                a: 0.2 + Math.random() * 0.36,
                 p: Math.random() * Math.PI * 2
             }));
         };
@@ -913,10 +934,32 @@
                 if (f.x < -4) f.x = width + 4;
                 if (f.x > width + 4) f.x = -4;
                 ctx.globalAlpha = f.a * (0.75 + Math.sin(f.p * 2) * 0.25);
-                ctx.beginPath();
-                ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-                ctx.fillStyle = root.dataset.theme === "paper" ? "#a98549" : "#f4f1ea";
-                ctx.fill();
+                const paper = root.dataset.theme === "paper";
+                const paint = paper ? "#9b7a45"
+                    : (christmas && f.r > 1.45 ? "#f0d3a0" : "#f4f1ea");
+                if (f.r > 1.55) {
+                    /* A few flakes are tiny six-spoke stars, the rest stay dust. */
+                    ctx.save();
+                    ctx.translate(f.x, f.y);
+                    ctx.rotate(f.p * 0.12);
+                    ctx.strokeStyle = paint;
+                    ctx.lineWidth = 0.55;
+                    for (let i = 0; i < 3; i += 1) {
+                        const a = (i * Math.PI) / 3;
+                        const dx = Math.cos(a) * f.r * 1.7;
+                        const dy = Math.sin(a) * f.r * 1.7;
+                        ctx.beginPath();
+                        ctx.moveTo(-dx, -dy);
+                        ctx.lineTo(dx, dy);
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    ctx.fillStyle = paint;
+                    ctx.fill();
+                }
             }
             ctx.globalAlpha = 1;
             frame = requestAnimationFrame(step);
@@ -936,7 +979,13 @@
 
         const apply = () => {
             document.body.classList.toggle("holiday", on);
+            document.body.dataset.holiday = on ? (christmas ? "christmas" : "season") : "";
             input.checked = on;
+            if (seasonLabel) {
+                seasonLabel.hidden = !on;
+                if (on) seasonLabel.dataset.i18n = christmas ? "season.christmas" : "season.winter";
+            }
+            applyLanguage(root.lang === "uk" ? "uk" : "en");
             if (on) start(); else stop();
         };
 
