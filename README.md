@@ -286,9 +286,9 @@ scriptable. See [docs/install.html](docs/install.html) for the full product tabl
 ### Edots Installer
 
 The companion app installer is a standalone Rust/egui app, so it does not depend on
-GTK, Qt or a browser. It handles **pacman**, **AUR**, **Flatpak** and the Edots
-products, follows the live `theme.json` / `colors.json` palette, and installs itself
-into the app launcher:
+GTK, Qt or a browser. It handles **pacman**, **AUR**, **Flatpak**, the Edots
+products and standalone Edots apps such as Edots Player, follows the live
+`theme.json` / `colors.json` palette, and installs itself into the app launcher:
 
 ```sh
 git clone https://github.com/Edgit13/edots-installer

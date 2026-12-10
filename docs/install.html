@@ -208,7 +208,8 @@ edots pkg remove nook-toolbox  # symlinks unlinked, copies moved to state</code>
       <div class="prose">
         <p>Three native companions live in their own repositories and install with their own script.
           All three are Rust + egui and read the shell theme, so they match the desktop without a
-          restart.</p>
+          restart. Edots Player is also listed in <a href="products/edots-installer.html">Edots
+          Installer</a>, which clones, builds and removes it for you.</p>
         <table>
           <tr><th>App</th><th>What it does</th><th>Install</th></tr>
           <tr><td><a href="products/edots-installer.html">Edots Installer</a></td>
@@ -219,7 +220,7 @@ edots pkg remove nook-toolbox  # symlinks unlinked, copies moved to state</code>
               <td><code>./install.sh</code></td></tr>
           <tr><td><a href="products/edots-player.html">Edots Player</a></td>
               <td>Music library, cover art and MPRIS playback with a live palette</td>
-              <td><code>cargo build --release</code></td></tr>
+              <td><code>./install.sh</code></td></tr>
         </table>
         <p>Each app adds a desktop entry and an icon, so it appears in the launcher after the
           next application scan. All three work standalone, without the Edots session.</p>
