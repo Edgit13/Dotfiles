@@ -72,11 +72,11 @@
         <h4>Build from source</h4>
         <pre><code><span class="p">$</span> <span class="k">git</span> clone https://github.com/Edgit13/edots-player
 <span class="p">$</span> <span class="k">cd</span> edots-player
-<span class="p">$</span> <span class="k">cargo</span> build --release
-<span class="p">$</span> <span class="k">install</span> -Dm755 target/release/edots-player ~/.local/bin/</code></pre>
+<span class="p">$</span> ./install.sh</code></pre>
         <p style="margin:14px 0 0;color:var(--muted);font-size:13px">
-          One release binary. Copy <code>packaging/edots-player.desktop</code> to
-          <code>~/.local/share/applications/</code> to get a launcher entry. Works with or without Edots.
+          Builds the release binary and installs <code>~/.local/bin/edots-player</code>
+          plus the desktop entry. Use <code>PREFIX=/usr/local</code> for a system prefix;
+          works with or without Edots.
         </p>
       </div>
     </div>
@@ -152,9 +152,7 @@
             single binary in the user prefix; no root is needed.</p>
           <pre><code><span class="p">$</span> <span class="k">git</span> clone https://github.com/Edgit13/edots-player
 <span class="p">$</span> <span class="k">cd</span> edots-player
-<span class="p">$</span> <span class="k">cargo</span> build --release
-<span class="p">$</span> <span class="k">install</span> -Dm755 target/release/edots-player ~/.local/bin/edots-player
-<span class="p">$</span> <span class="k">install</span> -Dm644 packaging/edots-player.desktop ~/.local/share/applications/
+<span class="p">$</span> ./install.sh
 <span class="p">$</span> edots-player
 
 <span class="c"># or run it straight from the tree</span>
@@ -162,7 +160,8 @@
           <div class="note" style="margin-top:18px">
             <strong>Also on the launcher.</strong> The desktop file uses the standard
             audio-player icon, so the app appears with the rest of the Edots tools after the next
-            application scan.
+            application scan. Prefer a GUI? <a href="edots-installer.html">Edots Installer</a>
+            clones, builds and removes the player for you.
           </div>
         </div>
         <div>
