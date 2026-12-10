@@ -72,7 +72,7 @@ def run(args):
 
 class Sandbox(unittest.TestCase):
     def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp(dir="/tmp/opencode", prefix="apps-"))
+        self.tmp = Path(tempfile.mkdtemp(prefix="apps-"))
         self.config = self.tmp / "config"
         self.cache = self.tmp / "cache"
         self.data = self.tmp / "data"

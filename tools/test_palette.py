@@ -158,7 +158,7 @@ class ImageSampling(unittest.TestCase):
         image.save(path)
 
     def test_extract_seed_prefers_the_accent(self):
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as tmp:
+        with tempfile.TemporaryDirectory() as tmp:
             image = Path(tmp) / "wall.png"
             self._write_png(image)
             seed, swatches = palette.extract_seed(image)
@@ -171,7 +171,7 @@ class ImageSampling(unittest.TestCase):
             self.assertGreaterEqual(len(swatches), 2)
 
     def test_scheme_from_image_metadata(self):
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as tmp:
+        with tempfile.TemporaryDirectory() as tmp:
             image = Path(tmp) / "wall.png"
             self._write_png(image)
             scheme = palette.scheme_from_image(image, dark=False, variant="vibrant")
@@ -182,7 +182,7 @@ class ImageSampling(unittest.TestCase):
 
     def test_missing_image(self):
         with self.assertRaises(FileNotFoundError):
-            palette.extract_seed("/tmp/opencode/definitely-not-a-wallpaper.png")
+            palette.extract_seed(str(Path(tempfile.gettempdir()) / "definitely-not-a-wallpaper.png"))
 
 
 class Cli(unittest.TestCase):
