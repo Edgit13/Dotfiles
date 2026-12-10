@@ -28,7 +28,7 @@ def run(args: list[str]) -> tuple[int, str]:
 
 class Sandbox(unittest.TestCase):
     def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp(dir="/tmp/opencode", prefix="pkg-"))
+        self.tmp = Path(tempfile.mkdtemp(prefix="pkg-"))
         self.home = self.tmp / "home"
         self.state = self.tmp / "state"
         self.home.mkdir()
