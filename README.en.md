@@ -66,6 +66,7 @@ wallpaper repaints the bar, GTK, terminals, Firefox, rofi and KDE.
 | 🎄 **New Year trim** | From 1 December to 7 January the clock separator becomes a snowflake ❄ in the active design's accent colour. Layout never changes; switch it off in *Settings → Appearance → New Year trim*. |
 | 📦 **Edots Installer** | A standalone Rust/egui app for pacman, AUR, Flatpak and Edots products, themed like the shell. [Source](https://github.com/Edgit13/edots-installer). |
 | 🗂 **Edots Files** | A native Rust/egui file manager with tabs, thumbnails and a live shell palette — no GTK or Qt. [Source](https://github.com/Edgit13/edots-fm). |
+| 🎵 **Edots Player** | A fast Rust/egui music player with library search, cover art and MPRIS, following the live shell palette. [Source](https://github.com/Edgit13/edots-player). |
 | 🩺 **`edots` CLI** | Every surface plus `edots doctor` for a full health check. |
 
 ## Quick start

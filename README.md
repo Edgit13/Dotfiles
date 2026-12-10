@@ -314,6 +314,24 @@ edots-fm ~/Pictures
 `./install.sh` installs the binary, a desktop entry and an icon. Without Edots it
 still runs standalone, with its own design and accent settings.
 
+### Edots Player
+
+A fast, light music player for the desktop, built with Rust and egui. It scans your
+music folder, shows cover art, speaks MPRIS to the bar and media keys, and reads the
+same `theme.json` and colour files, so Material, Nothing and Linear follow the shell
+live. Decoding is pure Rust (MP3, FLAC, OGG, WAV, M4A, AAC) — no GStreamer or mpv.
+
+```sh
+git clone https://github.com/Edgit13/edots-player
+cd edots-player && cargo build --release
+install -Dm755 target/release/edots-player ~/.local/bin/edots-player
+install -Dm644 packaging/edots-player.desktop ~/.local/share/applications/
+edots-player
+```
+
+Without Edots it still runs standalone and keeps its palette and settings in
+`~/.config/edots-player/config.json`.
+
 <br>
 
 ## ⌨️ Keybinds

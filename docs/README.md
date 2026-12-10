@@ -12,7 +12,8 @@ docs/
 ├─ plugins.html    manifest, folders, CLI
 ├─ products/       one page per product (desktop, wallpapers, toolbox, plugins)
 │  ├─ edots-installer.html   standalone app page
-│  └─ edots-fm.html          standalone app page
+│  ├─ edots-fm.html          standalone app page
+│  └─ edots-player.html      standalone app page
 └─ assets/
    ├─ style.css
    ├─ prefs.js     applies theme, size and language before the first paint
@@ -77,10 +78,11 @@ python3 -m http.server -d docs 8080
   untouched so the normal identity can be restored later.
 - `404.html`, `robots.txt` and `sitemap.xml` are served as-is; nginx maps the
   404 with `error_page`, so add new pages to the sitemap by hand.
-- **Apps.** The installer and the file manager are standalone repositories, not
-  `edots pkg` products, so they do not live in `products.json`. Their cards are
-  hand-written in the `#apps` section of `index.html`; screenshots are copied
-  from `screenshots/installer.png` and `screenshots/edots-fm.png`.
+- **Apps.** The installer, the file manager and the music player are standalone
+  repositories, not `edots pkg` products, so they do not live in `products.json`.
+  Their cards are hand-written in the `#apps` section of `index.html`; screenshots
+  are copied from `screenshots/installer.png`, `screenshots/edots-fm.png` and a
+  live capture of `edots-player`.
 - **New Year trim.** The switch lives in Settings → New Year trim. `app.js`
   draws a light snowfall (a few flakes are six-spoke stars) and `style.css`
   adds a thin garland under the top bar and the sidebar wordmark, a quiet glint
