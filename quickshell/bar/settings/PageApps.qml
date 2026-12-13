@@ -19,7 +19,6 @@ Item {
     Layout.fillWidth: true
     implicitHeight: col.implicitHeight + Theme.space.xl
 
-    readonly property bool uk: Lang.current.indexOf("uk") === 0
     readonly property var groups: [
         { key: "web",   label: "app.group.web",   roles: ["browser", "mail", "terminal"] },
         { key: "files", label: "app.group.files", roles: ["fileManager", "archive"] },
@@ -70,7 +69,7 @@ Item {
         custom.clear()
         picker.open = true
         AppsService.loadRoleApps(role, false)
-        pickerSearch.focusInput()
+        Qt.callLater(pickerSearch.focusInput)
     }
 
     component AppIcon: Item {
@@ -105,9 +104,10 @@ Item {
     component RoleCard: Rectangle {
         id: card
         required property string role
+        required property var page
 
-        readonly property var app: root.entryFor(card.role)
-        readonly property bool chosen: root.configured(card.role)
+        readonly property var app: card.page.entryFor(card.role)
+        readonly property bool chosen: card.page.configured(card.role)
 
         Layout.fillWidth: true
         implicitHeight: cardRow.implicitHeight + Theme.space.lg * 2
@@ -147,7 +147,7 @@ Item {
                     anchors.fill: parent
                     anchors.margins: Theme.space.sm
                     name: card.app ? (card.app.icon || "") : ""
-                    fallback: root.roleIcon(card.role)
+                    fallback: card.page.roleIcon(card.role)
                 }
             }
 
@@ -160,8 +160,8 @@ Item {
                     spacing: Theme.space.sm
                     ThemedText {
                         Layout.fillWidth: true
-                        text: Theme.linear ? ThemeLinear.code(root.roleLabel(card.role))
-                                          : root.roleLabel(card.role)
+                        text: Theme.linear ? ThemeLinear.code(card.page.roleLabel(card.role))
+                                          : card.page.roleLabel(card.role)
                         style: Theme.linear ? Theme.type.microStrong : Theme.type.labelMedium
                         emphasized: true
                         color: Theme.linear ? ThemeLinear.muted : Theme.color.fgSurfaceVariant
@@ -198,7 +198,7 @@ Item {
                 ThemedText {
                     Layout.fillWidth: true
                     text: {
-                        if (!card.app) return root.roleDescription(card.role)
+                        if (!card.app) return card.page.roleDescription(card.role)
                         if (card.app.custom) return Lang.t("app.customEntry") + " · " + (card.app.exec || "")
                         return (card.app.desktop || "") + (card.app.genericName ? "  ·  " + card.app.genericName : "")
                     }
@@ -212,7 +212,7 @@ Item {
                 text: Lang.t("app.change")
                 icon: "swap_horiz"
                 style: Theme.linear ? "outlined" : "tonal"
-                onClicked: root.openPicker(card.role)
+                onClicked: card.page.openPicker(card.role)
             }
         }
     }
@@ -350,6 +350,7 @@ Item {
 
                 RoleCard {
                     visible: !groupRow.modelData.header
+                    page: root
                     role: groupRow.modelData.role || "browser"
                 }
             }
@@ -358,9 +359,23 @@ Item {
         Item { Layout.fillWidth: true; implicitHeight: Theme.space.lg }
     }
 
+    // The Flickable that scrolls this page. The dialog is pinned to its
+    // viewport; anchoring to the page itself put it off-screen once scrolled.
+    readonly property Item flickItem: {
+        let p = root.parent
+        while (p && p.contentY === undefined) p = p.parent
+        return p
+    }
+
     // ── picker ──
     MaterialDialog {
         id: picker
+
+        anchors.fill: null
+        x: 0
+        y: root.flickItem ? root.flickItem.contentY : 0
+        width: root.width
+        height: root.flickItem ? root.flickItem.height : root.height
 
         property string role: ""
         property bool showAll: false

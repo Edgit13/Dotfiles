@@ -13,7 +13,8 @@ docs/
 ├─ products/       one page per product (desktop, wallpapers, toolbox, plugins)
 │  ├─ edots-installer.html   standalone app page
 │  ├─ edots-fm.html          standalone app page
-│  └─ edots-player.html      standalone app page
+│  ├─ edots-player.html      standalone app page
+│  └─ edots-picker.html      shell app page (portal picker)
 └─ assets/
    ├─ style.css
    ├─ prefs.js     applies theme, size and language before the first paint
@@ -35,7 +36,7 @@ python3 -m http.server -d docs 8080
 
 - Shared header and footer are duplicated in each page on purpose: no templating,
   no dependencies. The sidebar and settings drawer are the one exception: `app.js`
-  injects them so twelve pages do not carry the same markup. Without JavaScript
+  injects them so thirteen pages do not carry the same markup. Without JavaScript
   the normal top-bar nav stays visible and every page remains complete.
 - Display preferences live in `localStorage` under `edots-prefs`
   (`{theme, size, lang}`). `assets/prefs.js` runs synchronously in `<head>` and
@@ -82,7 +83,9 @@ python3 -m http.server -d docs 8080
   repositories, not `edots pkg` products, so they do not live in `products.json`.
   Their cards are hand-written in the `#apps` section of `index.html`; screenshots
   are copied from `screenshots/installer.png`, `screenshots/edots-fm.png` and a
-  live capture of `edots-player`.
+  live capture of `edots-player`. **Edots Picker** ships with the shell itself
+  (portal QML + Python helper), so its card and page live outside `products.json`
+  too; its screenshots are live captures of the running bar.
 - **New Year trim.** The switch lives in Settings → New Year trim. `app.js`
   draws a light snowfall (a few flakes are six-spoke stars) and `style.css`
   adds a thin garland under the top bar and the sidebar wordmark, a quiet glint

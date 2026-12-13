@@ -12,7 +12,6 @@ Item {
     property bool active: true
     property bool showLyrics: true
     readonly property bool has: MediaService.has
-    readonly property bool uk: Lang.current.indexOf("uk") === 0
     readonly property real cardR: Theme.shape.cardLarge
 
     // фон
@@ -114,7 +113,7 @@ Item {
                 Layout.alignment: Qt.AlignHCenter
                 spacing: Theme.space.sm
                 ThemedText {
-                    text: root.uk ? "Слухаєте з" : "Listening from"
+                    text: Lang.t("ui.dash.listening")
                     style: Theme.type.bodyMedium
                     color: Theme.color.fgSurfaceVariant
                 }

@@ -1,4 +1,5 @@
 import "root:/theme"
+import "root:/settings"
 import Quickshell
 import Quickshell.Io
 import QtQuick
@@ -416,8 +417,8 @@ Item {
             ThemedText {
                 Layout.fillWidth: true
                 text: !root.hasDevices
-                      ? (root.scanning ? "Пошук дисплеїв…" : "Дисплеї не знайдено")
-                      : (root.deviceCount + " " + (root.deviceCount === 1 ? "дисплей" : "дисплеїв"))
+                      ? (root.scanning ? Lang.t("ui.dash.disp.scanning") : Lang.t("ui.dash.disp.none"))
+                      : Lang.tn(root.deviceCount === 1 ? "ui.dash.disp.one" : "ui.dash.disp.many", root.deviceCount)
                 style: Theme.type.labelMedium
                 color: Theme.color.fgSurfaceVariant
                 elide: Text.ElideRight
@@ -463,8 +464,7 @@ Item {
         ThemedText {
             visible: root.hasDevices
             Layout.fillWidth: true
-            text: "Вбудованих: " + root.backlightDevices.length
-                  + " · DDC/CI: " + root.ddcMonitors.length
+            text: Lang.t("ui.dash.disp.sources").replace("{n}", root.backlightDevices.length).replace("{m}", root.ddcMonitors.length)
             style: Theme.type.labelSmall
             color: Theme.color.fgSurfaceVariant
         }
@@ -472,7 +472,7 @@ Item {
         ThemedText {
             visible: root.ddcError && root.ddcMonitors.length > 0
             Layout.fillWidth: true
-            text: "DDC/CI: частину моніторів не вдалося прочитати."
+            text: Lang.t("ui.dash.disp.ddcerr")
             style: Theme.type.labelSmall
             color: Theme.color.fgSurfaceVariant
             wrapMode: Text.WordWrap

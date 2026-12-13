@@ -15,12 +15,19 @@ Item {
     property bool active: false
     property string intent: ""          // "" | "ocr" | "lens" — run on region release
 
+    property bool circleShot: false     // запущено через IPC circle → після пошуку повертаємо режим Region
+
     function start()   { intent = ""; active = true }
     function startWith(kind) { intent = kind; active = true }
-    function dismiss() { active = false; busy = false; intent = "" }
+    // Circle to Search: обведи будь-що на екрані → одразу Google Lens
+    function startCircle() { circleShot = true; mode = "circle"; intent = "lens"; active = true }
+    function dismiss() {
+        active = false; busy = false; intent = ""
+        if (circleShot) { circleShot = false; mode = "region" }
+    }
     function toggle()  { active ? dismiss() : start() }
 
-    property string mode: "region"      // region | screen
+    property string mode: "region"      // region | screen | circle
     property bool toClipboard: true
     property bool toFile: true
     property int delaySec: 0
@@ -35,6 +42,7 @@ Item {
     readonly property bool   ocrSingleLine: Settings.get("capture", "ocrSingleLine") === true
     readonly property bool   ocrRaw:        Settings.get("capture", "ocrRaw") === true
     readonly property bool   ocrNotify:     Settings.get("capture", "ocrNotify") !== false
+    readonly property bool   circleAuto:    Settings.get("capture", "circleAutoSearch") !== false
     readonly property string lensOpen:      String(Settings.get("capture", "lensOpen") || "newtab")
     readonly property string lensBrowser:   String(Settings.get("general", "browser") || "firefox").split("/").pop()
 
@@ -117,12 +125,14 @@ Item {
             property bool hasSel: false
             property bool dragging: false
             property bool ready: false
+            property var lasso: []                 // точки обводки (Circle to Search)
+            property real hueShift: 0
             readonly property string shotPath: "/tmp/edots-screenshot-" + (screen ? screen.name : "x") + ".png"
             readonly property real sx: Math.min(x1, x2)
             readonly property real sy: Math.min(y1, y2)
             readonly property real sw: Math.abs(x2 - x1)
             readonly property real sh: Math.abs(y2 - y1)
-            readonly property bool showSel: root.mode === "region" && hasSel
+            readonly property bool showSel: (root.mode === "region" || root.mode === "circle") && hasSel
             // grim -o writes the physical pixels; the overlay works in logical ones.
             readonly property real shotScale: (shotImage.sourceSize.width > 0 && canvas.width > 0)
                 ? shotImage.sourceSize.width / canvas.width
@@ -175,6 +185,7 @@ Item {
                 win.hasSel = false
                 win.x1 = win.x2 = win.y1 = win.y2 = 0
                 win.dragging = false
+                win.lasso = []
                 grabProc.running = true
             }
 
@@ -203,6 +214,7 @@ Item {
                     if (e.key === Qt.Key_R) { win.doRecord(); e.accepted = true }
                     else if (e.key === Qt.Key_O) { win.doOcr(); e.accepted = true }
                     else if (e.key === Qt.Key_L) { win.doLens(); e.accepted = true }
+                    else if (e.key === Qt.Key_C) { root.mode = "circle"; win.hasSel = false; win.lasso = []; e.accepted = true }
                 }
 
                 onVisibleChanged: if (visible) canvas.forceActiveFocus()
@@ -291,8 +303,83 @@ Item {
                     onDoubleClicked: mouse => { if (inside(mouse.x, mouse.y)) win.doCapture() }
                 }
 
+                // ---- Circle to Search: вільна обводка (lasso) ----
+                MouseArea {
+                    id: lassoArea
+                    anchors.fill: parent
+                    enabled: root.mode === "circle"
+                    visible: enabled
+                    cursorShape: Qt.CrossCursor
+                    onPressed: mouse => {
+                        win.hasSel = false
+                        win.dragging = true
+                        win.lasso = [{ x: mouse.x, y: mouse.y }]
+                        lassoCanvas.requestPaint()
+                    }
+                    onPositionChanged: mouse => {
+                        if (!pressed) return
+                        const l = win.lasso[win.lasso.length - 1]
+                        if (Math.abs(mouse.x - l.x) + Math.abs(mouse.y - l.y) < 4) return
+                        win.lasso.push({ x: mouse.x, y: mouse.y })
+                        lassoCanvas.requestPaint()
+                    }
+                    onReleased: {
+                        win.dragging = false
+                        const p = win.lasso
+                        if (p.length < 6) { win.lasso = []; lassoCanvas.requestPaint(); return }
+                        let a = 1e9, b = 1e9, c = -1e9, d = -1e9
+                        for (let i = 0; i < p.length; i++) {
+                            a = Math.min(a, p[i].x); b = Math.min(b, p[i].y)
+                            c = Math.max(c, p[i].x); d = Math.max(d, p[i].y)
+                        }
+                        if (c - a < 24 || d - b < 24) { win.lasso = []; lassoCanvas.requestPaint(); return }
+                        const pad = 14   // трохи контексту навколо обводки, як у Pixel
+                        win.x1 = Math.max(0, a - pad);                 win.y1 = Math.max(0, b - pad)
+                        win.x2 = Math.min(canvas.width, c + pad);      win.y2 = Math.min(canvas.height, d + pad)
+                        win.hasSel = true
+                        if (root.intent === "ocr") win.doOcr()
+                        else if (root.intent === "lens" || root.circleAuto) win.doLens()
+                    }
+                }
+                Timer {   // переливається кольорами Google, поки малюєш
+                    interval: 33; repeat: true
+                    running: root.mode === "circle" && win.dragging
+                    onTriggered: { win.hueShift = (win.hueShift + 0.018) % 1; lassoCanvas.requestPaint() }
+                }
+                Canvas {
+                    id: lassoCanvas
+                    anchors.fill: parent
+                    visible: root.mode === "circle"
+                    // палітра Google: синій → червоний → жовтий → зелений
+                    readonly property var pal: [[66, 133, 244], [234, 67, 53], [251, 188, 5], [52, 168, 83]]
+                    function col(t, a) {
+                        const n = pal.length, q = t * n, i = Math.floor(q) % n, f = q - Math.floor(q)
+                        const c1 = pal[i], c2 = pal[(i + 1) % n]
+                        return "rgba(" + Math.round(c1[0] + (c2[0] - c1[0]) * f) + "," +
+                                         Math.round(c1[1] + (c2[1] - c1[1]) * f) + "," +
+                                         Math.round(c1[2] + (c2[2] - c1[2]) * f) + "," + a + ")"
+                    }
+                    onPaint: {
+                        const ctx = getContext("2d")
+                        ctx.clearRect(0, 0, width, height)
+                        const p = win.lasso
+                        if (p.length < 2) return
+                        ctx.lineCap = "round"; ctx.lineJoin = "round"
+                        for (let pass = 0; pass < 2; pass++) {          // 0 — м'яке сяйво, 1 — ядро
+                            ctx.lineWidth = pass === 0 ? 18 : 5
+                            for (let i = 1; i < p.length; i++) {
+                                ctx.strokeStyle = col(((i / p.length) + win.hueShift) % 1, pass === 0 ? 0.26 : 1.0)
+                                ctx.beginPath()
+                                ctx.moveTo(p[i - 1].x, p[i - 1].y)
+                                ctx.lineTo(p[i].x, p[i].y)
+                                ctx.stroke()
+                            }
+                        }
+                    }
+                }
+
                 Rectangle {
-                    visible: win.showSel
+                    visible: win.showSel && root.mode === "region"
                     x: win.sx; y: win.sy; width: win.sw; height: win.sh
                     color: "transparent"
                     border.color: M3.nothing ? M3.fgSurface : M3.primary
@@ -301,7 +388,7 @@ Item {
                 }
 
                 Rectangle {
-                    visible: win.showSel && win.sw > 24
+                    visible: win.showSel && root.mode === "region" && win.sw > 24
                     height: 28
                     width: sizeText.implicitWidth + 24
                     radius: height / 2
@@ -327,7 +414,7 @@ Item {
                         required property int index
                         readonly property bool isRight: index % 2 === 1
                         readonly property bool isBottom: index > 1
-                        visible: win.showSel && !win.dragging
+                        visible: win.showSel && root.mode === "region" && !win.dragging
                         width: 16; height: 16; radius: 8
                         color: M3.nothing ? M3.red : M3.primary
                         border.color: M3.nothing ? M3.fgSurface : M3.fgPrimary
@@ -353,7 +440,7 @@ Item {
                 }
 
                 Rectangle {
-                    visible: root.mode === "screen" || !win.hasSel
+                    visible: root.mode === "screen" || !win.hasSel || root.mode === "circle"
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: 48
                     height: 44
@@ -369,7 +456,9 @@ Item {
                         font.pixelSize: M3.nothing ? 11 : 14
                         font.family: M3.nothing ? M3.monoFont : Qt.application.font.family
                         font.letterSpacing: M3.nothing ? 1.5 : 0
-                        text: root.mode === "screen"
+                        text: root.mode === "circle"
+                              ? "Circle to Search  ·  draw around anything  ·  C circle  ·  O OCR  ·  Esc cancel"
+                              : root.mode === "screen"
                               ? "Entire screen  ·  Enter capture  ·  O OCR  ·  L lens  ·  R record  ·  Esc cancel"
                               : "Drag to select  ·  Enter capture  ·  O OCR  ·  L lens  ·  R record  ·  Esc cancel"
                     }
@@ -409,6 +498,11 @@ Item {
                             label: "Screen"; icon: "fullscreen"
                             toggled: root.mode === "screen"
                             onClicked: root.mode = "screen"
+                        }
+                        MButton {
+                            label: "Circle"; icon: "gesture"
+                            toggled: root.mode === "circle"
+                            onClicked: { root.mode = "circle"; win.hasSel = false; win.lasso = [] }
                         }
 
                         Rectangle { width: 1; height: 24; color: M3.outlineVariant; Layout.leftMargin: 4; Layout.rightMargin: 4 }

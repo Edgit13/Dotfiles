@@ -119,6 +119,7 @@ class ScanTests(Sandbox):
         ids = {entry["id"] for entry in index["apps"]}
         self.assertIn("fake-browser.desktop", ids)
         self.assertIn("fake-files.desktop", ids)
+        self.assertIn("edots-files.desktop", ids)
         self.assertNotIn("hidden.desktop", ids)
 
     def test_index_is_reused_until_a_directory_changes(self):
@@ -138,6 +139,17 @@ class ScanTests(Sandbox):
         files = apps.detect_role(index["apps"], "fileManager")
         self.assertEqual(browser["id"], "fake-browser.desktop")
         self.assertEqual(editor["id"], "fake-editor.desktop")
+        self.assertEqual(files["id"], "edots-files.desktop")
+
+    def test_without_edots_files_detection_uses_the_installed_manager(self):
+        original = apps.FILES_APP_READY
+        apps.FILES_APP_READY = False
+        try:
+            index = apps.load_index(refresh=True)
+            files = apps.detect_role(index["apps"], "fileManager")
+        finally:
+            apps.FILES_APP_READY = original
+            apps.load_index(refresh=True)
         self.assertEqual(files["id"], "fake-files.desktop")
 
 
@@ -176,13 +188,17 @@ class ConfigTests(Sandbox):
 
 
 class ApplyTests(Sandbox):
-    def test_apply_writes_environment_and_fish_only(self):
+    def test_apply_writes_environment_fish_and_files_entry(self):
         run(["set", "browser", "fake-browser.desktop", "--quiet"])
         env_file = self.config / "environment.d" / "10-edots-apps.conf"
         fish_file = self.cache / "edots" / "apps.fish"
+        desktop_file = self.data / "applications" / "edots-files.desktop"
         self.assertIn("BROWSER=true", env_file.read_text(encoding="utf-8"))
         self.assertIn("set -gx BROWSER 'true'", fish_file.read_text(encoding="utf-8"))
-        self.assertFalse((self.data / "applications" / "edots-files.desktop").exists())
+        self.assertTrue(desktop_file.exists())
+        desktop = desktop_file.read_text(encoding="utf-8")
+        self.assertIn("Exec=edots files %U", desktop)
+        self.assertIn("MimeType=inode/directory;", desktop)
 
     def test_dry_run_writes_nothing(self):
         run(["set", "browser", "fake-browser.desktop", "--quiet"])
@@ -196,6 +212,32 @@ class ApplyTests(Sandbox):
         self.assertEqual(code, 0)
         report = json.loads(text)
         self.assertEqual(report["changed"], [])
+
+
+class LauncherTests(Sandbox):
+    def test_files_opens_the_edots_window(self):
+        calls = []
+        original = apps.launch_files_app
+        apps.launch_files_app = lambda target=None: (calls.append(target), 4242)[1]
+        try:
+            code, out = run(["files", "/tmp", "--json"])
+        finally:
+            apps.launch_files_app = original
+        self.assertEqual(code, 0)
+        self.assertEqual(calls, ["/tmp"])
+        self.assertEqual(json.loads(out)["app"], "edots-files")
+        self.assertEqual(json.loads(out)["pid"], 4242)
+
+    def test_files_defaults_to_the_home_directory(self):
+        calls = []
+        original = apps.launch_files_app
+        apps.launch_files_app = lambda target=None: (calls.append(target), 7)[1]
+        try:
+            code, _ = run(["files"])
+        finally:
+            apps.launch_files_app = original
+        self.assertEqual(code, 0)
+        self.assertEqual(calls, [str(Path.home())])
 
 
 class ExecTests(unittest.TestCase):
@@ -216,6 +258,13 @@ class ExecTests(unittest.TestCase):
         entry = {"exec": "editor", "name": "E", "icon": "", "desktop": "",
                  "workdir": ""}
         self.assertEqual(apps.expand_exec(entry, "/tmp/a.txt"), ["editor", "/tmp/a.txt"])
+
+    def test_files_target_accepts_paths_and_file_uris(self):
+        self.assertEqual(apps._files_target("/tmp/a b"), "/tmp/a b")
+        self.assertEqual(apps._files_target("file:///tmp/a%20b"), "/tmp/a b")
+        self.assertEqual(apps._files_target("file:/tmp/a%20b"), "/tmp/a b")
+        self.assertEqual(apps._files_target(""), "")
+        self.assertEqual(apps._files_target(None), "")
 
     def test_role_for_mime(self):
         self.assertEqual(apps.role_for_mime("inode/directory"), "fileManager")

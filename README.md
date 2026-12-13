@@ -403,6 +403,8 @@ edots launcher           # also: wall, clipboard, wifi, mixer, audio, media, pow
 edots settings
 edots dashboard
 edots tasks
+edots picker            # Edots Picker: open file / folder / pick a screen
+edots picker screen     # copy a monitor name (also: file, folder)
 edots screenshot         # stop, to end a recording
 edots notifications      # open|toggle|close|clear|read|clear-read|dnd
 edots notifications mute ghostty   # mute / unmute one app

@@ -44,8 +44,10 @@ PanelWindow {
 
     Item {
         id: card
-        width: win.vertical ? win.d(52) : win.d(264)
-        height: win.vertical ? win.d(200) : win.d(52)
+        // Pixel: вся пігулка — повзунок, трохи більша
+        readonly property bool pixel: Theme.shape.pixel && !Theme.settings.nothing
+        width: win.vertical ? win.d(pixel ? 56 : 52) : win.d(pixel ? 280 : 264)
+        height: win.vertical ? win.d(pixel ? 220 : 200) : win.d(pixel ? 56 : 52)
 
         // зсув при появі: від краю екрана
         readonly property real dirX: win.vertical ? (win.atLeft ? -1 : 1) : 0
@@ -97,10 +99,54 @@ PanelWindow {
             anchors.fill: parent
             level: 0.5
             radius: Math.min(width, height) / 2
-            color: Theme.color.surfaceContainerHigh
+            color: card.pixel ? Theme.color.secondaryContainer : Theme.color.surfaceContainerHigh
+        }
+
+        // ---- Pixel: заливка primary з іконкою всередині, число справа ----
+        Item {
+            id: px
+            visible: card.pixel
+            anchors.centerIn: parent
+            width: win.vertical ? parent.height : parent.width
+            height: win.vertical ? parent.width : parent.height
+            rotation: win.vertical ? -90 : 0
+            readonly property real frac: card.muted ? 0 : Math.max(0, Math.min(1, OsdService.value))
+            property real shown: frac
+            Behavior on shown { MotionAnimation { role: "move" } }
+
+            Rectangle {
+                id: pxFill
+                height: parent.height
+                width: Math.max(height, parent.width * Math.min(1, px.shown))
+                radius: height / 2
+                color: card.accent
+                Behavior on color { MotionColorAnimation { role: "stateChange" } }
+            }
+            Text {
+                x: 0
+                width: px.height; height: px.height
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                rotation: win.vertical ? 90 : 0
+                text: card.glyph
+                color: card.muted ? Theme.color.fgSurface : (card.over ? Theme.color.fgError : Theme.color.fgPrimary)
+                font { family: Theme.type.icons; pixelSize: win.d(24) }
+            }
+            ThemedText {
+                anchors.right: parent.right
+                anchors.rightMargin: win.d(20)
+                anchors.verticalCenter: parent.verticalCenter
+                rotation: win.vertical ? 90 : 0
+                text: card.muted ? Lang.t("ui.osd.mute") : Math.round(card.dispPct) + "%"
+                style: Theme.type.labelLarge
+                emphasized: true
+                color: px.shown > 0.86 ? Theme.color.fgPrimary : Theme.color.fgSecondaryContainer
+                Behavior on color { MotionColorAnimation { role: "stateChange" } }
+            }
         }
 
         GridLayout {
+            visible: !card.pixel
             anchors.fill: parent
             anchors.margins: win.d(6)
             rows: win.vertical ? 3 : 1

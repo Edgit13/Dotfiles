@@ -45,7 +45,7 @@ Item {
     Rectangle {
         id: menuBg
         anchors.fill: parent
-        radius: DockTheme.nothing ? 14 : 8
+        radius: DockTheme.nothing ? 14 : (DockTheme.pixel ? 24 : 8)
         color: DockTheme.surface_container_high
         border.width: DockTheme.nothing ? 1 : 0
         border.color: Qt.rgba(DockTheme.on_surface.r, DockTheme.on_surface.g, DockTheme.on_surface.b, 0.20)
@@ -65,7 +65,7 @@ Item {
 
                     width: menuColumn.width
                     height: 36
-                    radius: 6
+                    radius: DockTheme.pixel ? 18 : 6
                     // M3 menu item hover: primary state layer at 10%.
                     color: rowMouse.containsMouse
                         ? DockTheme.stateLayer(DockTheme.primary, 0.10)

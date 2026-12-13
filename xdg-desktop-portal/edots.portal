@@ -1,0 +1,4 @@
+[portal]
+DBusName=org.freedesktop.impl.portal.desktop.edots
+Interfaces=org.freedesktop.impl.portal.FileChooser
+UseIn=mango;Mango;MangoWM;wlroots;

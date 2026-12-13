@@ -72,6 +72,7 @@
             "side.installer": "Installer source",
             "side.files": "Files source",
             "side.player": "Player source",
+            "side.picker": "Picker source",
             "settings.title": "Site settings",
             "settings.sub": "Saved in this browser — no account, no cookies.",
             "settings.theme": "Theme",
@@ -106,7 +107,7 @@
             "products.sub": "Edots is not one folder. The desktop, the wallpapers, the small tools and the plugin SDK install, update and verify independently — with <code>edots pkg</code>.",
             "apps.kicker": "Apps",
             "apps.title": "Native companions,<br>same palette.",
-            "apps.sub": "Three standalone Rust + egui apps that run without Edots — but read its <code>theme.json</code> and colour files, so the desktop and its tools stay one system.",
+            "apps.sub": "Three standalone Rust + egui apps and the shell's own picker — all reading the same <code>theme.json</code> and colour files, so the desktop and its tools stay one system.",
             "apps.open": "Open the apps <span class=\"arrow\">→</span>",
             "design.kicker": "Design",
             "design.title": "Three languages,<br>one set of widgets.",
@@ -147,6 +148,7 @@
             "side.installer": "Джерело інсталятора",
             "side.files": "Джерело Files",
             "side.player": "Джерело плеєра",
+            "side.picker": "Джерело Picker",
             "settings.title": "Налаштування сайту",
             "settings.sub": "Зберігається у цьому браузері — без акаунта й cookie.",
             "settings.theme": "Тема",
@@ -181,7 +183,7 @@
             "products.sub": "Edots — це не одна тека. Десктоп, шпалери, дрібні інструменти й SDK плагінів встановлюються, оновлюються та перевіряються незалежно — через <code>edots pkg</code>.",
             "apps.kicker": "Застосунки",
             "apps.title": "Нативні супутники,<br>та сама палітра.",
-            "apps.sub": "Три самостійні застосунки на Rust + egui, які працюють без Edots — але читають його <code>theme.json</code> і файли кольорів, тож десктоп і його інструменти лишаються однією системою.",
+            "apps.sub": "Три самостійні застосунки на Rust + egui і власний вибір файлів та екранів оболонки — усі читають той самий <code>theme.json</code> і файли кольорів, тож десктоп та його інструменти лишаються однією системою.",
             "apps.open": "Відкрити застосунки <span class=\"arrow\">→</span>",
             "design.kicker": "Дизайн",
             "design.title": "Три мови,<br>один набір віджетів.",
@@ -228,10 +230,12 @@
         "Installer source": "Джерело інсталятора",
         "Files source": "Джерело Files",
         "Player source": "Джерело плеєра",
+        "Picker source": "Джерело Picker",
         "Wallpapers": "Шпалери",
         "Packages · MIT": "Пакунки · MIT",
         "File manager · MIT": "Файловий менеджер · MIT",
         "Music player · MIT": "Музичний плеєр · MIT",
+        "Picker · MIT": "Вибір · MIT",
         "A Wayland desktop by Nook. One Quickshell process, three design languages, and a palette that starts with your wallpaper.":
             "Wayland-десктоп від Nook. Один процес Quickshell, три мови дизайну й палітра, що починається зі шпалер.",
         "© 2026 Nook · MIT code · CC BY 4.0 wallpapers": "© 2026 Nook · код MIT · шпалери CC BY 4.0",
@@ -430,7 +434,8 @@
                 ["github", "GitHub", "https://github.com/Edgit13/Dotfiles", true],
                 ["installer", "Installer source", "https://github.com/Edgit13/edots-installer", true],
                 ["files", "Files source", "https://github.com/Edgit13/edots-fm", true],
-                ["player", "Player source", "https://github.com/Edgit13/edots-player", true]
+                ["player", "Player source", "https://github.com/Edgit13/edots-player", true],
+                ["picker", "Picker source", "https://github.com/Edgit13/Dotfiles/tree/master/quickshell/bar/portal", true]
             ]
         }
     ];

@@ -256,7 +256,7 @@ Item {
             anchors.centerIn: parent
             implicitWidth: tooltipText.implicitWidth + 20
             implicitHeight: tooltipText.implicitHeight + 12
-            radius: DockTheme.nothing ? 10 : 8
+            radius: DockTheme.nothing ? 10 : (DockTheme.pixel ? 14 : 8)
             color: DockTheme.nothing ? DockTheme.surface_container_high : DockTheme.on_surface
             border.width: DockTheme.nothing ? 1 : 0
             border.color: Qt.rgba(DockTheme.on_surface.r, DockTheme.on_surface.g, DockTheme.on_surface.b, 0.25)

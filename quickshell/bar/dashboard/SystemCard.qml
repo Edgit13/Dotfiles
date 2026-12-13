@@ -1,4 +1,5 @@
 import "root:/theme"
+import "root:/settings"
 import "root:/linear"
 import Quickshell
 import Quickshell.Io
@@ -19,9 +20,9 @@ DashCard {
         const d = Math.floor(sec / 86400)
         const h = Math.floor((sec % 86400) / 3600)
         const m = Math.floor((sec % 3600) / 60)
-        if (d > 0) return d + " д " + h + " год"
-        if (h > 0) return h + " год " + m + " хв"
-        return m + " хв"
+        if (d > 0) return Lang.t("ui.dash.up.dh").replace("{d}", d).replace("{h}", h)
+        if (h > 0) return Lang.t("ui.dash.up.hm").replace("{h}", h).replace("{m}", m)
+        return Lang.t("ui.dash.up.m").replace("{m}", m)
     }
 
     Process {

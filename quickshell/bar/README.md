@@ -62,6 +62,7 @@ quickshell/bar/
 ├── plugins/          # вбудовані приклади плагінів
 ├── widgets/          # десктоп-віджети
 ├── windows/          # Convert ring, Polkit, диспетчер завдань
+├── portal/           # xdg-desktop-portal: FileChooser + ScreenCast picker
 ├── scripts/          # допоміжні Python/shell-скрипти
 └── wallcolors.py     # шпалери → палітра для всієї системи
 ```
@@ -87,7 +88,53 @@ edots dashboard
 edots theme toggleDesign        # Material → Nothing → Linear
 ```
 
-Сирий IPC: `qs -p ~/.config/quickshell/bar/shell.qml ipc call <target> <function>` — цілі `pill`, `dashboard`, `tasks`, `settingsapp`, `screentool`, `notifications`, `osd`, `theme`, `plugins`, `dock`, `ilock` та інші.
+Сирий IPC: `qs -p ~/.config/quickshell/bar/shell.qml ipc call <target> <function>` — цілі `pill`, `dashboard`, `tasks`, `settingsapp`, `screentool`, `notifications`, `osd`, `theme`, `plugins`, `dock`, `ilock`, `filepicker`, `picker`, `portal` та інші.
+
+## xdg-desktop-portal
+
+`xdg-desktop-portal` віддає діалоги застосунків системним бекендам. Edots додає власний:
+
+- **FileChooser** — нативний вибір файлів у стилі бару (`portal/PortalFilePicker.qml`):
+  місця й диски, breadcrumbs, історія, пошук, фільтри порталу, приховані файли,
+  сортування, множинний вибір, режими збереження / кількох файлів / папки,
+  підтвердження перезапису. Бекенд — `portal/edots-portal` (Python + Gio,
+  D-Bus `org.freedesktop.impl.portal.desktop.edots`).
+- **ScreenCast** — `xdg-desktop-portal-wlr` із `chooser_type=simple`;
+  `portal/edots-portal-chooser` показує `PortalScreenPicker.qml` з живим
+  прев'ю кожного монітора. Enter — поточний екран, клік — вибраний,
+  Esc — скасувати; без Quickshell — відкат на `slurp`.
+
+Портал також доступний як окрема програма **Edots Picker**: `edots picker`
+або однойменний пункт у меню застосунків. Вона пропонує відкрити файл,
+відкрити папку або вибрати екран; вибір екрана копіює назву монітора в буфер
+і показує сповіщення. Використовуються ті самі діалоги, що й для порталу.
+
+Файли: `xdg-desktop-portal/{portals.conf,edots.portal,edots-portal.service}`,
+`xdg-desktop-portal-wlr/config`; `sync.sh` лінкує їх у `~/.config` і
+`~/.local/share`, а `install.sh` ставить `xdg-desktop-portal-wlr`,
+`python-gobject` і перезапускає портал. Після ручної зміни:
+
+```sh
+busctl --user call org.freedesktop.DBus /org/freedesktop/DBus \
+  org.freedesktop.DBus ReloadConfig
+systemctl --user restart xdg-desktop-portal.service
+GTK_USE_PORTAL=1 zenity --file-selection
+```
+
+`sync.sh install` already reloads the session bus and restarts the portal.
+
+Якщо ScreenCast пише `failed to connect to display` або `Unavailable cursor mode`,
+у systemd-сесії застряг старий Wayland-сокет:
+
+```sh
+dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP
+systemctl --user restart xdg-desktop-portal.service
+```
+
+`mango/autostart.conf` робить це автоматично під час логіну.
+
+FileChooser працює одразу; ScreenCast потребує пакета
+`xdg-desktop-portal-wlr` (`sudo pacman -S xdg-desktop-portal-wlr`).
 
 ## Бінди
 
@@ -106,6 +153,10 @@ qs -p ~/.config/quickshell/bar/shell.qml ipc call screentool circle
 ## Варіації десктоп-віджетів
 
 *Settings → Widgets*: `clockStyle` (digital · analog · stacked · bold · dotted), `weatherStyle` (card · glance · compact), `mediaStyle` (controls · art), `resourcesStyle` (rings · bars) і пресет **Pixel**.
+
+Віджети лежать просто на шпалерах. `qs -c bar ipc call widgets edit` (або перемикач **Режим редагування** в налаштуваннях) вмикає розкладку: тягніть віджет лівою кнопкою, тягніть за кутовий маркер, щоб змінити розмір (50–250 %), правий клік відкриває меню — **Перемістити / Замкнути / Скинути розмір / Скинути позицію / Сховати / Налаштування віджетів**. Замкнений віджет не рухається й не масштабується, але меню працює; позиції, розміри й замки зберігаються одразу.
+
+Окрім годинника, погоди, медіа та ресурсів, доступні **Календар** (місяць із підсвіченим сьогоднішнім днем і крапками справ/таймерів), **Справи** (активні задачі з `TodoService`; клік по рядку позначає виконаною) і **Таймери** (найближчий таймер `utimer`). Нові віджети типово вимкнені — увімкніть їх у режимі редагування або в *Settings → Widgets*.
 
 <br>
 

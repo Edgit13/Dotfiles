@@ -16,6 +16,7 @@ set -euo pipefail
 
 REPO_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
 SYSTEMD_HOME="$CONFIG_HOME/systemd/user"
 BACKUP_DIR="$HOME/.config-backup-$(date +%Y%m%d-%H%M%S)"
 
@@ -43,6 +44,24 @@ LINKS=(
 # ---------- file symlinks into systemd user dir ----------
 FILE_LINKS=(
   "systemd/swayidle.service:$SYSTEMD_HOME/swayidle.service"
+  # xdg-desktop-portal: Edots FileChooser backend + wlr screen picker
+  "xdg-desktop-portal/portals.conf:$CONFIG_HOME/xdg-desktop-portal/portals.conf"
+  "xdg-desktop-portal/portals.conf:$CONFIG_HOME/xdg-desktop-portal/mango-portals.conf"
+  "xdg-desktop-portal/portals.conf:$CONFIG_HOME/xdg-desktop-portal/Mango-portals.conf"
+  "xdg-desktop-portal/portals.conf:$CONFIG_HOME/xdg-desktop-portal/MangoWM-portals.conf"
+  "xdg-desktop-portal-wlr/config:$CONFIG_HOME/xdg-desktop-portal-wlr/config"
+  "xdg-desktop-portal/edots.portal:$DATA_HOME/xdg-desktop-portal/portals/edots.portal"
+  "xdg-desktop-portal/edots-portal.service:$DATA_HOME/dbus-1/services/org.freedesktop.impl.portal.desktop.edots.service"
+  # Edots Picker — standalone launcher for the portal surfaces
+  "edots/edots-picker.desktop:$DATA_HOME/applications/edots-picker.desktop"
+  "docs/assets/img/products/edots.svg:$DATA_HOME/icons/hicolor/scalable/apps/edots.svg"
+)
+
+# ---------- helpers installed for the current user (no sudo) ----------
+USER_BIN_LINKS=(
+  "edots/bin/edots:$HOME/.local/bin/edots"
+  "quickshell/bar/portal/edots-portal:$HOME/.local/bin/edots-portal"
+  "quickshell/bar/portal/edots-portal-chooser:$HOME/.local/bin/edots-portal-chooser"
 )
 
 # ---------- helpers that go into /usr/local/bin (need sudo) ----------
@@ -51,6 +70,8 @@ BIN_LINKS=(
   "edots/tool-manager/upkg:/usr/local/bin/upkg"
   "edots/tool-manager/utimer:/usr/local/bin/utimer"
   "edots/gtk-reload/gtk-reload:/usr/local/bin/gtk-reload"
+  "quickshell/bar/portal/edots-portal:/usr/local/bin/edots-portal"
+  "quickshell/bar/portal/edots-portal-chooser:/usr/local/bin/edots-portal-chooser"
 )
 
 # ---------- output helpers ----------
@@ -136,9 +157,60 @@ cmd_install() {
   fi
 
   echo
-  echo "── systemd user units ──"
+  echo "── edots files ──"
+  if [ "$DRY_RUN" = "1" ]; then
+    dim "DRY: build edots-files and install it to $HOME/.local/bin"
+  elif ! command -v cargo >/dev/null; then
+    warn "cargo missing — Edots Files was not rebuilt (install rustup)"
+  else
+    if ( cd "$REPO_DIR/edots/files" && cargo build --release --quiet ); then
+      run mkdir -p "$HOME/.local/bin"
+      run install -m755 "$REPO_DIR/edots/files/target/release/edots-files" \
+        "$HOME/.local/bin/edots-files"
+      info "edots-files installed"
+    else
+      warn "edots-files build failed — run: cd edots/files && cargo build --release"
+    fi
+  fi
+
+  echo
+  echo "── default applications ──"
+  if [ "${EDOTS_NO_APPS_APPLY:-0}" = "1" ]; then
+    dim "skipped (EDOTS_NO_APPS_APPLY=1)"
+  elif [ "$DRY_RUN" = "1" ]; then
+    dim "DRY: install the Edots Files desktop entry and apply app choices"
+  elif [ -f "$REPO_DIR/edots/bin/apps.py" ] && command -v python3 >/dev/null; then
+    # Also installs ~/.local/share/applications/edots-files.desktop, so the
+    # Settings picker can offer Edots Files on a fresh machine.
+    python3 "$REPO_DIR/edots/bin/apps.py" apply --quiet \
+      || warn "app defaults not applied (run: edots apps apply)"
+  else
+    warn "apps.py or python3 missing — app defaults were not applied"
+  fi
+
+  echo
+  echo "── user config + units ──"
   run mkdir -p "$SYSTEMD_HOME"
   for pair in "${FILE_LINKS[@]}"; do
+    _link "$REPO_DIR/${pair%%:*}" "${pair#*:}"
+  done
+
+  # The D-Bus session bus only scans service directories at startup, so a
+  # freshly linked org.freedesktop.impl.portal.desktop.edots.service would stay
+  # dormant until re-login. Ask it to reload instead.
+  if [ "$DRY_RUN" = "1" ]; then
+    dim "DRY: busctl --user call … ReloadConfig (pick up the portal service)"
+  elif command -v busctl >/dev/null 2>&1; then
+    busctl --user call org.freedesktop.DBus /org/freedesktop/DBus \
+      org.freedesktop.DBus ReloadConfig >/dev/null 2>&1 \
+      || warn "D-Bus reload failed — log out and in once for the portal backend"
+  fi
+
+  echo
+  echo "── user bin links ──"
+  run mkdir -p "$HOME/.local/bin"
+  for pair in "${USER_BIN_LINKS[@]}"; do
+    run chmod +x "$REPO_DIR/${pair%%:*}" 2>/dev/null || true
     _link "$REPO_DIR/${pair%%:*}" "${pair#*:}"
   done
 
@@ -239,12 +311,15 @@ cmd_status() {
   echo
   for pair in "${FILE_LINKS[@]}"; do _status "$REPO_DIR/${pair%%:*}" "${pair#*:}"; done
   echo
+  for pair in "${USER_BIN_LINKS[@]}"; do _status "$REPO_DIR/${pair%%:*}" "${pair#*:}"; done
+  echo
   for pair in "${BIN_LINKS[@]}"; do _status "$REPO_DIR/${pair%%:*}" "${pair#*:}"; done
 }
 
 cmd_unlink() {
   for pair in "${LINKS[@]}"; do _unlink "$REPO_DIR/${pair%%:*}" "${pair#*:}"; done
   for pair in "${FILE_LINKS[@]}"; do _unlink "$REPO_DIR/${pair%%:*}" "${pair#*:}"; done
+  for pair in "${USER_BIN_LINKS[@]}"; do _unlink "$REPO_DIR/${pair%%:*}" "${pair#*:}"; done
   for pair in "${BIN_LINKS[@]}"; do
     local src="$REPO_DIR/${pair%%:*}" dst="${pair#*:}"
     [ -L "$dst" ] && [ "$(readlink -f "$dst")" = "$(readlink -f "$src")" ] && sudo rm "$dst" && info "removed (sudo): $dst"

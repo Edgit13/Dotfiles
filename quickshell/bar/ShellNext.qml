@@ -14,6 +14,7 @@ import "root:/gameoverlay"
 import "root:/screentool"
 import "root:/lockscreen"
 import "root:/widgets/desktop"
+import "root:/portal"
 import Quickshell
 import Quickshell.Io
 import QtQuick
@@ -33,6 +34,43 @@ ShellRoot {
 
     id: root
 
+    // ── Edots Picker: standalone file/folder/screen picker ──
+    function openPicker(mode) {
+        const m = String(mode || "menu")
+        portalPickerHub.close()
+        if (portalFilePicker.active) portalFilePicker.cancel()
+        if (portalScreenPicker.active) portalScreenPicker.cancel()
+        if (m === "menu") { portalPickerHub.open(); return }
+        if (m === "screen") { portalScreenPicker.openStandalone(); return }
+        portalFilePicker.openStandalone(m === "folder" ? "folder" : "file")
+    }
+
+    function closePicker() {
+        portalPickerHub.close()
+        if (portalFilePicker.active) portalFilePicker.cancel()
+        if (portalScreenPicker.active) portalScreenPicker.cancel()
+    }
+
+    function finishPickerFile(data) {
+        if (!data || Number(data.response) !== 0) return
+        const uris = data.uris || []
+        for (let i = 0; i < uris.length; i++) {
+            let path = String(uris[i] || "")
+            if (path.indexOf("file://") === 0) {
+                try { path = decodeURIComponent(path.substring(7)) } catch (e) {}
+            }
+            if (path.length > 0) Quickshell.execDetached(["xdg-open", path])
+        }
+    }
+
+    function finishPickerScreen(name) {
+        const screen = String(name || "")
+        if (screen.length === 0) return
+        Quickshell.execDetached(["sh", "-c", "printf '%s' \"$1\" | wl-copy", "--", screen])
+        Quickshell.execDetached(["notify-send", "-a", "Edots", "-i", "video-display",
+                                 Lang.t("ui.picker.screenCopied"), screen])
+    }
+
     TaskManagerWindow { id: taskManagerWindow }
     SettingsWindow    { id: settingsWindow }
     ScreenTool        { id: screenTool }
@@ -40,6 +78,18 @@ ShellRoot {
     LockDesktopEditor { id: lockDesktopEditor }
     PolkitDialog      { id: polkitDialog }
     ConvertRing       { id: convertRing }
+    PortalFilePicker  {
+        id: portalFilePicker
+        onPicked: data => root.finishPickerFile(data)
+    }
+    PortalScreenPicker {
+        id: portalScreenPicker
+        onChosen: name => root.finishPickerScreen(name)
+    }
+    PortalPickerHub {
+        id: portalPickerHub
+        onChosen: mode => root.openPicker(mode)
+    }
 
     Connections {
         target: ShellState
@@ -275,6 +325,42 @@ ShellRoot {
             return PolkitService.active ? "asking" : "ready"
         }
         function cancel(): void { PolkitService.cancel() }
+    }
+
+    // xdg-desktop-portal: нативний FileChooser (edots-portal викликає open/close)
+    IpcHandler {
+        target: "filepicker"
+        function ping(): string { return "ready" }
+        function open(id: string): void { portalFilePicker.openRequest(id) }
+        function close(id: string): void { portalFilePicker.dismissRequest(id) }
+        function status(): string { return portalFilePicker.active ? "open" : "idle" }
+    }
+
+    // xdg-desktop-portal-wlr chooser: qs -c bar ipc call portal screen <fifo>
+    IpcHandler {
+        target: "portal"
+        function screen(fifo: string, helper: string): void { portalScreenPicker.open(fifo, helper, "", "") }
+        function cancelScreen(): void { portalScreenPicker.cancel() }
+        function status(): string {
+            if (portalScreenPicker.active) return "screen"
+            return portalFilePicker.active ? "file" : "idle"
+        }
+    }
+
+    // Edots Picker app: `edots picker [file|folder|screen]`
+    IpcHandler {
+        target: "picker"
+        function open(mode: string): string { root.openPicker(mode); return "ok" }
+        function file(): void { root.openPicker("file") }
+        function folder(): void { root.openPicker("folder") }
+        function screen(): void { root.openPicker("screen") }
+        function close(): void { root.closePicker() }
+        function status(): string {
+            if (portalPickerHub.active) return "menu"
+            if (portalScreenPicker.active) return "screen"
+            if (portalFilePicker.active) return "files"
+            return "idle"
+        }
     }
 
     // кільце конвертації: qs ipc call convert open <payload.json>
