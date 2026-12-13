@@ -62,25 +62,33 @@ Item {
     readonly property var wmap: { const m = cfg(widgetsKey); return (m && typeof m === "object") ? m : ({}) }
     readonly property var shapeList: ["default", "circle", "square", "pill", "oval"]
 
+    // Pixel-структура у стилі Nothing: зі сповіщеннями годинник стискається вдвічі й їде вгору-вліво,
+    // а дата / погода стають праворуч від нього. Перетягнуте користувачем береться з wmap.
     function basePos(id) {
-        const c = {
-            clock:    [0.50, 0.305],
-            date:     [0.50, 0.445],
-            weather:  [scene.mediaShown ? 0.405 : 0.500, 0.535],
-            media:    [scene.weatherShown ? 0.595 : 0.500, 0.535],
-            notif:    [0.800, 0.460],
-            user:     [0.50, 0.655],
-            password: [0.50, 0.845],
-            power:    [0.947, 0.947]
-        }[id] || [0.5, 0.5]
-        let x = c[0], y = c[1]
-        if (id === "power") return { x: x, y: y }
-        const shift = {
-            top:    { clock: 0.175, date: 0.315, weather: 0.405, media: 0.405, notif: 0.405, user: 0.525, password: 0.735 },
-            bottom: { clock: 0.425, date: 0.565, weather: 0.645, media: 0.645, notif: 0.645, user: 0.745, password: 0.905 }
-        }[layoutMode]
-        if (shift && shift[id] !== undefined) y = shift[id]
-        else if (layoutMode === "left" && id !== "notif") x = 0.30 + (x - 0.5) * 0.75
+        const cp = scene.compact
+        let x = 0.5, y = 0.5
+        switch (id) {
+        case "clock":   x = cp ? 0.40 : 0.50;  y = cp ? 0.125 : 0.305; break
+        case "date":    x = cp ? 0.64 : 0.50;  y = cp ? 0.105 : 0.445; break
+        case "weather":
+            if (cp) { x = 0.64; y = 0.155 }
+            else    { x = scene.mediaShown ? 0.405 : 0.500; y = 0.535 }
+            break
+        case "media":
+            x = (scene.weatherShown && !cp) ? 0.595 : 0.500
+            y = cp ? 0.60 : 0.535
+            break
+        case "notif":    x = 0.50;  y = 0.36;  break
+        case "user":     x = 0.50;  y = 0.70;  break
+        case "password": x = 0.50;  y = 0.855; break
+        case "power":    x = 0.947; y = 0.947; break
+        }
+        const content = id === "clock" || id === "date" || id === "weather" || id === "media" || id === "notif"
+        if (content) {
+            if (layoutMode === "top") y = Math.max(0.05, y - 0.05)
+            else if (layoutMode === "bottom") y = Math.min(0.88, y + 0.10)
+            else if (layoutMode === "left") x = 0.28 + (x - 0.5) * 0.8
+        }
         return { x: x, y: y }
     }
     function defColor(id) {
@@ -93,7 +101,7 @@ Item {
             x: o.x !== undefined ? o.x : b.x,
             y: o.y !== undefined ? o.y : b.y,
             shape: (o.shape !== undefined && shapeList.indexOf(o.shape) >= 0) ? o.shape : "default",
-            scale: o.scale !== undefined ? o.scale : 1,
+            scale: o.scale !== undefined ? o.scale : ((id === "clock" && scene.compact) ? 0.5 : 1),
             color: o.color !== undefined ? o.color : defColor(id)
         }
     }
@@ -125,6 +133,20 @@ Item {
     property real parX: 0
     property real parY: 0
     property var now: new Date()
+
+    // ── Pixel-поведінка ──
+    property bool userOpen: false                 // «свайп вгору»: будь-яка клавіша / клік
+    readonly property bool interactive: !preview && !editable
+    readonly property bool notifShown: editable || (String(cfg("notifMode") || "count") !== "off"
+                                                    && NotificationService.count > 0)
+    readonly property bool compact: !editable && notifShown      // є сповіщення → годинник стискається
+    readonly property bool open: interactive && (userOpen || scene.ctl.passText.length > 0
+                                                 || scene.ctl.statusWorking || scene.ctl.statusError)
+    // у редакторі / прев'ю пароль і Face ID видно завжди — їх треба вміти тягати
+    property real reveal: interactive ? (open ? 1 : 0) : 1
+    Behavior on reveal { MotionAnimation { role: "expand" } }
+    property real fade: open ? 0.22 : 1.0                         // решта віджетів тьмяніє, поки вводиш пароль
+    Behavior on fade { MotionAnimation { role: "fade" } }
 
     // Face ID (керується з LockScreen.qml)
     readonly property bool faceShown: scene.ctl.faceEnabled === true
@@ -270,7 +292,13 @@ Item {
         anchors.fill: parent
         enabled: !scene.editable
         hoverEnabled: true
-        onClicked: scene.focusInput()
+        onClicked: {
+            if (scene.interactive) {
+                if (scene.open && scene.ctl.passText.length === 0 && !scene.ctl.statusWorking) scene.userOpen = false
+                else scene.userOpen = true
+            }
+            scene.focusInput()
+        }
         onPositionChanged: mouse => {
             if (!scene.parallax) return
             scene.parX = (mouse.x / width  - 0.5) * 2
@@ -280,6 +308,52 @@ Item {
     }
     Behavior on parX { MotionAnimation { role: "move" } }
     Behavior on parY { MotionAnimation { role: "move" } }
+
+    // ---------------------------------------------------------------- підказка «свайп вгору»
+    Column {
+        id: hint
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 30 * scene.k
+        spacing: 12
+        opacity: scene.st(0.5, 0.4) * (1 - scene.reveal)
+        visible: opacity > 0.01
+        property int phase: 0
+        Timer {
+            interval: 420; repeat: true
+            running: hint.visible && ThemeMotion.enabled && !ThemeMotion.reduced
+            onTriggered: hint.phase = (hint.phase + 1) % 3
+        }
+        // три точки «біжать» вгору, активна — червона
+        Column {
+            anchors.horizontalCenter: parent.horizontalCenter
+            spacing: 7
+            Repeater {
+                model: 3
+                delegate: Rectangle {
+                    required property int index
+                    readonly property bool lit: index === 2 - hint.phase
+                    width: 5; height: 5; radius: 2.5
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    color: lit ? scene.red : scene.ink
+                    opacity: lit ? 1.0 : ThemeNothing.dotOpacityOff
+                    Behavior on opacity { MotionAnimation { role: "hover" } }
+                    Behavior on color { MotionColorAnimation { role: "stateChange" } }
+                }
+            }
+        }
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: Lang.t("lock.enter").toUpperCase()
+            color: scene.dim
+            font { family: scene.mono; pixelSize: 12; letterSpacing: 4 }
+        }
+        Rectangle {
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: 120 * scene.k; height: 1
+            color: scene.line
+        }
+    }
 
     // ---------------------------------------------------------------- шапка
     Row {
@@ -314,7 +388,7 @@ Item {
         id: wClock
         host: scene
         wid: "clock"
-        opacity: scene.st(0.05, 0.5)
+        opacity: scene.st(0.05, 0.5) * scene.fade
 
         Column {
             spacing: Math.round(16 * scene.k)
@@ -378,7 +452,7 @@ Item {
         host: scene
         wid: "date"
         shown: scene.showDate || scene.showGreeting
-        opacity: scene.st(0.12, 0.45)
+        opacity: scene.st(0.12, 0.45) * scene.fade
 
         Row {
             spacing: 10
@@ -406,7 +480,7 @@ Item {
         host: scene
         wid: "weather"
         shown: scene.weatherWidget
-        opacity: scene.st(0.2, 0.45)
+        opacity: scene.st(0.2, 0.45) * scene.fade
 
         Item {
             width: chipRow.implicitWidth + 30
@@ -448,7 +522,7 @@ Item {
         host: scene
         wid: "media"
         shown: scene.mediaWidget && (MediaService.has || scene.editable)
-        opacity: scene.st(0.2, 0.45)
+        opacity: scene.st(0.2, 0.45) * scene.fade
 
         Item {
             width: mediaRow.implicitWidth + 30
@@ -496,9 +570,8 @@ Item {
         id: wNotif
         host: scene
         wid: "notif"
-        shown: scene.editable || (String(scene.cfg("notifMode") || "count") !== "off"
-                                  && NotificationService.count > 0)
-        opacity: scene.st(0.3, 0.4)
+        shown: scene.notifShown
+        opacity: scene.st(0.3, 0.4) * scene.fade
 
         LockNotifWidget {
             host: scene
@@ -513,7 +586,8 @@ Item {
         host: scene
         wid: "user"
         shown: scene.faceShown || scene.editable
-        opacity: scene.faceShown ? scene.st(0.28, 0.4) : 0.35
+        opacity: (scene.faceShown ? scene.st(0.28, 0.4) : 0.35) * scene.reveal
+        transform: Translate { y: (1 - scene.reveal) * 26 * scene.k }
 
         Column {
             spacing: 10
@@ -559,7 +633,8 @@ Item {
         host: scene
         wid: "password"
         shapeable: false
-        opacity: scene.st(0.38, 0.42)
+        opacity: scene.st(0.38, 0.42) * scene.reveal
+        transform: Translate { y: (1 - scene.reveal) * 26 * scene.k }
 
         Column {
             spacing: 14
@@ -769,10 +844,17 @@ Item {
             text = ""
         }
         Keys.onPressed: ev => {
-            if (!scene.preview && scene.ctl.devKeys !== undefined && scene.ctl.devKeys.handle(ev))
+            if (!scene.preview && scene.ctl.devKeys !== undefined && scene.ctl.devKeys.handle(ev)) {
                 ev.accepted = true
+                return
+            }
+            // будь-яка інша клавіша «піднімає» ввід (як свайп вгору на Pixel)
+            if (scene.interactive && ev.key !== Qt.Key_Escape) scene.userOpen = true
         }
-        Keys.onEscapePressed: { scene.ctl.passText = ""; text = "" }
+        Keys.onEscapePressed: {
+            if (scene.ctl.passText.length > 0) { scene.ctl.passText = ""; text = "" }
+            else scene.userOpen = false
+        }
     }
 
     // ---------------------------------------------------------------- анімації подій

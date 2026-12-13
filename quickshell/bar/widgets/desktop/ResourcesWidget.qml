@@ -16,20 +16,34 @@ WidgetFrame {
 
     readonly property real _d: Math.min(contentItem.width, contentItem.height)
     readonly property real _t: Math.max(5, unit * 0.045)
+    readonly property bool bars: WidgetsConfig.resourcesStyle === "bars"
+
+    Column {
+        anchors.centerIn: parent
+        width: parent.width
+        visible: root.bars
+        spacing: root.unit * 0.05
+        ResourceBar { unit: root.unit; onColor: root.onColor; label: "CPU";  value: PerformanceService.cpuPercent / 100;  barColor: root.accentColor }
+        ResourceBar { unit: root.unit; onColor: root.onColor; label: "RAM";  value: PerformanceService.ramPercent / 100;  barColor: root.onColor }
+        ResourceBar { unit: root.unit; onColor: root.onColor; label: "Disk"; value: PerformanceService.diskPercent / 100; barColor: Theme.alpha(root.onColor, 0.6) }
+    }
 
     ArcGauge {
+        visible: !root.bars
         anchors.centerIn: parent
         width: root._d; height: width; thickness: root._t
         value: PerformanceService.cpuPercent / 100
         trackColor: Theme.alpha(root.onColor, 0.16); valueColor: root.accentColor
     }
     ArcGauge {
+        visible: !root.bars
         anchors.centerIn: parent
         width: root._d * 0.76; height: width; thickness: root._t
         value: PerformanceService.ramPercent / 100
         trackColor: Theme.alpha(root.onColor, 0.16); valueColor: root.onColor
     }
     ArcGauge {
+        visible: !root.bars
         anchors.centerIn: parent
         width: root._d * 0.52; height: width; thickness: root._t
         value: PerformanceService.diskPercent / 100
@@ -37,6 +51,7 @@ WidgetFrame {
     }
     Column {
         anchors.centerIn: parent
+        visible: !root.bars
         ThemedText {
             anchors.horizontalCenter: parent.horizontalCenter
             text: Math.round(PerformanceService.cpuPercent) + "%"

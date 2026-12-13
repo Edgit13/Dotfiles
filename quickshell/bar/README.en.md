@@ -62,6 +62,7 @@ quickshell/bar/
 ├── plugins/          # bundled plugin examples
 ├── widgets/          # desktop widgets
 ├── windows/          # Convert ring, Polkit, task manager
+├── portal/           # xdg-desktop-portal: FileChooser + ScreenCast picker
 ├── scripts/          # helper Python/shell scripts
 └── wallcolors.py     # wallpaper → palette for the whole system
 ```
@@ -87,7 +88,54 @@ edots dashboard
 edots theme toggleDesign        # Material → Nothing → Linear
 ```
 
-Raw IPC: `qs -p ~/.config/quickshell/bar/shell.qml ipc call <target> <function>` — targets include `pill`, `dashboard`, `tasks`, `settingsapp`, `screentool`, `notifications`, `osd`, `theme`, `plugins`, `dock` and `ilock`.
+Raw IPC: `qs -p ~/.config/quickshell/bar/shell.qml ipc call <target> <function>` — targets include `pill`, `dashboard`, `tasks`, `settingsapp`, `screentool`, `notifications`, `osd`, `theme`, `plugins`, `dock`, `ilock`, `filepicker`, `picker`, `portal` and more.
+
+## xdg-desktop-portal
+
+`xdg-desktop-portal` routes application dialogs to system backends. Edots ships its own:
+
+- **FileChooser** — a native file picker in the bar's visual language
+  (`portal/PortalFilePicker.qml`): places and devices, breadcrumbs, history,
+  search, portal filters, hidden files, sorting, multi-select,
+  save / save-files / folder modes and overwrite confirmation. The backend is
+  `portal/edots-portal` (Python + Gio, D-Bus
+  `org.freedesktop.impl.portal.desktop.edots`).
+- **ScreenCast** — `xdg-desktop-portal-wlr` with `chooser_type=simple`;
+  `portal/edots-portal-chooser` opens `PortalScreenPicker.qml` with a live
+  preview of every monitor. Enter shares the current screen, click shares the
+  chosen one, Esc cancels; without Quickshell it falls back to `slurp`.
+
+The same surfaces are available as a standalone **Edots Picker** app:
+`edots picker` or the matching entry in the application menu. It can open a
+file, open a folder, or pick a screen; picking a screen copies the monitor name
+to the clipboard and shows a notification. Both flows reuse the portal dialogs.
+
+Config lives in `xdg-desktop-portal/{portals.conf,edots.portal,edots-portal.service}`
+and `xdg-desktop-portal-wlr/config`. `sync.sh` links it into `~/.config` and
+`~/.local/share`, while `install.sh` installs `xdg-desktop-portal-wlr`,
+`python-gobject` and restarts the portal. After a manual change:
+
+```sh
+busctl --user call org.freedesktop.DBus /org/freedesktop/DBus \
+  org.freedesktop.DBus ReloadConfig
+systemctl --user restart xdg-desktop-portal.service
+GTK_USE_PORTAL=1 zenity --file-selection
+```
+
+`sync.sh install` already reloads the session bus and restarts the portal.
+
+If ScreenCast reports `failed to connect to display` or `Unavailable cursor mode`,
+the systemd user session is holding a stale Wayland socket:
+
+```sh
+dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP
+systemctl --user restart xdg-desktop-portal.service
+```
+
+`mango/autostart.conf` does this automatically at login.
+
+FileChooser works immediately; ScreenCast needs `xdg-desktop-portal-wlr`
+(`sudo pacman -S xdg-desktop-portal-wlr`).
 
 ## Keybinds
 
@@ -106,6 +154,10 @@ Needs `grim`, `magick` and `wl-clipboard`. Turn off search-on-release in *Settin
 ## Desktop widget variations
 
 *Settings → Widgets*: `clockStyle` (digital · analog · stacked · bold · dotted), `weatherStyle` (card · glance · compact), `mediaStyle` (controls · art), `resourcesStyle` (rings · bars) and the **Pixel** preset.
+
+Widgets sit directly on the wallpaper. `qs -c bar ipc call widgets edit` (or the **Edit mode** switch in Settings) turns on arranging: drag a widget with the left button, drag its corner handle to resize (50–250 %), right-click for the widget menu — **Move / Lock / Reset size / Reset position / Hide / Widget settings**. A locked widget cannot be moved or resized but still has its menu; positions, sizes and locks are saved immediately.
+
+Besides clock, weather, media and resources there are **Calendar** (month grid with today highlighted and dots for tasks/timers), **Tasks** (active `TodoService` items; click a row to complete it) and **Timers** (next `utimer` countdown). The new widgets are off by default — enable them in edit mode or *Settings → Widgets*.
 
 <br>
 

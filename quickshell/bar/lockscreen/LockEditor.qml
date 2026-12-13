@@ -10,7 +10,6 @@ Item {
     id: root
     implicitHeight: col.implicitHeight
 
-    readonly property bool uk: Lang.current.indexOf("uk") === 0
     ColumnLayout {
         id: col
         width: parent.width
@@ -33,9 +32,7 @@ Item {
             }
             ThemedText {
                 Layout.fillWidth: true
-                text: root.uk
-                      ? "Тягни елементи прямо на прев'ю. Вибери віджет нижче, щоб змінити форму, колір і розмір."
-                      : "Drag elements right on the preview. Pick a widget below to change its shape, colour and size."
+                text: Lang.t("ui.lw.edit.hint")
                 style: Theme.type.bodySmall
                 color: Theme.color.fgSurfaceVariant
                 wrapMode: Text.WordWrap
@@ -65,7 +62,7 @@ Item {
                 Text { anchors.verticalCenter: parent.verticalCenter; text: "open_in_full"; font.family: "Material Symbols Rounded"; font.pixelSize: 20; color: Theme.color.fgPrimary }
                 ThemedText {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: root.uk ? "Редагувати на весь екран" : "Edit on full screen"
+                    text: Lang.t("ui.lw.edit.full")
                     style: Theme.type.labelLarge
                     color: Theme.color.fgPrimary
                 }

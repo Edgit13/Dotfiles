@@ -1,4 +1,5 @@
 import "root:/theme"
+import "root:/settings"
 import "root:/linear"
 import "root:/services"
 import Quickshell
@@ -10,9 +11,9 @@ DashCard {
     id: root
     // «Таймер · 10.26 13:00 Call mom» — найближче заплановане нагадування (utimer), якщо є
     title: TimerService.next
-        ? ("Таймер · " + TimerService.short(TimerService.next.at)
+        ? (Lang.t("ui.dash.timer") + " · " + TimerService.short(TimerService.next.at)
            + (TimerService.next.message ? "  " + TimerService.next.message.slice(0, 16) : ""))
-        : "Таймер"
+        : Lang.t("ui.dash.timer")
 
     property int totalSeconds: 5 * 60
     property int remaining: totalSeconds
@@ -56,7 +57,7 @@ DashCard {
     }
     Process {
         id: notifyProc
-        command: ["notify-send", "Таймер", "Час вийшов", "-a", "Edots"]
+        command: ["notify-send", Lang.t("ui.dash.timer"), Lang.t("ui.dash.timer.done"), "-a", "Edots"]
     }
 
     component RoundBtn: Rectangle {
@@ -110,7 +111,7 @@ DashCard {
             visible: !root._started
             RoundBtn { icon: "\ue15b"; onClicked: root.addMinutes(-1) }
             ThemedText {
-                text: Math.round(root.totalSeconds / 60) + (Theme.linear ? " ХВ" : " хв")
+                text: Math.round(root.totalSeconds / 60) + (Theme.linear ? Lang.t("ui.dash.min").toUpperCase() : Lang.t("ui.dash.min"))
                 style: Theme.linear ? Theme.type.micro : Theme.type.labelMedium
                 color: Theme.linear ? ThemeLinear.muted : Theme.color.fgSurfaceVariant
                 Layout.preferredWidth: 56

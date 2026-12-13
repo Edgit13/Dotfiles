@@ -14,7 +14,7 @@ Singleton {
             mode:          { type: "enum", options: ["system","light","dark"], default: "dark" },
             dynamicColor:  { type: "bool", default: true },
             accent:        { type: "color", default: "#74e7c8" },
-            cornerStyle:   { type: "enum", options: ["material","expressive","rounded"], default: "expressive" },
+            cornerStyle:   { type: "enum", options: ["pixel","material","expressive","rounded"], default: "pixel" },
             uiScale:       { type: "num", min: 0.75, max: 1.5, step: 0.05, default: 1.0 }
         },
         animations: {

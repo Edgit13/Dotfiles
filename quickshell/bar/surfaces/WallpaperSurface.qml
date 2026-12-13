@@ -69,7 +69,7 @@ Item {
 
             command = ["sh", "-c",
                 "awww img -t wave '" + path + "' && python3 " +
-                Quickshell.env("HOME") + "/.config/mango/scripts/wallcolors.py '" + path + "'"
+                Quickshell.env("HOME") + "/.config/mango/scripts/wallcolors.py --no-shell-restart '" + path + "'"
             ]
             running = true
         }

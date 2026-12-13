@@ -8,7 +8,6 @@ import QtQuick.Layouts
 Item {
     id: root
 
-    readonly property bool uk: Lang.current.indexOf("uk") === 0
     property bool active: true                     // false → дашборд закрито: не качаємо й не опитуємо
     readonly property bool live: active && visible
     readonly property bool hasLines: LyricsService.status === "ok" && LyricsService.lines.length > 0
@@ -41,8 +40,8 @@ Item {
         ThemedText {
             Layout.fillWidth: true
             horizontalAlignment: Text.AlignHCenter
-            text: LyricsService.status === "loading" ? (root.uk ? "Шукаю текст…" : "Looking for lyrics…")
-                : (root.uk ? "Тексту для цього треку немає" : "No lyrics for this track")
+            text: LyricsService.status === "loading" ? Lang.t("ui.lyrics.loading")
+                : Lang.t("ui.lyrics.none")
             style: Theme.type.bodyLarge
             color: Theme.color.fgSurfaceVariant
             wrapMode: Text.Wrap

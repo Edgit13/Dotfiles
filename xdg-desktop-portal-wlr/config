@@ -1,0 +1,10 @@
+# xdg-desktop-portal-wlr — налаштування для Mango (wlroots).
+# chooser_cmd показує нативний вибір екрана Edots; якщо Quickshell
+# недоступний, скрипт сам відкочується на slurp.
+
+[screencast]
+max_fps=60
+chooser_type=simple
+# Works with either the user-level (~/.local/bin) or system-wide
+# (/usr/local/bin) helper installed by sync.sh / install.sh.
+chooser_cmd=/bin/sh -c 'p="$HOME/.local/bin/edots-portal-chooser"; [ -x "$p" ] || p=/usr/local/bin/edots-portal-chooser; exec "$p"'

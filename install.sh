@@ -1614,6 +1614,19 @@ post_install() {
       fi
     done
 
+    # Pick up the newly linked D-Bus service file without a re-login, then
+    # restart so xdg-desktop-portal refreshes its backend list.
+    if command -v busctl >/dev/null 2>&1; then
+      busctl --user call org.freedesktop.DBus /org/freedesktop/DBus \
+        org.freedesktop.DBus ReloadConfig >/dev/null 2>&1 || true
+    fi
+    # xdg-desktop-portal picks up the new Edots backend only after a restart.
+    if systemctl --user restart xdg-desktop-portal.service 2>/dev/null; then
+      c_ok "xdg-desktop-portal restarted"
+    else
+      c_warn "xdg-desktop-portal restart failed (it will reload on next login)"
+    fi
+
     # Older installs shipped a separate logind-watch unit. Locking now goes
     # through the bar shell's `ilock` IPC, so that unit only restart-loops.
     if [ -f "$HOME/.config/systemd/user/edots-lockscreen.service" ]; then
@@ -1696,7 +1709,7 @@ install_arch() {
   # ───────────────────── pacman (official repos) ─────────────────────
   PACMAN_PKGS=(
     # Wayland / compositor
-    xdg-desktop-portal-wlr xdg-desktop-portal-gtk xdg-utils
+    xdg-desktop-portal xdg-desktop-portal-wlr xdg-desktop-portal-gtk xdg-utils
     swayidle wlr-randr
     # Fonts
     ttf-material-symbols-variable ttf-fira-code ttf-jetbrains-mono
@@ -1711,7 +1724,7 @@ install_arch() {
     # Apps (file managers, browsers, media, ... come from the optional groups)
     kitty
     libnotify cpupower playerctl bc
-    inotify-tools python python-pip python-pillow
+    inotify-tools python python-pip python-pillow python-gobject
     # Shell / dev tools
     fish jq fastfetch neovim git ripgrep fd rofi curl
     eza bat btop cava yazi fzf github-cli
@@ -1875,6 +1888,10 @@ pkgname() {
     fedora:imagemagick|suse:imagemagick) echo ImageMagick ;;
     debian:tesseract|suse:tesseract) echo tesseract-ocr ;; fedora:tesseract) echo tesseract ;; gentoo:tesseract) echo app-text/tesseract ;;
     debian:python) echo python3 ;; fedora:python|suse:python) echo python3 ;; gentoo:python) echo dev-lang/python ;;
+    debian:python-gobject) echo python3-gi ;; fedora:python-gobject|suse:python-gobject) echo python3-gobject ;; gentoo:python-gobject) echo dev-python/pygobject ;;
+    gentoo:xdg-desktop-portal) echo gui-libs/xdg-desktop-portal ;;
+    gentoo:xdg-desktop-portal-gtk) echo gui-libs/xdg-desktop-portal-gtk ;;
+    gentoo:xdg-desktop-portal-wlr) echo gui-libs/xdg-desktop-portal-wlr ;;
     debian:pam-dev) echo libpam0g-dev ;;         fedora:pam-dev|suse:pam-dev) echo pam-devel ;; gentoo:pam-dev) echo sys-libs/pam ;;
     gentoo:gcc) echo sys-devel/gcc ;;
     debian:fonts-mono) echo fonts-jetbrains-mono ;; fedora:fonts-mono) echo jetbrains-mono-fonts-all ;; suse:fonts-mono) echo jetbrains-mono-fonts ;;
@@ -1923,6 +1940,7 @@ install_generic() {
 
   local CORE=(git curl gcc pam-dev python nm brightnessctl cliphist wl-clipboard notify swaync swayidle wlr-randr ppd
               pipewire wireplumber upower playerctl grim slurp wf-recorder imagemagick tesseract rofi kitty jq xdg-utils
+              xdg-desktop-portal xdg-desktop-portal-gtk xdg-desktop-portal-wlr python-gobject
               fonts-mono quickshell mangowm awww matugen fonts-icons)
   local OPT=(fish neovim fastfetch)
   local list=("${CORE[@]}"); [ "$MINIMAL" = 0 ] && list+=("${OPT[@]}")

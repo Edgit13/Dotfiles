@@ -12,12 +12,50 @@ WidgetFrame {
 
     SystemClock { id: sc; precision: ClockSettings.showSeconds ? SystemClock.Seconds : SystemClock.Minutes }
     readonly property date shown: ClockSettings.displayDate(sc.date)
-    readonly property bool analog: WidgetsConfig.clockStyle === "analog"
+    readonly property string style: WidgetsConfig.clockStyle
+    readonly property bool dotted: style === "dotted"
+    readonly property bool analog: style === "analog" || dotted
+    readonly property bool stacked: style === "stacked"
+    readonly property bool bold: style === "bold"
+
+    // ---- stacked (Pixel): години й хвилини у два щільні рядки ----
+    Column {
+        anchors.centerIn: parent
+        visible: root.stacked
+        spacing: -root.unit * 0.06
+        ThemedText {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: Qt.formatDateTime(root.shown, ClockSettings.hour12 ? "h" : "HH")
+            style: Theme.type.displayLarge
+            font.pixelSize: root.unit * 0.36
+            emphasized: true
+            color: root.onColor
+        }
+        ThemedText {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: Qt.formatDateTime(root.shown, "mm")
+            style: Theme.type.displayLarge
+            font.pixelSize: root.unit * 0.36
+            emphasized: true
+            color: root.accentColor
+        }
+    }
+
+    // ---- bold: лише час, великий ----
+    ThemedText {
+        anchors.centerIn: parent
+        visible: root.bold
+        text: Qt.formatDateTime(root.shown, ClockSettings.hour12 ? "h:mm" : "HH:mm")
+        style: Theme.type.displayLarge
+        font.pixelSize: root.unit * 0.4
+        emphasized: true
+        color: root.onColor
+    }
 
     // ---- digital ----
     Column {
         anchors.centerIn: parent
-        visible: !root.analog
+        visible: root.style === "digital"
         spacing: 0
         ThemedText {
             anchors.horizontalCenter: parent.horizontalCenter
@@ -60,8 +98,8 @@ WidgetFrame {
                 Rectangle {
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: 0
-                    width: index % 3 === 0 ? 3 : 2
-                    height: face.height * (index % 3 === 0 ? 0.08 : 0.045)
+                    width: root.dotted ? face.height * (index % 3 === 0 ? 0.055 : 0.035) : (index % 3 === 0 ? 3 : 2)
+                    height: root.dotted ? width : face.height * (index % 3 === 0 ? 0.08 : 0.045)
                     radius: width / 2
                     color: Theme.alpha(root.onColor, index % 3 === 0 ? 0.9 : 0.45)
                 }

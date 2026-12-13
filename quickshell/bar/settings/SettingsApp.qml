@@ -48,7 +48,6 @@ Item {
         return 0
     }
 
-    readonly property bool uk: Lang.current.indexOf("uk") === 0
 
     // Кольорові іконки сторінок (dux-style): тональні пари з теми, по колу за індексом
     function accentBg(i) {
@@ -390,7 +389,7 @@ Item {
                     }
                     ThemedText {
                         visible: SettingsSearch.active
-                        text: app.searchCount + (app.uk ? (Theme.linear ? " ЗНАЙДЕНО" : " знайдено") : (Theme.linear ? " FOUND" : " found"))
+                        text: (Theme.linear ? Lang.tn("ui.search.found", app.searchCount).toUpperCase() : Lang.tn("ui.search.found", app.searchCount))
                         style: Theme.linear ? Theme.type.micro : Theme.type.labelMedium
                         color: Theme.linear ? ThemeLinear.muted : Theme.color.fgSurfaceVariant
                     }
@@ -512,7 +511,7 @@ Item {
                         }
                         ThemedText {
                             Layout.alignment: Qt.AlignHCenter
-                            text: app.uk ? "Нічого не знайдено" : "No settings found"
+                            text: Lang.t("ui.search.none")
                             style: Theme.type.titleMedium
                             color: Theme.color.fgSurfaceVariant
                         }
@@ -662,7 +661,7 @@ Item {
                     // ───────── Applications ─────────
                     PageApps {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: visible ? Math.max(760, flick.height - Theme.space.xl * 2) : 0
+                        // висота за вмістом: фіксований мінімум обрізав нижні картки
                         visible: app.currentIndex === app.appsPageIndex && !SettingsSearch.active
                     }
 

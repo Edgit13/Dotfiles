@@ -10,17 +10,16 @@ Item {
     required property var pv
     implicitHeight: col.implicitHeight
 
-    readonly property bool uk: Lang.current.indexOf("uk") === 0
     readonly property bool nothing: Theme.settings.nothing
     readonly property var defs: [
-        { id: "clock",    uk: "Годинник",         en: "Clock",            shape: true,  toggle: "" },
-        { id: "date",     uk: "Дата",             en: "Date",             shape: true,  toggle: "showDate" },
-        { id: "weather",  uk: "Погода",           en: "Weather",          shape: true,  toggle: "weatherWidget" },
-        { id: "media",    uk: "Зараз грає",       en: "Now playing",      shape: true,  toggle: "mediaWidget" },
-        { id: "notif",    uk: "Сповіщення",       en: "Notifications",    shape: true,  toggle: "" },
-        { id: "user",     uk: "Профіль / Face ID", en: "Profile / Face ID", shape: true, toggle: "" },
-        { id: "password", uk: "Пароль",           en: "Password",         shape: false, toggle: "" },
-        { id: "power",    uk: "Живлення",         en: "Power",            shape: false, toggle: "powerButtons" }
+        { id: "clock",    key: "ui.lw.clock",            shape: true,  toggle: "" },
+        { id: "date",     key: "ui.lw.date",             shape: true,  toggle: "showDate" },
+        { id: "weather",  key: "ui.lw.weather",          shape: true,  toggle: "weatherWidget" },
+        { id: "media",    key: "ui.lw.media",      shape: true,  toggle: "mediaWidget" },
+        { id: "notif",    key: "ui.lw.notif",    shape: true,  toggle: "" },
+        { id: "user",     key: "ui.lw.user", shape: true, toggle: "" },
+        { id: "password", key: "ui.lw.password",         shape: false, toggle: "" },
+        { id: "power",    key: "ui.lw.power",            shape: false, toggle: "powerButtons" }
     ]
     // у Nothing форма — це коло / квадрат / капсула, без M3-фігур
     readonly property var shapes: nothing
@@ -79,7 +78,7 @@ Item {
                     ThemedText {
                         id: chipTxt
                         anchors.centerIn: parent
-                        text: root.uk ? modelData.uk : modelData.en
+                        text: Lang.t(modelData.key)
                         style: Theme.type.labelLarge
                         color: parent.on ? Theme.color.fgSecondaryContainer : Theme.color.fgSurfaceVariant
                     }
@@ -102,7 +101,7 @@ Item {
                 spacing: Theme.space.md
 
                 ThemedText {
-                    text: root.uk ? root.def.uk : root.def.en
+                    text: Lang.t(root.def.key)
                     style: Theme.type.titleMedium
                     emphasized: true
                 }
@@ -111,7 +110,7 @@ Item {
                 RowLayout {
                     Layout.fillWidth: true
                     visible: root.def.toggle !== ""
-                    ThemedText { Layout.fillWidth: true; text: root.uk ? "Показувати" : "Show"; style: Theme.type.bodyMedium }
+                    ThemedText { Layout.fillWidth: true; text: Lang.t("ui.lw.show"); style: Theme.type.bodyMedium }
                     Rectangle {
                         readonly property bool on: Settings.get("lockscreen", root.def.toggle) === true
                         implicitWidth: 52; implicitHeight: 30; radius: 15
@@ -135,7 +134,7 @@ Item {
                     Layout.fillWidth: true
                     visible: root.def.shape
                     spacing: Theme.space.xs
-                    ThemedText { text: root.uk ? "Форма" : "Shape"; style: Theme.type.labelLarge; color: Theme.color.fgSurfaceVariant }
+                    ThemedText { text: Lang.t("ui.lw.shape"); style: Theme.type.labelLarge; color: Theme.color.fgSurfaceVariant }
                     Flow {
                         Layout.fillWidth: true
                         spacing: Theme.space.xs
@@ -176,7 +175,7 @@ Item {
                     Layout.fillWidth: true
                     visible: root.def.shape
                     spacing: Theme.space.xs
-                    ThemedText { text: root.uk ? "Колір форми" : "Shape color"; style: Theme.type.labelLarge; color: Theme.color.fgSurfaceVariant }
+                    ThemedText { text: Lang.t("ui.lw.shapecolor"); style: Theme.type.labelLarge; color: Theme.color.fgSurfaceVariant }
                     Row {
                         spacing: Theme.space.sm
                         Repeater {
@@ -203,7 +202,7 @@ Item {
                     spacing: Theme.space.xs
                     RowLayout {
                         Layout.fillWidth: true
-                        ThemedText { Layout.fillWidth: true; text: root.uk ? "Розмір" : "Size"; style: Theme.type.labelLarge; color: Theme.color.fgSurfaceVariant }
+                        ThemedText { Layout.fillWidth: true; text: Lang.t("ui.lw.size"); style: Theme.type.labelLarge; color: Theme.color.fgSurfaceVariant }
                         ThemedText { text: Math.round(root.curScale * 100) + "%"; style: Theme.type.labelLarge }
                     }
                     Item {
@@ -241,8 +240,8 @@ Item {
                     spacing: Theme.space.sm
                     Repeater {
                         model: [
-                            { t: root.uk ? "Скинути віджет" : "Reset widget", act: 0 },
-                            { t: root.uk ? "Скинути все" : "Reset all", act: 1 }
+                            { t: Lang.t("ui.lw.reset"), act: 0 },
+                            { t: Lang.t("ui.lw.resetall"), act: 1 }
                         ]
                         Rectangle {
                             required property var modelData

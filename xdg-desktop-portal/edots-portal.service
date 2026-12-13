@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=org.freedesktop.impl.portal.desktop.edots
+Exec=/bin/sh -c 'p="$HOME/.local/bin/edots-portal"; [ -x "$p" ] || p=/usr/local/bin/edots-portal; exec "$p" serve'

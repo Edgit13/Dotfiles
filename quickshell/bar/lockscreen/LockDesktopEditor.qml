@@ -22,7 +22,6 @@ PanelWindow {
     WlrLayershell.keyboardFocus: win.visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     anchors { top: true; bottom: true; left: true; right: true }
 
-    readonly property bool uk: Lang.current.indexOf("uk") === 0
 
     function done() { LockEditorState.open = false; ShellState.openSettings() }
 
@@ -50,7 +49,7 @@ PanelWindow {
                 ThemedText {
                     id: hint
                     anchors.centerIn: parent
-                    text: win.uk ? "Тягни віджети де завгодно  ·  Esc — готово" : "Drag widgets anywhere  ·  Esc to finish"
+                    text: Lang.t("ui.lw.desk.hint")
                     style: Theme.type.labelLarge
                 }
             }
@@ -87,7 +86,7 @@ PanelWindow {
                         anchors.left: grip.right
                         anchors.leftMargin: 6
                         anchors.verticalCenter: parent.verticalCenter
-                        text: win.uk ? "Локскрін" : "Lock screen"
+                        text: Lang.t("ui.lw.desk.title")
                         style: Theme.type.titleMedium
                         emphasized: true
                     }
@@ -116,7 +115,7 @@ PanelWindow {
                             anchors.centerIn: parent
                             spacing: 6
                             Text { anchors.verticalCenter: parent.verticalCenter; text: "check"; font.family: "Material Symbols Rounded"; font.pixelSize: 18; color: Theme.color.fgPrimary }
-                            ThemedText { anchors.verticalCenter: parent.verticalCenter; text: win.uk ? "Готово" : "Done"; style: Theme.type.labelLarge; color: Theme.color.fgPrimary }
+                            ThemedText { anchors.verticalCenter: parent.verticalCenter; text: Lang.t("ui.lw.desk.done"); style: Theme.type.labelLarge; color: Theme.color.fgPrimary }
                         }
                         MouseArea { id: doneMa; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.done() }
                     }

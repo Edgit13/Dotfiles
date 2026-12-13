@@ -25,8 +25,34 @@ Rectangle {
             style: Theme.type.titleSmall
             color: ThemeColors.fgSurfaceVariant
         }
+        ThemedText {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: Lang.t("ui.widgets.pick")
+            style: Theme.type.labelSmall
+            color: ThemeColors.fgSurfaceVariant
+        }
         Flow {
-            width: 520
+            width: 560
+            spacing: 8
+            Repeater {
+                model: WidgetsConfig.kinds
+                WidgetChip {
+                    required property string modelData
+                    readonly property bool active: WidgetsConfig.enabledOf(modelData)
+                    text: (active ? "✓ " : "+ ") + Lang.t("ui.widgets.name." + modelData)
+                    primary: active
+                    onClicked: WidgetsConfig.setEnabled(modelData, !active)
+                }
+            }
+        }
+        ThemedText {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: Lang.t("ui.widgets.presets")
+            style: Theme.type.labelSmall
+            color: ThemeColors.fgSurfaceVariant
+        }
+        Flow {
+            width: 560
             spacing: 8
             Repeater {
                 model: WidgetsConfig.presetIds
@@ -40,6 +66,7 @@ Rectangle {
         Row {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: 8
+            WidgetChip { text: Lang.t("ui.widgets.resetSizes"); onClicked: WidgetsConfig.resetSizes() }
             WidgetChip { text: Lang.t("ui.widgets.reset"); onClicked: WidgetsConfig.resetPlacement() }
             WidgetChip { text: Lang.t("ui.widgets.done"); primary: true; onClicked: WidgetsConfig.setEditing(false) }
         }

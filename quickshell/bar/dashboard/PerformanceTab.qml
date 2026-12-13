@@ -1,4 +1,5 @@
 import "root:/theme"
+import "root:/settings"
 import "root:/services"
 import "root:/linear"
 import QtQuick
@@ -91,11 +92,11 @@ Item {
         anchors.margins: Theme.space.lg
         spacing: Theme.space.xl
 
-        Meter { label: "Процесор"; percent: PerformanceService.cpuPercent }
-        Meter { label: "Пам'ять"; percent: PerformanceService.ramPercent
-                sub: PerformanceService.ramUsedGiB.toFixed(1) + " / " + PerformanceService.ramTotalGiB.toFixed(1) + " ГіБ" }
-        Meter { label: "Диск (/)"; percent: PerformanceService.diskPercent
-                sub: PerformanceService.diskUsedGiB.toFixed(0) + " / " + PerformanceService.diskTotalGiB.toFixed(0) + " ГіБ" }
+        Meter { label: Lang.t("ui.dash.cpu"); percent: PerformanceService.cpuPercent }
+        Meter { label: Lang.t("ui.dash.ram"); percent: PerformanceService.ramPercent
+                sub: PerformanceService.ramUsedGiB.toFixed(1) + " / " + PerformanceService.ramTotalGiB.toFixed(1) + " " + Lang.t("ui.dash.gib") }
+        Meter { label: Lang.t("ui.dash.disk"); percent: PerformanceService.diskPercent
+                sub: PerformanceService.diskUsedGiB.toFixed(0) + " / " + PerformanceService.diskTotalGiB.toFixed(0) + " " + Lang.t("ui.dash.gib") }
 
         Item { Layout.fillHeight: true }
     }

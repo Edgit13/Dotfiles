@@ -34,6 +34,24 @@ Singleton {
 
     Component.onCompleted: scan()
 
+    // The shell is started by the compositor, whose PATH often lacks the user
+    // bin dirs where `edots` is installed. Run it through sh with them added.
+    function _cmd(args) {
+        return ["sh", "-c",
+                'PATH="$HOME/.local/bin:$HOME/bin:$HOME/.cargo/bin:$PATH" exec edots "$@"',
+                "edots"].concat(args)
+    }
+
+    // A process that exits non-zero never produced JSON: reset the busy flags
+    // and say why instead of leaving the page stuck on "scanning".
+    function _failed(what, code) {
+        root.scanning = false
+        root.busy = false
+        root.pendingRole = ""
+        root.roleAppsLoading = false
+        root.error = "edots apps " + what + " failed (exit " + code + "). Is the edots command installed and in PATH?"
+    }
+
     function scan() {
         if (root.scanning) return
         root.error = ""
@@ -54,7 +72,7 @@ Singleton {
         root.scanning = false
         const data = root._json(text, null)
         if (!data || !Array.isArray(data.apps)) {
-            root.error = "apps.py scan returned no apps"
+            if (root.error.length === 0) root.error = "apps.py scan returned no apps"
             return
         }
         root.apps = data.apps
@@ -76,9 +94,9 @@ Singleton {
         root.error = ""
         const text = String(value || "").trim()
         if (text.length === 0) {
-            setProc.command = ["edots", "apps", "unset", role, "--quiet", "--json"]
+            setProc.command = root._cmd(["apps", "unset", role, "--quiet", "--json"])
         } else {
-            setProc.command = ["edots", "apps", "set", role, text, "--quiet", "--json"]
+            setProc.command = root._cmd(["apps", "set", role, text, "--quiet", "--json"])
         }
         setProc.running = false
         setProc.running = true
@@ -122,8 +140,9 @@ Singleton {
         root.roleAppsAll = !!all
         root.roleAppsLoading = true
         root.roleApps = []
-        roleListProc.command = ["edots", "apps", "list", "--role", role, "--json"]
-        if (all) roleListProc.command = ["edots", "apps", "list", "--role", role, "--all", "--json"]
+        roleListProc.command = root._cmd(all
+            ? ["apps", "list", "--role", role, "--all", "--json"]
+            : ["apps", "list", "--role", role, "--json"])
         roleListProc.running = false
         roleListProc.running = true
     }
@@ -135,32 +154,33 @@ Singleton {
         root.roleAppsLoaded()
     }
 
+    // StdioCollector.text is only complete once streamFinished fires; reading it
+    // in onExited can see a half-empty buffer, which showed up as "no apps".
     Process {
         id: scanProc
-        command: ["edots", "apps", "scan", "--json"]
-        stdout: StdioCollector { id: scanOut }
-        onExited: (code, status) => root._afterScan(scanOut.text)
+        command: root._cmd(["apps", "scan", "--json"])
+        stdout: StdioCollector { onStreamFinished: root._afterScan(text) }
+        onExited: (code, status) => { if (code !== 0) root._failed("scan", code) }
     }
     Process {
         id: detectProc
-        command: ["edots", "apps", "detect", "--json"]
-        stdout: StdioCollector { id: detectOut }
-        onExited: (code, status) => root._afterDetect(detectOut.text)
+        command: root._cmd(["apps", "detect", "--json"])
+        stdout: StdioCollector { onStreamFinished: root._afterDetect(text) }
     }
     Process {
         id: setProc
-        stdout: StdioCollector { id: setOut }
-        onExited: (code, status) => root._afterSet(setOut.text)
+        stdout: StdioCollector { onStreamFinished: root._afterSet(text) }
+        onExited: (code, status) => { if (code !== 0) root._failed("set", code) }
     }
     Process {
         id: applyProc
-        command: ["edots", "apps", "apply", "--json"]
-        stdout: StdioCollector { id: applyOut }
-        onExited: (code, status) => root._afterApply(applyOut.text)
+        command: root._cmd(["apps", "apply", "--json"])
+        stdout: StdioCollector { onStreamFinished: root._afterApply(text) }
+        onExited: (code, status) => { if (code !== 0) root._failed("apply", code) }
     }
     Process {
         id: roleListProc
-        stdout: StdioCollector { id: roleListOut }
-        onExited: (code, status) => root._afterRoleApps(roleListOut.text)
+        stdout: StdioCollector { onStreamFinished: root._afterRoleApps(text) }
+        onExited: (code, status) => { if (code !== 0) root._failed("list", code) }
     }
 }

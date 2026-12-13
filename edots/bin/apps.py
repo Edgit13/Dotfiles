@@ -60,15 +60,16 @@ import tempfile
 import time
 from datetime import datetime
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import unquote, urlparse
 
 HOME = Path.home()
 SCHEMA = 1
 
-# Flipped on when the standalone Edots Files window ships. Until then the
-# generated desktop entry must not be installed: `edots files` would resolve
-# back to itself and launch forever.
-FILES_APP_READY = False
+# The standalone Edots Files window ships with this tree.  The flag used to
+# guard against the generated desktop entry resolving back to `edots files`
+# before the app existed; keeping it makes that rollout explicit and lets the
+# tests exercise the old fallback when needed.
+FILES_APP_READY = True
 
 # ───────────────────────────── roles ─────────────────────────────
 
@@ -315,6 +316,93 @@ def desktop_dirs() -> list[Path]:
         out.append(d)
     return out
 
+
+# ───────────────────────────── Edots Files ─────────────────────────────
+
+
+def files_binary_path() -> Path | None:
+    """Locate the standalone Rust file manager."""
+    explicit = os.environ.get("EDOTS_FILES_BIN")
+    if explicit:
+        return Path(explicit).expanduser()
+    found = shutil.which("edots-files")
+    if found:
+        return Path(found)
+    here = Path(__file__).resolve().parents[2]
+    for candidate in (
+        HOME / ".local" / "bin" / "edots-files",
+        here / "edots" / "files" / "target" / "release" / "edots-files",
+        here / "edots" / "files" / "target" / "debug" / "edots-files",
+    ):
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return candidate
+    return None
+
+
+def files_log_path() -> Path:
+    return cache_home() / "edots" / "files.log"
+
+
+def _files_target(value: str | None) -> str:
+    """Turn a path or a file:// URI from a desktop entry into a path."""
+    text = str(value or "").strip()
+    if text.startswith("file:"):
+        text = unquote(urlparse(text).path if text.startswith("file://") else text[5:])
+    return text
+
+
+def launch_files_app(target: str | None = None) -> int:
+    """Open Edots Files at a path.  Returns its pid, or 0 on failure.
+
+    The binary is single-instance: a second launch forwards the path over its
+    Unix socket and exits, so rapid Super+E presses still produce one window.
+    """
+    binary = files_binary_path()
+    if not binary:
+        print("apps: edots-files not installed — run ./sync.sh install",
+              file=sys.stderr)
+        return 0
+
+    chosen = _files_target(target) or str(HOME)
+    try:
+        chosen_path = Path(chosen).expanduser().resolve(strict=False)
+    except OSError:
+        chosen_path = Path(chosen).expanduser()
+    chosen = str(chosen_path)
+
+    log_path = files_log_path()
+    try:
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        log = open(log_path, "ab")
+    except OSError:
+        log = subprocess.DEVNULL  # type: ignore[assignment]
+    try:
+        process = subprocess.Popen(
+            [str(binary), chosen],
+            stdin=subprocess.DEVNULL,
+            stdout=log,
+            stderr=subprocess.STDOUT,
+            start_new_session=True,
+            cwd=str(HOME),
+        )
+    except OSError as exc:
+        print(f"apps: cannot start Edots Files: {exc}", file=sys.stderr)
+        return 0
+    finally:
+        if log is not subprocess.DEVNULL:
+            log.close()
+
+    # Catch an immediate crash.  A forwarded request exits 0 quickly, which is
+    # success: the live window already received it.
+    time.sleep(0.35)
+    code = process.poll()
+    if code is not None and code != 0:
+        print(f"apps: Edots Files exited with {code}; see {log_path}",
+              file=sys.stderr)
+        return 0
+    return process.pid
+
+
 # ───────────────────────────── io ─────────────────────────────
 
 
@@ -471,6 +559,32 @@ def parse_desktop(path: Path, lang: str | None = None) -> dict | None:
     }
 
 
+def _edots_files_desktop() -> dict:
+    """The Edots Files entry even before `apps apply` installs it.
+
+    Settings → Applications should offer the bundled manager on a fresh tree;
+    `apply` writes the real file that other desktop apps discover through MIME.
+    """
+    return {
+        "id": "edots-files.desktop",
+        "name": "Edots Files",
+        "genericName": "File manager",
+        "comment": "Fast file manager for Edots",
+        "icon": "system-file-manager",
+        "exec": "edots files %U",
+        "binary": "edots",
+        "terminal": False,
+        "categories": ["System", "FileManager"],
+        "mimeTypes": ["inode/directory"],
+        "keywords": [],
+        "onlyShowIn": [],
+        "notShowIn": [],
+        "path": "",
+        "workdir": "",
+        "dbusActivatable": False,
+    }
+
+
 def scan_apps(lang: str | None = None) -> list[dict]:
     lang = lang or current_lang()
     apps: dict[str, dict] = {}
@@ -491,6 +605,8 @@ def scan_apps(lang: str | None = None) -> list[dict]:
             if app["id"] in apps:
                 continue
             apps[app["id"]] = app
+    if FILES_APP_READY and "edots-files.desktop" not in apps:
+        apps["edots-files.desktop"] = _edots_files_desktop()
     return sorted(apps.values(), key=lambda a: (a["name"].lower(), a["id"]))
 
 
@@ -498,6 +614,10 @@ def _index_stale(data: dict) -> bool:
     generated = int(data.get("generated") or 0)
     if generated <= 0:
         return True
+    if FILES_APP_READY:
+        ids = {app.get("id") for app in data.get("apps") or [] if isinstance(app, dict)}
+        if "edots-files.desktop" not in ids:
+            return True
     for directory in desktop_dirs():
         try:
             if directory.stat().st_mtime > generated:
@@ -1171,6 +1291,13 @@ def cmd_open(args) -> int:
         if (entry.get("desktop") == "edots-files.desktop"
                 and os.environ.get("EDOTS_APPS_NO_EDOTS_FILES") == "1"):
             entry = None
+        elif (entry.get("desktop") == "edots-files.desktop"
+                and FILES_APP_READY and not is_url):
+            pid = launch_files_app(target)
+            if args.json:
+                print(json.dumps({"ok": pid > 0, "role": role, "entry": entry,
+                                  "pid": pid}, ensure_ascii=False))
+            return 0 if pid else 1
         else:
             pid = launch_entry(entry, target, as_url=is_url)
             if args.json:
@@ -1188,7 +1315,11 @@ def cmd_open(args) -> int:
         app = _find_desktop(index.get("apps") or [], desktop)
         if app and not (app["id"] == "edots-files.desktop"
                         and os.environ.get("EDOTS_APPS_NO_EDOTS_FILES") == "1"):
-            pid = launch_entry(build_entry(app), target, as_url=is_url)
+            if (app["id"] == "edots-files.desktop" and FILES_APP_READY
+                    and not is_url):
+                pid = launch_files_app(target)
+            else:
+                pid = launch_entry(build_entry(app), target, as_url=is_url)
             if args.json:
                 print(json.dumps({"ok": pid > 0, "role": role, "entry": build_entry(app),
                                   "pid": pid, "fallback": "mimeapps"}, ensure_ascii=False))
@@ -1208,6 +1339,14 @@ def cmd_open(args) -> int:
 
 def cmd_files(args) -> int:
     target = args.path or str(HOME)
+    if FILES_APP_READY:
+        pid = launch_files_app(target)
+        if getattr(args, "json", False):
+            print(json.dumps({"ok": pid > 0, "app": "edots-files",
+                              "path": target, "pid": pid}, ensure_ascii=False))
+        return 0 if pid else 1
+    # Old behaviour while the app is unavailable: use the configured file
+    # manager / freedesktop default.
     args.target = target
     return cmd_open(args)
 

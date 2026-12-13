@@ -9,7 +9,6 @@ import QtQuick.Layouts
 DashCard {
     id: root
 
-    readonly property bool uk: Lang.current.indexOf("uk") === 0
     readonly property int count: NotificationService.count
 
     ColumnLayout {
@@ -33,7 +32,7 @@ DashCard {
                 }
                 ThemedText {
                     Layout.alignment: Qt.AlignHCenter
-                    text: root.uk ? "Усе опрацьовано" : "You're all caught up"
+                    text: Lang.t("ui.dash.caught")
                     style: Theme.linear ? Theme.type.micro : Theme.type.titleSmall
                     color: Theme.linear ? ThemeLinear.muted : Theme.color.fgSurfaceVariant
                     font.family: Theme.linear ? Theme.type.micro.family
@@ -152,7 +151,7 @@ DashCard {
                 variant: "subtle"
                 size: Theme.components.dp(48)
                 enabled: root.count > 0
-                label: root.uk ? "Очистити все" : "Clear All"
+                label: Lang.t("ui.dash.clearall")
                 onClicked: NotificationService.clearAll()
             }
             DashButton {

@@ -1,0 +1,934 @@
+#!/usr/bin/env python3
+# ==========================================================================
+# edots-portal — маленький xdg-desktop-portal бекенд для Edots.
+#
+# Навіщо: xdg-desktop-portal показує діалоги вибору файлів і екранів
+# «чужими» (GTK / Hyprland). Цей сервіс віддає FileChooser нашому
+# Quickshell-інтерфейсу (bar/portal/PortalFilePicker.qml), а
+# edots-portal-chooser — нативний вибір монітора для ScreenCast (wlr).
+#
+# Підкоманди:
+#   serve                      D-Bus бекенд org.freedesktop.impl.portal...
+#   respond <id> <json>        записати результат FileChooser
+#   screen <fifo> <name|->     віддати вибір монітора chooser-скрипту
+#   list <dir> [flags]         JSON-листинг для QML
+#   search <dir> <query>       рекурсивний пошук для QML
+#   places                     JSON з місцями/дисками для QML
+#   recent                     JSON з недавніми файлами для QML
+#
+# Залежності: python-gobject (gi), xdg-desktop-portal, xdg-desktop-portal-gtk,
+# xdg-desktop-portal-wlr, grim, slurp.  Без gi працюють list/search/respond.
+# ==========================================================================
+import argparse
+import fnmatch
+import json
+import mimetypes
+import os
+import shutil
+import subprocess
+import sys
+import threading
+import time
+import urllib.parse
+import uuid
+from pathlib import Path
+
+APP = "edots-portal"
+BUS_NAME = "org.freedesktop.impl.portal.desktop.edots"
+PORTAL_PATH = "/org/freedesktop/portal/desktop"
+QS_CONFIG = os.environ.get("EDOTS_QS_CONFIG", "bar")
+PICKER_TARGET = os.environ.get("EDOTS_PICKER_TARGET", "filepicker")
+RUNTIME = Path(os.environ.get("XDG_RUNTIME_DIR") or f"/tmp/{APP}-{os.getuid()}") / APP
+HOME = Path.home()
+
+MIME_ICONS = {
+    "inode/directory": "folder",
+    "application/pdf": "application-pdf",
+    "application/zip": "package-x-generic",
+    "application/x-7z-compressed": "package-x-generic",
+    "application/x-rar": "package-x-generic",
+    "application/x-tar": "package-x-generic",
+    "application/gzip": "package-x-generic",
+    "application/x-executable": "application-x-executable",
+    "application/x-sharedlib": "application-x-executable",
+    "application/x-font-ttf": "font-x-generic",
+    "application/x-font-otf": "font-x-generic",
+    "font/ttf": "font-x-generic",
+    "font/otf": "font-x-generic",
+}
+
+EXT_ICONS = {
+    ".png": "image-x-generic", ".jpg": "image-x-generic", ".jpeg": "image-x-generic",
+    ".webp": "image-x-generic", ".gif": "image-x-generic", ".bmp": "image-x-generic",
+    ".svg": "image-x-generic", ".avif": "image-x-generic", ".heic": "image-x-generic",
+    ".mp4": "video-x-generic", ".mkv": "video-x-generic", ".webm": "video-x-generic",
+    ".mov": "video-x-generic", ".avi": "video-x-generic",
+    ".mp3": "audio-x-generic", ".flac": "audio-x-generic", ".ogg": "audio-x-generic",
+    ".wav": "audio-x-generic", ".m4a": "audio-x-generic", ".opus": "audio-x-generic",
+    ".txt": "text-x-generic", ".md": "text-x-generic", ".pdf": "application-pdf",
+    ".zip": "package-x-generic", ".tar": "package-x-generic", ".gz": "package-x-generic",
+    ".xz": "package-x-generic", ".7z": "package-x-generic", ".rar": "package-x-generic",
+    ".sh": "text-x-script", ".py": "text-x-script", ".js": "text-x-script",
+    ".ts": "text-x-script", ".rs": "text-x-script", ".c": "text-x-script",
+    ".h": "text-x-script", ".cpp": "text-x-script", ".json": "text-x-script",
+    ".yaml": "text-x-script", ".yml": "text-x-script", ".toml": "text-x-script",
+    ".conf": "text-x-generic", ".ini": "text-x-generic", ".css": "text-x-generic",
+    ".html": "text-html", ".xml": "text-html",
+    ".ttf": "font-x-generic", ".otf": "font-x-generic", ".woff": "font-x-generic",
+    ".deb": "package-x-generic", ".rpm": "package-x-generic", ".pkg": "package-x-generic",
+}
+
+
+def xdg_dir(key, default):
+    value = os.environ.get(key)
+    return Path(value) if value else HOME / default
+
+
+def ensure_runtime():
+    RUNTIME.mkdir(parents=True, exist_ok=True)
+    return RUNTIME
+
+
+def path_to_uri(path):
+    p = os.path.abspath(os.path.expanduser(str(path)))
+    return "file://" + urllib.parse.quote(p, safe="/")
+
+
+def uri_to_path(uri):
+    parsed = urllib.parse.urlparse(uri)
+    if parsed.scheme != "file":
+        return None
+    return urllib.parse.unquote(parsed.path)
+
+
+def icon_for(name, is_dir, mime, suffix):
+    if is_dir:
+        return "folder"
+    icon = EXT_ICONS.get(suffix)
+    if icon:
+        return icon
+    if mime in MIME_ICONS:
+        return MIME_ICONS[mime]
+    if mime.startswith("image/"):
+        return "image-x-generic"
+    if mime.startswith("video/"):
+        return "video-x-generic"
+    if mime.startswith("audio/"):
+        return "audio-x-generic"
+    if mime.startswith("text/"):
+        return "text-x-generic"
+    if mime.startswith("font/"):
+        return "font-x-generic"
+    return "text-x-generic"
+
+
+def describe(path, base=None, title=None):
+    p = Path(path)
+    try:
+        st = p.stat()
+    except OSError:
+        return None
+    try:
+        is_dir = p.is_dir()
+    except OSError:
+        is_dir = False
+    name = title or (p.name if p.name else str(p))
+    suffix = p.suffix.lower()
+    mime = "inode/directory" if is_dir else (mimetypes.guess_type(name)[0] or "application/octet-stream")
+    parent = str(p.parent) if p.parent != p else ""
+    if base is not None:
+        try:
+            parent = str(p.parent.relative_to(base)) if p.parent != base else ""
+            if parent == ".":
+                parent = ""
+        except ValueError:
+            parent = str(p.parent)
+    return {
+        "name": name,
+        "file": p.name,
+        "path": str(p),
+        "parent": parent,
+        "dir": is_dir,
+        "mime": mime,
+        "icon": icon_for(name, is_dir, mime, suffix),
+        "size": 0 if is_dir else int(st.st_size),
+        "mtime": int(st.st_mtime),
+        "hidden": name.startswith("."),
+        "thumb": (not is_dir) and (mime.startswith("image/") or suffix in (".svg", ".webp", ".avif")),
+    }
+
+
+def matches_filters(path, globs, mimes):
+    if not globs and not mimes:
+        return True
+    name = os.path.basename(path)
+    for pattern in globs:
+        if fnmatch.fnmatch(name, pattern) or fnmatch.fnmatch(name.lower(), pattern.lower()):
+            return True
+    mime, _ = mimetypes.guess_type(name)
+    if mime:
+        for wanted in mimes:
+            if wanted.endswith("/*"):
+                if mime.startswith(wanted[:-1]):
+                    return True
+            elif mime == wanted:
+                return True
+    return False
+
+
+def sort_entries(entries, mode="name"):
+    if mode == "modified":
+        key = lambda e: (not e["dir"], -e["mtime"], e["name"].lower())
+    elif mode == "size":
+        key = lambda e: (not e["dir"], -e["size"], e["name"].lower())
+    else:
+        key = lambda e: (not e["dir"], e["name"].lower())
+    return sorted(entries, key=key)
+
+
+# ───────────────────────────── list / search ─────────────────────────────
+
+def cmd_list(args):
+    root = Path(os.path.abspath(os.path.expanduser(args.path)))
+    if not root.is_dir():
+        print(json.dumps({"ok": False, "error": f"Не папка: {root}", "path": str(root),
+                          "entries": [], "parent": str(root.parent)}))
+        return 0
+    entries = []
+    truncated = False
+    try:
+        with os.scandir(root) as it:
+            for de in it:
+                if not args.hidden and de.name.startswith("."):
+                    continue
+                try:
+                    is_dir = de.is_dir(follow_symlinks=True)
+                except OSError:
+                    is_dir = False
+                if not is_dir and not matches_filters(de.name, args.glob, args.mime):
+                    continue
+                item = describe(de.path, base=root)
+                if item:
+                    entries.append(item)
+                    if len(entries) >= 8000:
+                        truncated = True
+                        break
+    except PermissionError as exc:
+        print(json.dumps({"ok": False, "error": f"Немає доступу: {root}", "path": str(root),
+                          "entries": [], "parent": str(root.parent)}))
+        return 0
+    except OSError as exc:
+        print(json.dumps({"ok": False, "error": str(exc), "path": str(root),
+                          "entries": [], "parent": str(root.parent)}))
+        return 0
+    entries = sort_entries(entries, args.sort)
+    if args.reverse:
+        # keep directories first even when reversing
+        dirs = [e for e in entries if e["dir"]]
+        files = [e for e in entries if not e["dir"]]
+        entries = list(reversed(dirs)) + list(reversed(files))
+    print(json.dumps({
+        "ok": True, "path": str(root), "parent": str(root.parent),
+        "entries": entries, "total": len(entries), "truncated": truncated,
+    }, ensure_ascii=False))
+    return 0
+
+
+def _search_fd(root, query, hidden, limit):
+    fd = shutil.which("fd") or shutil.which("fdfind")
+    if not fd:
+        return None
+    cmd = [fd, "--color", "never", "--fixed-strings", "--max-results", str(limit),
+           "--absolute-path"]
+    if hidden:
+        cmd.append("--hidden")
+    cmd += ["--", query, str(root)]
+    try:
+        proc = subprocess.run(cmd, text=True, capture_output=True, timeout=6)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if proc.returncode not in (0, 1):
+        return None
+    return [line for line in proc.stdout.splitlines() if line.strip()]
+
+
+def _search_walk(root, query, hidden, limit, deadline):
+    results = []
+    skip = {".git", ".hg", ".svn", "node_modules", ".cache", ".local/share/Trash",
+            "target", "build", "dist", ".venv", "venv", "__pycache__"}
+    q = query.lower()
+    for dirpath, dirnames, filenames in os.walk(root):
+        if time.monotonic() > deadline or len(results) >= limit:
+            break
+        dirnames[:] = [d for d in dirnames
+                       if (hidden or not d.startswith(".")) and d not in skip]
+        for name in dirnames + filenames:
+            if time.monotonic() > deadline or len(results) >= limit:
+                break
+            if not hidden and name.startswith("."):
+                continue
+            if q in name.lower():
+                results.append(os.path.join(dirpath, name))
+    return results
+
+
+def cmd_search(args):
+    root = Path(os.path.abspath(os.path.expanduser(args.path)))
+    query = args.query.strip()
+    if query == "":
+        return cmd_list(args)
+    limit = max(1, min(args.limit, 2000))
+    paths = _search_fd(root, query, args.hidden, limit)
+    if paths is None:
+        paths = _search_walk(root, query, args.hidden, limit, time.monotonic() + 6.0)
+    entries = []
+    seen = set()
+    for path in paths[:limit]:
+        if path in seen:
+            continue
+        seen.add(path)
+        try:
+            is_dir = os.path.isdir(path)
+        except OSError:
+            is_dir = False
+        if not is_dir and not matches_filters(path, args.glob, args.mime):
+            continue
+        item = describe(path, base=root)
+        if item:
+            item["parent"] = str(Path(path).parent)
+            entries.append(item)
+    entries = sort_entries(entries, "name")
+    print(json.dumps({
+        "ok": True, "path": str(root), "parent": str(root.parent), "query": query,
+        "virtual": "search", "entries": entries, "total": len(entries),
+        "truncated": len(paths) >= limit,
+    }, ensure_ascii=False))
+    return 0
+
+
+# ───────────────────────────── places / recent ─────────────────────────────
+
+def _bookmarks():
+    out = []
+    path = HOME / ".config/gtk-3.0/bookmarks"
+    try:
+        text = path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return out
+    for line in text.splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = line.split(" ", 1)
+        uri = parts[0]
+        label = parts[1].strip() if len(parts) > 1 else ""
+        p = uri_to_path(uri)
+        if not p or not os.path.isdir(p):
+            continue
+        out.append({"name": label or Path(p).name, "path": p,
+                    "icon": "folder-bookmark", "kind": "place"})
+    return out
+
+
+def _mounts():
+    out = []
+    try:
+        import gi
+        gi.require_version("Gio", "2.0")
+        from gi.repository import Gio
+        monitor = Gio.VolumeMonitor.get()
+        for mount in monitor.get_mounts():
+            root = mount.get_root()
+            path = root.get_path() if root else None
+            if not path:
+                continue
+            p = Path(path)
+            if str(p) in ("/", "/home", "/boot", "/boot/efi", "/tmp", "/var", "/usr",
+                          "/etc", "/opt", "/proc", "/sys", "/dev", "/run"):
+                continue
+            if not p.is_dir() or not os.access(p, os.R_OK):
+                continue
+            icon = "drive-harddisk"
+            gicon = mount.get_icon()
+            try:
+                names = gicon.get_names() if hasattr(gicon, "get_names") else []
+                if names:
+                    icon = names[0]
+            except Exception:
+                pass
+            out.append({"name": mount.get_name() or p.name, "path": str(p),
+                        "icon": icon, "kind": "device"})
+    except Exception:
+        pass
+    if not out:
+        try:
+            for line in Path("/proc/mounts").read_text(errors="replace").splitlines():
+                fields = line.split()
+                if len(fields) < 3:
+                    continue
+                dev, path, fstype = fields[0], fields[1].replace("\\040", " "), fields[2]
+                if fstype in ("proc", "sysfs", "devtmpfs", "tmpfs", "devpts", "cgroup",
+                              "cgroup2", "overlay", "efivarfs", "securityfs", "debugfs",
+                              "tracefs", "configfs", "fusectl", "mqueue", "hugetlbfs",
+                              "pstore", "bpf", "autofs", "binfmt_misc", "ramfs"):
+                    continue
+                if not (path.startswith("/run/media/") or path.startswith("/media/")
+                        or path.startswith("/mnt/") or path.startswith("/home/")):
+                    continue
+                if path in ("/home",) or not os.path.isdir(path):
+                    continue
+                out.append({"name": os.path.basename(path) or path, "path": path,
+                            "icon": "drive-harddisk", "kind": "device"})
+        except OSError:
+            pass
+    # dedupe
+    seen = set()
+    unique = []
+    for item in out:
+        if item["path"] in seen:
+            continue
+        seen.add(item["path"])
+        unique.append(item)
+    return unique
+
+
+def cmd_places(args):
+    places = []
+    entries = [
+        ("Домівка", HOME, "user-home"),
+        ("Стільниця", xdg_dir("XDG_DESKTOP_DIR", "Desktop"), "folder-desktop"),
+        ("Документи", xdg_dir("XDG_DOCUMENTS_DIR", "Documents"), "folder-documents"),
+        ("Завантаження", xdg_dir("XDG_DOWNLOAD_DIR", "Downloads"), "folder-download"),
+        ("Зображення", xdg_dir("XDG_PICTURES_DIR", "Pictures"), "folder-pictures"),
+        ("Музика", xdg_dir("XDG_MUSIC_DIR", "Music"), "folder-music"),
+        ("Відео", xdg_dir("XDG_VIDEOS_DIR", "Videos"), "folder-videos"),
+    ]
+    seen = set()
+    for name, path, icon in entries:
+        p = Path(os.path.expanduser(str(path)))
+        if p.is_dir() and str(p) not in seen:
+            seen.add(str(p))
+            places.append({"name": name, "path": str(p), "icon": icon, "kind": "place"})
+    for item in _bookmarks():
+        if item["path"] not in seen:
+            seen.add(item["path"])
+            places.append(item)
+    places.append({"name": "Недавні", "path": "", "icon": "document-open-recent",
+                   "kind": "recent"})
+    places.append({"name": "Корінь", "path": "/", "icon": "drive-harddisk",
+                   "kind": "place"})
+    print(json.dumps({"ok": True, "places": places, "devices": _mounts()},
+                     ensure_ascii=False))
+    return 0
+
+
+def cmd_recent(args):
+    xbel = Path(os.environ.get("XDG_DATA_HOME", str(HOME / ".local/share"))) / "recently-used.xbel"
+    entries = []
+    seen = set()
+    try:
+        import xml.etree.ElementTree as ET
+        tree = ET.parse(xbel)
+        for node in tree.getroot().iter("bookmark"):
+            href = node.get("href") or ""
+            p = uri_to_path(href)
+            if not p or p in seen:
+                continue
+            seen.add(p)
+            title = None
+            title_node = node.find("title")
+            if title_node is not None and title_node.text:
+                title = title_node.text.strip() or None
+            item = describe(p, title=title)
+            if item:
+                item["parent"] = str(Path(p).parent)
+                entries.append(item)
+    except Exception:
+        pass
+    entries = sort_entries(entries, "modified")
+    entries = entries[:max(1, args.limit)]
+    print(json.dumps({"ok": True, "virtual": "recent", "entries": entries,
+                      "total": len(entries)}, ensure_ascii=False))
+    return 0
+
+
+# ───────────────────────────── chooser helpers ─────────────────────────────
+
+def cmd_respond(args):
+    ensure_runtime()
+    result = json.loads(args.json)
+    target = RUNTIME / f"res-{args.id}.json"
+    tmp = RUNTIME / f"res-{args.id}.tmp-{os.getpid()}"
+    tmp.write_text(json.dumps(result, ensure_ascii=False), encoding="utf-8")
+    os.replace(tmp, target)
+    return 0
+
+
+def cmd_screen(args):
+    try:
+        if args.name in ("-", "", "cancel"):
+            # A newline makes the chooser's `head -n1` return; an empty write
+            # would leave it blocked because the script keeps the FIFO open.
+            with open(args.fifo, "w") as fh:
+                fh.write("\n")
+        else:
+            with open(args.fifo, "w") as fh:
+                fh.write(f"Monitor: {args.name}\n")
+    except OSError:
+        pass
+    return 0
+
+
+# ───────────────────────────── D-Bus backend ─────────────────────────────
+
+FILE_CHOOSER_XML = """
+<node>
+  <interface name="org.freedesktop.impl.portal.FileChooser">
+    <method name="OpenFile">
+      <arg type="o" name="handle" direction="in"/>
+      <arg type="s" name="app_id" direction="in"/>
+      <arg type="s" name="parent_window" direction="in"/>
+      <arg type="s" name="title" direction="in"/>
+      <arg type="a{sv}" name="options" direction="in"/>
+      <arg type="u" name="response" direction="out"/>
+      <arg type="a{sv}" name="results" direction="out"/>
+    </method>
+    <method name="SaveFile">
+      <arg type="o" name="handle" direction="in"/>
+      <arg type="s" name="app_id" direction="in"/>
+      <arg type="s" name="parent_window" direction="in"/>
+      <arg type="s" name="title" direction="in"/>
+      <arg type="a{sv}" name="options" direction="in"/>
+      <arg type="u" name="response" direction="out"/>
+      <arg type="a{sv}" name="results" direction="out"/>
+    </method>
+    <method name="SaveFiles">
+      <arg type="o" name="handle" direction="in"/>
+      <arg type="s" name="app_id" direction="in"/>
+      <arg type="s" name="parent_window" direction="in"/>
+      <arg type="s" name="title" direction="in"/>
+      <arg type="a{sv}" name="options" direction="in"/>
+      <arg type="u" name="response" direction="out"/>
+      <arg type="a{sv}" name="results" direction="out"/>
+    </method>
+  </interface>
+</node>
+"""
+
+REQUEST_XML = """
+<node>
+  <interface name="org.freedesktop.impl.portal.Request">
+    <method name="Close"/>
+  </interface>
+</node>
+"""
+
+
+class PortalService:
+    def __init__(self):
+        import gi
+        gi.require_version("Gio", "2.0")
+        gi.require_version("GLib", "2.0")
+        from gi.repository import Gio, GLib
+        self.Gio = Gio
+        self.GLib = GLib
+        self.bus = None
+        self.main_node = Gio.DBusNodeInfo.new_for_xml(FILE_CHOOSER_XML)
+        self.request_node = Gio.DBusNodeInfo.new_for_xml(REQUEST_XML)
+        self.main_iface = self.main_node.interfaces[0]
+        self.request_iface = self.request_node.interfaces[0]
+        self.queue = []
+        self.active = None
+        self.loop = None
+
+    # ── lifecycle ──
+    def on_bus(self, connection, name):
+        self.bus = connection
+        connection.register_object(PORTAL_PATH, self.main_iface,
+                                   self.on_method_call, None, None)
+        print(f"{APP}: owning {name}", flush=True)
+
+    def on_name_lost(self, connection, name):
+        print(f"{APP}: lost {name}", flush=True)
+        if self.loop is not None:
+            self.loop.quit()
+
+    def serve(self):
+        self.loop = self.GLib.MainLoop()
+        self.loop.run()
+
+    # ── request handling ──
+    def on_method_call(self, conn, sender, path, iface, method, params, invocation):
+        args = params.unpack()
+        pending = PendingRequest(self, conn, invocation, method, args)
+        self.queue.append(pending)
+        self.start_next()
+
+    def start_next(self):
+        if self.active is not None or not self.queue:
+            return
+        self.active = self.queue.pop(0)
+        self.active.start()
+
+    def finished(self, pending):
+        if self.active is pending:
+            self.active = None
+        self.GLib.idle_add(self.start_next)
+
+
+class PendingRequest:
+    def __init__(self, service, conn, invocation, method, args):
+        self.service = service
+        self.conn = conn
+        self.invocation = invocation
+        self.method = method
+        self.handle, self.app_id, self.parent_window, self.title, self.options = args
+        self.mode = {"OpenFile": "open", "SaveFile": "save", "SaveFiles": "savefiles"}[method]
+        self.id = uuid.uuid4().hex
+        self.req_path = RUNTIME / f"req-{self.id}.json"
+        self.res_path = RUNTIME / f"res-{self.id}.json"
+        self.done = False
+        self.native = False
+        self.proc = None
+        self.poll_id = None
+        self.timeout_id = None
+        self.request_reg = None
+        self.files = []
+
+    # ── option helpers ──
+    def opt(self, key, default=None):
+        return self.options.get(key, default)
+
+    @staticmethod
+    def _text(value):
+        if value is None:
+            return ""
+        if isinstance(value, (bytes, bytearray)):
+            return bytes(value).rstrip(b"\0").decode("utf-8", "replace")
+        if isinstance(value, (list, tuple)) and all(isinstance(x, int) for x in value):
+            return bytes(value).rstrip(b"\0").decode("utf-8", "replace")
+        return str(value)
+
+    def build_request(self):
+        current_folder = self._text(self.opt("current_folder")) or str(HOME)
+        current_name = self._text(self.opt("current_name"))
+        current_file = self._text(self.opt("current_file"))
+        if current_file and not current_name:
+            p = Path(current_file)
+            current_name = p.name
+            if not self.opt("current_folder"):
+                current_folder = str(p.parent)
+        files = []
+        for item in self.opt("files", []) or []:
+            files.append(self._text(item))
+        filters = []
+        for entry in self.opt("filters", []) or []:
+            try:
+                name, patterns = entry
+                filters.append({"name": str(name),
+                                "patterns": [[int(t), str(p)] for t, p in patterns]})
+            except Exception:
+                continue
+        current_filter = None
+        cf = self.opt("current_filter")
+        if cf:
+            try:
+                current_filter = str(cf[0])
+            except Exception:
+                current_filter = None
+        choices = []
+        for choice in self.opt("choices", []) or []:
+            try:
+                cid, label, options, selected = choice
+                choices.append({
+                    "id": str(cid), "label": str(label),
+                    "options": [[str(o[0]), str(o[1])] for o in options],
+                    "selected": str(selected),
+                })
+            except Exception:
+                continue
+        accept = self.opt("accept_label") or (
+            "Відкрити" if self.mode == "open" else "Зберегти")
+        multiple = bool(self.opt("multiple", False)) if self.mode == "open" else False
+        directory = bool(self.opt("directory", False)) if self.mode == "open" else (
+            self.mode == "savefiles")
+        return {
+            "id": self.id, "mode": self.mode, "title": self.title or "",
+            "app_id": self.app_id or "", "accept_label": str(accept),
+            "multiple": multiple, "directory": directory,
+            "current_folder": current_folder, "current_name": current_name,
+            "files": files, "filters": filters, "current_filter": current_filter,
+            "choices": choices,
+            # Absolute path to this helper, so the QML picker keeps working when
+            # `edots-portal` is not on Quickshell's PATH (fresh clone, live test).
+            "helper": str(Path(__file__).resolve()),
+        }
+
+    # ── start ──
+    def start(self):
+        ensure_runtime()
+        try:
+            self.request_reg = self.conn.register_object(
+                self.handle, self.service.request_iface, self.on_request_call, None, None)
+        except Exception as exc:
+            print(f"{APP}: cannot export {self.handle}: {exc}", flush=True)
+        if self._native_available():
+            self.start_native()
+        else:
+            self.start_zenity()
+
+    def _qs(self):
+        return shutil.which("qs")
+
+    def _native_available(self):
+        qs = self._qs()
+        if not qs:
+            return False
+        try:
+            proc = subprocess.run(
+                [qs, "-c", QS_CONFIG, "ipc", "call", PICKER_TARGET, "ping"],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=3)
+            return proc.returncode == 0
+        except (OSError, subprocess.TimeoutExpired):
+            return False
+
+    def start_native(self):
+        request = self.build_request()
+        self.files = request["files"]
+        try:
+            self.req_path.write_text(json.dumps(request, ensure_ascii=False), encoding="utf-8")
+        except OSError as exc:
+            print(f"{APP}: request write failed: {exc}", flush=True)
+            self.finish(2, {})
+            return
+        qs = self._qs()
+        try:
+            proc = subprocess.run(
+                [qs, "-c", QS_CONFIG, "ipc", "call", PICKER_TARGET, "open", self.id],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5)
+        except (OSError, subprocess.TimeoutExpired):
+            proc = None
+        if proc is None or proc.returncode != 0:
+            print(f"{APP}: Quickshell picker unavailable, falling back to zenity", flush=True)
+            self.start_zenity()
+            return
+        self.native = True
+        self.poll_id = self.service.GLib.timeout_add(90, self.check_result)
+        self.timeout_id = self.service.GLib.timeout_add_seconds(1800, self.on_timeout)
+
+    def start_zenity(self):
+        zenity = shutil.which("zenity")
+        if not zenity:
+            self.finish(2, {})
+            return
+        request = self.build_request()
+        self.files = request["files"]
+        folder = request["current_folder"]
+        cmd = [zenity, "--file-selection", "--title", request["title"] or "Вибір файлу"]
+        if self.mode == "save":
+            cmd.append("--save")
+            cmd.append("--confirm-overwrite")
+            name = request["current_name"] or ""
+            cmd += ["--filename", os.path.join(folder, name) if name else folder + "/"]
+        elif self.mode == "savefiles" or request["directory"]:
+            cmd.append("--directory")
+            cmd += ["--filename", folder.rstrip("/") + "/"]
+        else:
+            cmd += ["--filename", folder.rstrip("/") + "/"]
+        if request["multiple"]:
+            cmd += ["--multiple", "--separator", "\n"]
+        for flt in request["filters"]:
+            globs = [p for t, p in flt["patterns"] if int(t) == 0]
+            if globs:
+                cmd += ["--file-filter", f"{flt['name']} | {' '.join(globs)}"]
+        try:
+            self.proc = subprocess.Popen(cmd, stdout=subprocess.PIPE,
+                                         stderr=subprocess.DEVNULL, text=True)
+        except OSError:
+            self.finish(2, {})
+            return
+        threading.Thread(target=self._zenity_wait, daemon=True).start()
+
+    def _zenity_wait(self):
+        try:
+            out, _ = self.proc.communicate(timeout=1800)
+        except Exception:
+            out = ""
+        code = self.proc.returncode if self.proc else 1
+        if code == 0 and out.strip():
+            paths = [p for p in out.strip().splitlines() if p.strip()]
+            uris = [path_to_uri(p) for p in paths]
+            self.service.GLib.idle_add(self.finish, 0, {"uris": uris, "writable": True})
+        else:
+            self.service.GLib.idle_add(self.finish, 1, {})
+
+    def on_timeout(self):
+        self.timeout_id = None
+        self.close_ui()
+        self.finish(2, {})
+        return False
+
+    def check_result(self):
+        if self.done:
+            return False
+        if self.res_path.exists():
+            try:
+                data = json.loads(self.res_path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                data = {"response": 2}
+            self.finish(int(data.get("response", 2)), data)
+            return False
+        self.poll_id = None
+        # Keep polling until the picker writes its answer.
+        return True
+
+    def on_request_call(self, conn, sender, path, iface, method, params, invocation):
+        if method == "Close":
+            invocation.return_value(None)
+            self.close_ui()
+            self.finish(2, {})
+            return
+
+    def close_ui(self):
+        if self.native:
+            qs = self._qs()
+            if qs:
+                try:
+                    subprocess.run([qs, "-c", QS_CONFIG, "ipc", "call", PICKER_TARGET,
+                                    "close", self.id],
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                   timeout=3)
+                except (OSError, subprocess.TimeoutExpired):
+                    pass
+        if self.proc:
+            try:
+                self.proc.terminate()
+            except OSError:
+                pass
+
+    # ── finish ──
+    def finish(self, response, data):
+        if self.done:
+            return False
+        self.done = True
+        for timer in (self.poll_id, self.timeout_id):
+            if timer:
+                try:
+                    self.service.GLib.source_remove(timer)
+                except Exception:
+                    pass
+        if self.request_reg is not None:
+            try:
+                self.conn.unregister_object(self.request_reg)
+            except Exception:
+                pass
+            self.request_reg = None
+        results = {}
+        if response == 0:
+            uris = data.get("uris") or []
+            if self.mode == "savefiles":
+                folder = data.get("folderDir") or ""
+                if folder:
+                    uris = []
+                    for name in self.files:
+                        candidate = Path(folder) / name
+                        base = candidate
+                        n = 0
+                        while candidate.exists():
+                            n += 1
+                            candidate = base.with_name(f"{base.stem} ({n}){base.suffix}")
+                        uris.append(path_to_uri(candidate))
+            if not uris:
+                response = 1
+            else:
+                results["uris"] = self.service.GLib.Variant("as", [str(u) for u in uris])
+                results["writable"] = self.service.GLib.Variant("b", bool(data.get("writable", True)))
+        if response == 0 and data.get("choices"):
+            try:
+                results["choices"] = self.service.GLib.Variant(
+                    "a(ss)", [(str(a), str(b)) for a, b in data["choices"]])
+            except Exception:
+                pass
+        try:
+            self.invocation.return_value(
+                self.service.GLib.Variant("(ua{sv})", (int(response), results)))
+        except Exception as exc:
+            print(f"{APP}: reply failed: {exc}", flush=True)
+        for path in (self.req_path, self.res_path):
+            try:
+                path.unlink()
+            except OSError:
+                pass
+        self.service.finished(self)
+        return False
+
+
+def cmd_serve(args):
+    try:
+        import gi
+        gi.require_version("Gio", "2.0")
+        gi.require_version("GLib", "2.0")
+        from gi.repository import Gio, GLib
+    except Exception as exc:
+        print(f"{APP}: python-gobject/Gio is required: {exc}", file=sys.stderr, flush=True)
+        return 1
+    ensure_runtime()
+    service = PortalService()
+    Gio.bus_own_name(Gio.BusType.SESSION, BUS_NAME, Gio.BusNameOwnerFlags.NONE,
+                     service.on_bus, None, service.on_name_lost)
+    service.serve()
+    return 0
+
+
+# ───────────────────────────── CLI ─────────────────────────────
+
+def build_parser():
+    p = argparse.ArgumentParser(prog=APP)
+    sub = p.add_subparsers(dest="command", required=True)
+
+    serve = sub.add_parser("serve")
+    serve.set_defaults(func=cmd_serve)
+
+    respond = sub.add_parser("respond")
+    respond.add_argument("id")
+    respond.add_argument("json")
+    respond.set_defaults(func=cmd_respond)
+
+    screen = sub.add_parser("screen")
+    screen.add_argument("fifo")
+    screen.add_argument("name")
+    screen.set_defaults(func=cmd_screen)
+
+    for name, func in (("list", cmd_list), ("search", cmd_search)):
+        sp = sub.add_parser(name)
+        sp.add_argument("path", nargs="?", default=str(HOME))
+        if name == "search":
+            sp.add_argument("query", nargs="?", default="")
+            sp.add_argument("--limit", type=int, default=400)
+        sp.add_argument("--hidden", action="store_true")
+        sp.add_argument("--glob", action="append", default=[])
+        sp.add_argument("--mime", action="append", default=[])
+        sp.add_argument("--sort", choices=("name", "modified", "size"), default="name")
+        sp.add_argument("--reverse", action="store_true")
+        sp.set_defaults(func=func)
+
+    places = sub.add_parser("places")
+    places.set_defaults(func=cmd_places)
+
+    recent = sub.add_parser("recent")
+    recent.add_argument("--limit", type=int, default=120)
+    recent.set_defaults(func=cmd_recent)
+    return p
+
+
+def main():
+    parser = build_parser()
+    args = parser.parse_args()
+    try:
+        return args.func(args)
+    except BrokenPipeError:
+        return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

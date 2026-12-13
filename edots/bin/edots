@@ -378,6 +378,7 @@ ${C_BOLD}Surfaces${C_OFF}
   edots binds                 keybind cheat-sheet  (Super+/)
   edots settings              settings app         (Super+A)
   edots dashboard             dashboard            (Super+D)
+  edots picker [file|folder|screen]  Edots Picker (file / folder / screen)
 
 ${C_BOLD}Default applications${C_OFF}
   edots apps ui               open Settings → Applications
@@ -390,7 +391,7 @@ ${C_BOLD}Default applications${C_OFF}
   edots apps detect           suggest the best app for each role
   edots apps resolve <role>   print the exact command for a role
   edots open <path|url>       open with the right default app
-  edots files [path]          open a folder in the file manager
+  edots files [path]          open a folder in Edots Files
   edots term [-- command…]    open the terminal (optionally running a command)
   edots browse [url]          open the browser
   edots tasks                 task manager         (Super+T)
@@ -473,6 +474,17 @@ case "$cmd" in
         ;;
 
     launcher)              ipc_open pill toggleLauncher ;;
+
+    picker|pick)
+        action="${1:-menu}"
+        case "$action" in
+            menu|ui|"")             ipc_open picker open menu ;;
+            file|files|open)        ipc_open picker file ;;
+            folder|dir|directory)   ipc_open picker folder ;;
+            screen|monitor|display) ipc_open picker screen ;;
+            *) die "unknown picker action: $action (try: menu, file, folder, screen)" ;;
+        esac
+        ;;
 
     apps)
         case "${1:-}" in

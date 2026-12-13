@@ -10,6 +10,47 @@ Releases are tagged `vX.Y.Z`. Run `./tools/release.sh X.Y.Z` to cut one.
 
 ### Added
 
+- Desktop widgets now live directly on the wallpaper and can be arranged:
+  left-drag to move, a corner handle to resize (50–250 %), right-click for a
+  per-widget menu (Move / Lock / Reset size / Reset position / Hide / Widget
+  settings) in all three designs. Positions, sizes and locks persist live in
+  `widgets.json`; widgets are picked from the edit toolbar. New **Calendar**,
+  **Tasks** (`TodoService`) and **Timers** (`TimerService`) desktop widgets,
+  off by default.
+- Edots xdg-desktop-portal backend: a themed native FileChooser (places,
+  breadcrumbs, history, recursive search, portal filters and choices,
+  multi-select, save/save-files/folder modes, overwrite confirmation) served
+  by `quickshell/bar/portal/edots-portal` over D-Bus, plus a native ScreenCast
+  monitor picker for `xdg-desktop-portal-wlr` with live per-monitor previews
+  (`PortalScreenPicker.qml`, `edots-portal-chooser`, FIFO response and a
+  `slurp` fallback). Portal configs and the D-Bus service file live in
+  `xdg-desktop-portal/` and `xdg-desktop-portal-wlr/`; `sync.sh` links them,
+  reloads the session D-Bus so the backend is activatable immediately, and
+  `install.sh` installs `python-gobject` + `xdg-desktop-portal-wlr`.
+- Edots Picker (`edots picker`, app-menu entry `edots-picker.desktop`): a
+  standalone launcher for the portal dialogs. Open a file, open a folder, or
+  pick a screen and copy its monitor name; the same themed QML surfaces are
+  reused, so the app does not duplicate the chooser code.
+- Edots Files, a standalone Rust file manager (`edots/files`, egui/eframe)
+  that does not depend on KDE, GTK or Quickshell at runtime. Tabs, list and
+  grid views, places/devices/bookmarks sidebar, editable breadcrumb path bar,
+  type-ahead search, sorting, hidden files, live directory watching, batched
+  streaming and cancellation for huge folders, asynchronous image/video/PDF
+  thumbnails, copy/cut/paste, rename, trash, properties, open-with, conflict
+  handling and drag-and-drop. It reads the live Edots palette
+  (`theme.json`, `colors.json`, `colors-linear.json`) and renders three
+  distinct design languages: **Linear** (hairlines, blueprint grid, mono
+  labels), **Material 3** (tonal surfaces, rounded cards, soft shadows) and
+  **Nothing** (monochrome, dot matrix, one red accent). Overflow → Appearance
+  previews any design without touching the shell theme.
+  `edots files [path]` launches the binary, `file://` arguments are accepted,
+  and a single instance is kept through a Unix socket in
+  `$XDG_RUNTIME_DIR`, so a second call forwards the path instead of opening a
+  duplicate window. Opening a folder from another app resolves to Edots Files
+  through the generated `edots-files.desktop` (`Exec=edots files %U`,
+  `MimeType=inode/directory`). `sync.sh` builds and installs the release
+  binary to `~/.local/bin/edots-files`. Covered by `cargo test` and
+  `tools/test_apps.py`.
 - System-wide default applications. *Settings → Applications* selects the
   browser, mail client, terminal, file manager, archive manager, editor and
   PDF/image/video viewer, and `edots/bin/apps.py` applies the choice to the
@@ -209,6 +250,14 @@ Releases are tagged `vX.Y.Z`. Run `./tools/release.sh X.Y.Z` to cut one.
   launch swaync; it failed with “Could not acquire notification name” and
   restart-looped. `install.sh` now masks `swaync.service`
   (`systemctl --user mask swaync.service` fixes an existing install).
+- Docs deploys no longer look broken behind Cloudflare. nginx served CSS and JS
+  with a one-week `Cache-Control`, so fresh HTML ran against an old stylesheet
+  until the cache expired. Every file now uses `expires -1` (cheap ETag
+  revalidation), and deploys stage the site and append `?v=<hash>` to every
+  local asset URL (`tools/version-docs.py`), so changed files get a new URL
+  even behind a stale CDN. `tools/deploy-docs.sh` also purges the Cloudflare
+  zone when `EDOTS_CF_ZONE` and `EDOTS_CF_TOKEN` are set, with the credentials
+  in `~/.config/edots/cloudflare.env` outside the repository.
 
 ## [1.1.0] — 2026-11-13
 

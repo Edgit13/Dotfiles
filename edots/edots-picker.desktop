@@ -1,0 +1,32 @@
+[Desktop Entry]
+Type=Application
+Name=Edots Picker
+Name[uk]=Edots Picker
+GenericName=File and screen picker
+GenericName[uk]=Вибір файлів і екранів
+Comment=Open files or folders, or copy a monitor name for screen recording
+Comment[uk]=Відкрити файл чи папку або скопіювати назву монітора для запису екрана
+Exec=edots picker
+TryExec=edots
+Icon=edots
+Terminal=false
+Categories=Utility;FileTools;
+Keywords=file;open;folder;screen;monitor;portal;picker;
+Keywords[uk]=файл;відкрити;папка;екран;монітор;портал;
+StartupNotify=true
+Actions=File;Folder;Screen;
+
+[Desktop Action File]
+Name=Open a file
+Name[uk]=Відкрити файл
+Exec=edots picker file
+
+[Desktop Action Folder]
+Name=Open a folder
+Name[uk]=Відкрити папку
+Exec=edots picker folder
+
+[Desktop Action Screen]
+Name=Pick a screen
+Name[uk]=Вибрати екран
+Exec=edots picker screen
