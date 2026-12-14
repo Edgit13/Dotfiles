@@ -1,96 +1,278 @@
 <div align="center">
 
-<img src="brand/newyear/nook-rice/nook-rice-newyear-banner.png" alt="Nook — a MangoWM + Quickshell rice" width="100%">
+<img src="brand/edots-banner.png" alt="Edots — one shell, three design languages, every pixel from your wallpaper" width="100%">
 
 <br>
 
-<img src="brand/newyear/nook-rice/nook-rice-newyear-icon.png" alt="Edots" width="96">
+### One shell. Three design languages. Every pixel from your wallpaper.
 
-# Edots
-
-**A MangoWM + Quickshell rice by [Nook](https://github.com/Edgit13)**
-Three designs — **Material 3 Expressive**, **Nothing** and **Linear** — one palette from your wallpaper.
+**Edots is a complete Wayland desktop by [Nook](https://github.com/Edgit13)** — a Quickshell shell on
+MangoWM, a native portal, and a palette engine that repaints the whole system from a single image.
 
 [![Wayland](https://img.shields.io/badge/Wayland-MangoWM-6B4EBA?style=flat-square&logo=wayland&logoColor=F4F1EA)](https://github.com/DreamMaoMao/mangowc)
 [![Quickshell](https://img.shields.io/badge/Shell-Quickshell-E01B24?style=flat-square)](https://quickshell.org)
-[![Design](https://img.shields.io/badge/Design-Material%203%20%7C%20Nothing%20%7C%20Linear-CDBFF0?style=flat-square&labelColor=1a1a1a)](https://github.com/Edgit13/Dotfiles)
+[![Design](https://img.shields.io/badge/Design-Material%203%20%7C%20Nothing%20%7C%20Linear-CDBFF0?style=flat-square&labelColor=141210)](docs/themes.html)
+[![Portal](https://img.shields.io/badge/Portal-xdg--desktop--portal-74E7C8?style=flat-square&labelColor=141210)](quickshell/bar/portal)
+[![Release](https://img.shields.io/github/v/tag/Edgit13/Dotfiles?style=flat-square&color=74E7C8&label=release&labelColor=141210)](https://github.com/Edgit13/Dotfiles/tags)
 [![License](https://img.shields.io/badge/License-MIT-000000?style=flat-square)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/Edgit13/Dotfiles?style=flat-square&color=6B4EBA&label=stars)](https://github.com/Edgit13/Dotfiles/stargazers)
 [![Lint](https://github.com/Edgit13/Dotfiles/actions/workflows/lint.yml/badge.svg)](https://github.com/Edgit13/Dotfiles/actions/workflows/lint.yml)
 
-[**Features**](#-features) · [**Gallery**](#-gallery) · [**Install**](#-installation) · [**Keybinds**](#-keybinds) · [**IPC**](#-ipc) · [**Colors**](#-color-system) · [**Docs**](docs/index.html) · [**Structure**](#-structure)
+[**Designs**](#-three-designs-one-desktop) · [**Features**](#-whats-inside) · [**Portal**](#-portal--picker) ·
+[**Apps**](#-apps) · [**Gallery**](#-gallery) · [**Install**](#-install) · [**Keybinds**](#-keybinds) ·
+[**CLI**](#-cli--ipc) · [**Palette**](#-the-palette-engine) · [**Docs**](https://ekhub.pp.ua/)
 
 <br>
 
-<img src="screenshots/Bar-Material.png" alt="Edots bar — Material 3" width="100%">
-<sub><b>Material 3 Expressive</b> — tonal pills, dynamic colours from the wallpaper</sub>
-
-<br><br>
-
-<img src="screenshots/Bar-Nothing.png" alt="Edots bar — Nothing" width="100%">
-<sub><b>Nothing</b> — monochrome, dot-matrix rings, one red accent</sub>
-
-<br><br>
-
-<img src="screenshots/Bar-Islands.png" alt="Edots bar — Islands" width="100%">
-<sub><b>Islands</b> — three floating capsules: control · workspaces + clock · tray</sub>
+| **03** | **15+** | **04** | **05** | **00** |
+|:---:|:---:|:---:|:---:|:---:|
+| design languages | shell surfaces | apps | UI languages | GTK file dialogs |
 
 </div>
 
 <br>
 
-> **Edots** is a complete Wayland desktop, not just a bar. A morphing Quickshell
-> shell, a Material 3 dashboard, a custom lock screen and a palette engine that
-> paints the whole system — GTK, terminals, Firefox, rofi, KDE — from a single
-> wallpaper. Switch to **Nothing** and it becomes monochrome, dotted, quiet;
-> switch to **Linear** and it turns flat, hairline-ruled and monospaced.
+> **Recently added:** [Edots Picker](#-portal--picker) puts the shell behind `xdg-desktop-portal` — themed
+> file, folder and screen dialogs for OBS, browsers and flatpaks. Desktop widgets can now be dragged,
+> resized and locked on the wallpaper. Edots speaks English, Ukrainian, Polish, German and Spanish.
+> See [CHANGELOG.md](CHANGELOG.md) for the full list.
 
 <br>
 
-## ✨ Features
+## 🎨 Three designs, one desktop
 
-### 🖥 The shell
+The same session, the same widgets, the same wallpaper — three complete visual languages. Switching is
+instant and animated, and every surface follows: bar, launcher, dashboard, settings, lock screen, portal
+dialogs and the standalone apps.
+
+<table>
+  <tr>
+    <td width="33.3%" align="center" valign="top">
+      <img src="screenshots/Design-material.jpg" alt="Edots in Material 3 Expressive" width="100%">
+      <br><b>Material 3 Expressive</b>
+      <br><sub>tonal surfaces · dynamic colour · round shapes</sub>
+    </td>
+    <td width="33.3%" align="center" valign="top">
+      <img src="screenshots/Design-nothing.jpg" alt="Edots in Nothing" width="100%">
+      <br><b>Nothing</b>
+      <br><sub>monochrome · dot matrix · one red accent</sub>
+    </td>
+    <td width="33.3%" align="center" valign="top">
+      <img src="screenshots/Design-linear.jpg" alt="Edots in Linear" width="100%">
+      <br><b>Linear</b>
+      <br><sub>blueprint grid · hairlines · mono labels</sub>
+    </td>
+  </tr>
+</table>
+
+Material is soft and tonal, with colours pulled from the wallpaper. Nothing is strict monochrome with a
+single red accent and dot-matrix details. Linear is a technical drawing: 0–4 px corners, 1 px rules,
+corner ticks, a faint blueprint grid, monospaced uppercase labels and its own palette engine.
+
+Switch in **Settings → Appearance**, with `edots theme toggleDesign`, or over IPC. The transition can be
+`fade`, `dots`, `scan` or off.
+
+<br>
+
+## ⚡ What's inside
+
+### 🪟 The shell
 
 | | |
 |---|---|
-| 🎨 **Three designs** | Material 3 Expressive, Nothing and Linear, light and dark. Material is soft and tonal; Nothing is monochrome with dot-matrix accents; Linear is a technical drawing: 0–4 px corners, 1 px outlines, corner ticks, a faint blueprint grid, mono uppercase labels and indices, a custom rail bar, console dashboard, ruled settings and its own `LockLinear` scene. Switch live in *Settings → Appearance* or with `ipc call theme toggleDesign`. Animated transitions: `fade`, `dots`, `scan` or off. |
-| 🧩 **Modular bar** | Three bar styles — one full strip, a compact pill, or three floating **islands** — on any edge (top / bottom / left / right) and per monitor. Launcher, active window, media player, resources, workspaces, clock, volume, network, battery, notifications, power. Modules can be toggled from Settings. In **Morph** mode every style grows the panel out of the bar: the full strip from the clicked module, the pill from itself, and each island capsule independently. |
-| 🫧 **Live capsule** | The pill is never just a clock: a new notification, a timer under 30 minutes or the track that is playing slides into it as one small chip — app icon, title, red dot for critical alerts, a tiny equalizer for music — then clears itself. A click opens the notification center, the timers or the media player. Its countdown pauses while the pointer is on the pill, and hovering the pill keeps the module under the pointer in place while the extra controls appear on both sides. |
-| 🪄 **Surfaces** | Launcher, wallpapers, clipboard, mixer, audio studio, display centre, Wi-Fi, media, power menu, updates, keybind cheat-sheet and resources open as floating cards next to the bar — on the monitor you are using. |
-| 🔎 **Advanced launcher** | One field for everything: apps, files (`/report`), a calculator (`2+2`), emoji (`:fire`) and shell commands (`>htop`). <kbd>Enter</kbd> opens or copies, <kbd>Ctrl</kbd>+<kbd>Enter</kbd> runs a command in the terminal. |
-| 📊 **Dashboard** | Overview, Media, Performance, Workspaces and Planner tabs. Weather (Open-Meteo, no API key), CPU / RAM / disk, brightness, volume, calendar with timed tasks. |
-| 🔔 **Own notification daemon** | Popups and a notification center with unread state, pin, snooze, per-app mute, search, All / Unread / Pinned filters, copy text, clear-read, history limit, card density/icon size and Do Not Disturb. Each app group has a single “⋮” menu, notifications with images show a rounded preview, and the whole center works from the keyboard (↑/↓, Enter, Delete, P, S, C). Block an app entirely or mark it priority (bypasses DND) from its group header; the same alerts can appear on the lock screen as a counter or a compact list with the text hidden by default. The bar bell expands into a live pill for new notifications. `swaync` is not required. |
-| 🔒 **Lock screen** | Quickshell + PAM lock screen: ken burns, parallax, floating shapes, power buttons. Lock-then-suspend through logind. Optional **Face ID** unlocks from the webcam; the password always works. |
-| 🌙 **Idle & session** | Lock, display-off and suspend timers in *Settings → System → Session*; `swayidle` is regenerated live. `edots session` shows the effective timers and exposes lock / suspend / logout / reboot / poweroff. |
-| 🧪 **Convert ring** | Select files in your file manager and press <kbd>Super</kbd>+right click: a ring opens at the pointer — pictures (PNG/JPG/WebP/AVIF/GIF/ICO), video (MP4/WebM/MKV/GIF) or sound (MP3/WAV/FLAC/OGG/M4A), each with an estimate of the result's size before you commit. Files land in a `Converted` folder next to the originals; video can also be pulled out as sound. Pictures go through ImageMagick, video and sound through ffmpeg (NVENC when it really works). |
-| 🔐 **Polkit agent** | Privileged actions (`pkexec`, updates, mounting disks) ask for the password in an Edots dialog on the monitor you are using — the same Material 3 / Nothing card, <kbd>Enter</kbd> confirms, <kbd>Esc</kbd> cancels, a wrong password lets you retry. No `polkit-gnome` needed; the shell registers itself with polkitd. |
-| 🔊 **OSD** | Volume and brightness overlays on the active monitor. |
-| 🎮 **Game mode** | One switch turns off blur, animations and effects; the bar shows a pill while it is active. |
-| 🎄 **New Year trim** | From 1 December to 7 January the clock separator becomes a snowflake ❄ in the active design's accent colour. Layout never changes; switch it off in *Settings → Appearance → New Year trim*. |
+| **Modular bar** | One full strip, a compact pill, or three floating **islands** — on any edge, per monitor. Modules can be toggled individually, and **Morph** grows every panel out of the bar instead of stacking windows. |
+| **Live capsule** | The pill shows the newest critical notification, a timer under 30 minutes or the track that is playing — app icon, title, red dot, a tiny equalizer — then clears itself. A click opens the matching surface. |
+| **Surfaces** | Launcher, wallpapers, clipboard, mixer, audio studio, display centre, Wi-Fi, media, power, updates, keybind cheat-sheet, resources, notifications, dashboard, settings, tasks. They open on the monitor you are using. |
+| **Desktop widgets** | Clock, weather, media, resources, **calendar**, **tasks** and **timers** live on the wallpaper. Left-drag to move, the corner handle resizes from 50 % to 250 %, right-click offers Move / Lock / Reset size / Reset position / Hide / settings. Layout is saved in `widgets.json`. |
+| **Dock** | An optional dock with running apps, pinned entries and live indicators, themed in all three designs. <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd>. |
+| **Advanced launcher** | One field for apps, files (`/report`), math (`2+2`), emoji (`:fire`) and shell commands (`>htop`). <kbd>Enter</kbd> opens, <kbd>Ctrl</kbd>+<kbd>Enter</kbd> runs a command in the terminal. |
+| **Dashboard** | Overview, Media, Performance, Workspaces and Planner tabs. Weather (Open-Meteo, no key), CPU / RAM / disk, brightness, volume, calendar and timed tasks. |
+| **Settings** | A separate window with live controls, search across every option and a ↺ reset on each one. Everything is persisted in `~/.config/quickshell/config/`. |
+| **Notification daemon** | Popups plus a centre with unread state, pin, snooze, per-app mute, search and All / Unread / Pinned filters. Block or prioritise apps from their group header; lock-screen counters and a compact list are optional. No `swaync` required. |
+| **Lock screen** | Quickshell + PAM: ken burns, parallax, floating shapes and power buttons. Lock-then-suspend through logind. Optional local **Face ID** unlock (YuNet + SFace), with the password always working. |
+| **Idle & session** | Lock, display-off and suspend timers in *Settings → System → Session*; `swayidle` is regenerated live. `edots session` exposes lock / suspend / logout / reboot / poweroff. |
+| **Convert ring** | Select files in a file manager and press <kbd>Super</kbd>+right click: a ring converts pictures, video or sound, with an estimated size before you commit. Video can also become sound. |
+| **Polkit agent** | `pkexec`, updates and mounting ask for the password in an Edots card on the active monitor. Wrong password retries; no `polkit-gnome`. |
+| **Screen tools** | Screenshot, region OCR, Google Lens and recording in one bar surface, with a recording indicator. <kbd>Super</kbd>+<kbd>U</kbd>, `edots ocr`, `edots lens`. |
+| **Privacy indicators** | An Android-style green dot while an app uses the camera or microphone, with the app names on hover — PipeWire captures and direct `/dev/video*` alike. |
+| **OSD & game mode** | Volume and brightness overlays on the active monitor. Game mode turns off blur, animations and effects and shows a pill while it is active. |
+| **New Year trim** | From 1 December to 7 January the clock separator becomes a snowflake ❄ in the active design's accent colour. Layout never changes; switch it off in Settings. |
+| **Night light** | `gammastep` with a manual temperature or a sunrise/sunset schedule, from the bar, Settings or `edots nightlight`. |
+| **Update centre** | Non-locking checks for repo, AUR and Flatpak updates. “Update all” opens a terminal running `upkg update`; nothing installs silently. |
+| **Default applications** | Pick the browser, mail client, terminal, file manager, archive tool, editor and viewers once. The choice rewrites MIME defaults, `environment.d` and fish, and drives `edots open`, `edots term`, `edots browse` and `edots files`. |
+| **Plugins** | Drop a folder with `plugin.json` into `~/.config/edots/plugins` to add a surface panel, a bar module, or both. Enable and reload from *Settings → Plugins* or `edots plugin`. The World Clock is a complete example. |
+| **Languages** | English and Ukrainian are complete; Polish, German and Spanish ship as partial packs with English fallback. |
+| **`edots` CLI** | One command for every surface and system action. `edots doctor` checks packages, fonts, links and services. |
 
 ### 🎚 Sound
 
 | | |
 |---|---|
-| 🎛 **Mixer** | Master volume, per-application streams, output and input devices, ports and mute — all in one surface. |
-| 🎚 **Audio studio** | 10-band equalizer with presets and preamp, global bypass and RNNoise microphone noise reduction. Runs through EasyEffects; <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd> or `edots audio`. |
-| 🔀 **Per-app audio** | Mixer → Apps shows every playing app with its own volume, mute and output device. Pin an app to a sink and Edots remembers it for next time; unpin to follow the system default. `edots app-audio` manages the same routes from the terminal. |
+| **Mixer** | Master volume, per-application streams, output and input devices, ports and mute in one surface. |
+| **Audio studio** | 10-band EQ with presets and preamp, bypass and RNNoise microphone noise reduction through EasyEffects. <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd> or `edots audio`. |
+| **Per-app audio** | Mixer → Apps lists every playing app with its own volume, mute and output. Pin an app to a sink and Edots remembers the route; unpin to follow the default. `edots app-audio` manages the same routes from the terminal. |
 
-### 🧰 System & workflow
+<br>
 
-| | |
+## 🧭 Portal & Picker
+
+Edots no longer hands you a GTK window in the middle of a Material desktop. A native
+`xdg-desktop-portal` backend serves the themed **FileChooser**, and a native screen chooser serves
+ScreenCast through `xdg-desktop-portal-wlr`.
+
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <img src="screenshots/Picker.png" alt="Edots Picker menu" width="100%">
+      <br><b>Edots Picker</b>
+      <br><sub>open a file · open a folder · pick a screen</sub>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <img src="screenshots/Picker-Screen.jpg" alt="Edots screen picker with monitor preview" width="100%">
+      <br><b>Screen picker</b>
+      <br><sub>live monitor previews · returns <code>Monitor: &lt;name&gt;</code></sub>
+    </td>
+  </tr>
+</table>
+
+<br>
+
+<img src="screenshots/Picker-Files.png" alt="The Edots file picker with places, breadcrumbs and a folder listing" width="100%">
+<sub><b>The FileChooser</b> — places, breadcrumbs, history, recursive search, portal filters and choices, multi-select, save / save-files / folder modes and overwrite confirmation.</sub>
+
+<br><br>
+
+**The picker as an app.** The same surfaces are available without a portal client:
+
+```sh
+edots picker            # the three-action card
+edots picker file       # open a file in its default app
+edots picker folder     # open a folder in the file manager
+edots picker screen     # copy the monitor name for screen recording
+```
+
+It also installs an application-menu entry, **Edots Picker**, with the same three actions.
+Standalone screen selection copies the monitor name with `wl-copy` and shows a notification.
+
+**Portal routing** (`xdg-desktop-portal/portals.conf`, `xdg-desktop-portal-wlr/config`):
+
+| Interface | Backend |
 |---|---|
-| 🖥 **Display centre** | Per-output on/off, resolution, refresh rate, scale, rotation, arrangement and adaptive sync. Every apply asks you to keep it, otherwise the previous layout returns after 18 seconds. <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> or `edots display`. |
-| 🖼 **Wallpapers by color** | The picker sorts your wallpapers into Blue / Purple / Pink / Red / Orange / Yellow / Green / Cyan / Monochrome. Files are never touched; the index lives in `~/.cache/quickshell`. |
-| ⚙️ **Settings app** | A separate window with live controls, search across every option and a ↺ reset on each control. Persisted to `~/.config/quickshell/*.json`. |
-| 🧭 **Default applications** | *Settings → Applications* picks the browser, mail client, terminal, file manager, archive tool, editor, PDF/image/video viewer once and applies it to the whole session — `xdg-mime` defaults, `environment.d` and fish. The same choices drive `edots open <path|url>`, `edots term`, `edots browse` and `edots files`, so every bind and app follows them. |
-| 🧱 **Plugins** | Drop a folder with `plugin.json` into `~/.config/edots/plugins` to add a surface panel, a bar module, or both. Enable, inspect and reload them in *Settings → Plugins*; `edots plugin` lists them and `edots plugin open <id>` opens a panel. The bundled World Clock is a complete example. |
-| 🎥 **Screen tools** | Screenshot / region OCR / Google Lens / recording overlay, all in the bar shell (screentool) with a recording indicator. <kbd>Super</kbd>+<kbd>U</kbd>, `edots ocr`, `edots lens`. |
-| 🌙 **Night light** | Warm the screen with `gammastep` — manual temperature or an automatic sunrise/sunset schedule, from the bar, Settings or `edots nightlight`. |
-| 🟢 **Privacy indicators** | An Android-style green dot in the bar while an app is using the camera or microphone — with the app names on hover. Catches PipeWire captures and apps that open `/dev/video*` directly; toggle in Settings → Modules. |
-| ⬆️ **Update centre** | Non-locking check of repo, AUR and Flatpak updates (`checkupdates`, `yay/paru -Qum`, `flatpak remote-ls --updates`). "Update all" opens a terminal running `upkg update` — nothing installs silently. |
-| 🌍 **Languages** | English and Ukrainian UI. |
-| 🩺 **`edots` CLI** | One command for every surface — `edots launcher`, `edots settings`, `edots reload` — and `edots doctor` checks packages, fonts, links and services. |
+| `FileChooser` | `org.freedesktop.impl.portal.desktop.edots` — native Edots QML |
+| `ScreenCast`, `Screenshot` | `xdg-desktop-portal-wlr` (requires the right `WAYLAND_DISPLAY`) |
+| `Settings`, `Access` and the rest | GTK fallback |
+
+The file picker is one layer-shell surface, not a toolkit window: places sidebar, editable breadcrumb,
+back / forward / up, search, type filters, hidden files, sorting, multi-select, save and overwrite
+confirmation. <kbd>Ctrl</kbd>+<kbd>L</kbd> edits the path, <kbd>Ctrl</kbd>+<kbd>F</kbd> searches,
+<kbd>Ctrl</kbd>+<kbd>H</kbd> toggles hidden files, <kbd>Ctrl</kbd>+<kbd>Enter</kbd> confirms.
+
+Keyboard-first screen picker: <kbd>↑</kbd>/<kbd>↓</kbd>, <kbd>Enter</kbd>, <kbd>Esc</kbd>. Each monitor is
+captured with `grim`, the focused one is highlighted, and the answer goes back to the compositor as
+`Monitor: <name>`. If Quickshell is not running, the chooser falls back to `slurp`.
+
+<br>
+
+## 🎨 The palette engine
+
+One wallpaper in, every application out. `wallcolors.py` combines matugen with custom HSL rules for
+Material and Nothing, and runs Edots' own perceptual **LCh** engine for Linear. Both light and dark
+palettes are generated once and cached, so switching modes is instant. Nothing keeps its own fixed
+monochrome scheme (light and dark) and ignores wallpaper colours; Linear always writes
+`colors-linear.json`, so switching designs never leaves stale colours behind.
+
+```
+                ┌─ colors.json ──────────────► bar · lock · settings · portal · dock
+                │
+wallpaper ──► wallcolors.py ─┼─ colors-linear.json ───────► Linear (native engine)
+                │
+                ├─ gtk-colors.css ──────────► GTK 3 / GTK 4
+                ├─ kitty / ghostty colours ─► terminals
+                ├─ fish-colors.fish ────────► fish prompt
+                ├─ firefox-colors.css ──────► browser chrome
+                ├─ colors.rasi ─────────────► rofi
+                └─ kdeglobals ──────────────► Qt / KDE
+```
+
+| File | Consumer |
+|---|---|
+| `~/.config/quickshell/config/colors.json` | bar, lock screen, settings, portal dialogs |
+| `~/.config/quickshell/config/colors-linear.json` | Linear design (native engine) |
+| `~/.config/quickshell/config/dock-colors.json` | dock |
+| `~/.config/mango/colors.json` | MangoWM borders and bar mirror |
+| `~/.config/{kitty,ghostty}/*-colors.conf` | terminals |
+| `~/.config/gtk-{3.0,4.0}/gtk-colors.css` | GTK |
+| `~/.config/firefox-colors.css` | Firefox chrome |
+| `~/.config/rofi/colors.rasi` | rofi |
+| `~/.config/fish/fish-colors.fish` | fish |
+| `~/.config/kdeglobals` | Qt / KDE |
+| `~/.config/mango/colors-wallpaper{,-light}.json` | cached palettes |
+
+Change the wallpaper and Quickshell, GTK, kitty, Ghostty, Firefox, rofi, KDE and fish repaint without a
+restart. The Linear engine scores dominant colours in LCh space; choose its character with
+`paletteScheme`: `tonal`, `vibrant`, `expressive` or `fidelity`.
+
+```bash
+python3 mango/scripts/palette.py ~/Pictures/Wallpapers/foo.png --variant vibrant
+python3 mango/scripts/palette.py --seed '#74e7c8' --swatches
+
+edots theme              # design, mode, accent and applied palette
+edots theme sync         # repaint externals from the current settings
+edots theme setMode light
+edots theme toggleDesign # Material → Nothing → Linear
+```
+
+<br>
+
+## 📱 Apps
+
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="https://github.com/Edgit13/edots-installer"><img src="screenshots/installer.png" alt="Edots Installer" width="100%"></a>
+      <br><b>Edots Installer</b>
+      <br><sub>pacman · AUR · Flatpak · Edots products and apps</sub>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="https://github.com/Edgit13/edots-fm"><img src="screenshots/edots-fm.png" alt="Edots Files" width="100%"></a>
+      <br><b>Edots Files</b>
+      <br><sub>tabs · thumbnails · live palette · Rust + egui</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="https://github.com/Edgit13/edots-player"><img src="screenshots/player.png" alt="Edots Player" width="100%"></a>
+      <br><b>Edots Player</b>
+      <br><sub>library · cover art · MPRIS · pure-Rust decoding</sub>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="docs/products/edots-picker.html"><img src="screenshots/Picker.png" alt="Edots Picker" width="100%"></a>
+      <br><b>Edots Picker</b>
+      <br><sub>file · folder · screen — the portal dialogs as an app</sub>
+    </td>
+  </tr>
+</table>
+
+The three Rust + egui apps are standalone repositories: they run without Edots, but read its
+`theme.json` and colour files, so Material, Nothing and Linear follow the shell live. Edots Picker ships
+with the desktop itself and reuses the portal QML.
+
+```sh
+# Installer
+git clone https://github.com/Edgit13/edots-installer
+cd edots-installer && ./install.sh
+
+# Files
+git clone https://github.com/Edgit13/edots-fm
+cd edots-fm && ./install.sh
+edots-fm ~/Pictures
+
+# Player
+git clone https://github.com/Edgit13/edots-player
+cd edots-player && cargo build --release
+install -Dm755 target/release/edots-player ~/.local/bin/edots-player
+install -Dm644 packaging/edots-player.desktop ~/.local/share/applications/
+```
 
 <br>
 
@@ -99,48 +281,26 @@ Three designs — **Material 3 Expressive**, **Nothing** and **Linear** — one 
 <table>
   <tr>
     <td width="58%" align="center" valign="top">
-      <img src="screenshots/Dashboard.gif" alt="Edots dashboard" width="100%">
+      <img src="screenshots/Dashboard.jpg" alt="Edots dashboard" width="100%">
       <br><b>Dashboard</b>
-      <br><sub><kbd>Super</kbd>+<kbd>D</kbd> — weather, resources, media and a planner</sub>
+      <br><sub><kbd>Super</kbd>+<kbd>D</kbd> — overview, media, performance and a planner</sub>
     </td>
     <td width="42%" align="center" valign="top">
-      <img src="screenshots/Settings.png" alt="Settings" width="100%">
+      <img src="screenshots/Settings.png" alt="Edots Settings — Widgets" width="100%">
       <br><b>Settings</b>
-      <br><sub><kbd>Super</kbd>+<kbd>A</kbd> — every option, live and searchable</sub>
+      <br><sub><kbd>Super</kbd>+<kbd>A</kbd> — searchable, live, reset on every control</sub>
     </td>
   </tr>
-</table>
-
-<br>
-
-<table>
   <tr>
-    <td width="50%" align="center" valign="top">
-      <img src="screenshots/Launcher.png" alt="Launcher">
+    <td width="42%" align="center" valign="top">
+      <img src="screenshots/Launcher.png" alt="Edots launcher" width="100%">
       <br><b>Launcher</b>
-      <br><sub><kbd>Super</kbd>+<kbd>Space</kbd> — fuzzy search over desktop entries, icons and categories</sub>
+      <br><sub><kbd>Super</kbd>+<kbd>Space</kbd> — apps, files, math, emoji, commands</sub>
     </td>
-    <td width="50%" align="center" valign="top">
-      <img src="screenshots/WallSelector.png" alt="Wallpaper selector">
-      <br><b>Wallpaper selector</b>
-      <br><sub><kbd>Super</kbd>+<kbd>C</kbd> — filter by dominant color; picking one recolors the whole system</sub>
-    </td>
-  </tr>
-</table>
-
-<br>
-
-<table>
-  <tr>
-    <td width="60%" align="center" valign="top">
-      <img src="screenshots/WiFiSelector.png" alt="Wi-Fi selector" width="420">
-      <br><b>Wi-Fi</b>
-      <br><sub><kbd>Super</kbd>+<kbd>W</kbd> — connect, disconnect, signal strength and security at a glance</sub>
-    </td>
-    <td width="40%" align="center" valign="top">
-      <img src="screenshots/Notifications.png" alt="Notification center" width="240">
-      <br><b>Notification center</b>
-      <br><sub>History, Do Not Disturb, critical ones always get through</sub>
+    <td width="58%" align="center" valign="top">
+      <img src="screenshots/WallSelector.png" alt="Edots wallpaper selector" width="100%">
+      <br><b>Wallpapers by colour</b>
+      <br><sub><kbd>Super</kbd>+<kbd>C</kbd> — pick a mood; the whole system repaints</sub>
     </td>
   </tr>
 </table>
@@ -151,121 +311,15 @@ Three designs — **Material 3 Expressive**, **Nothing** and **Linear** — one 
 
 <br>
 
-## 📦 Requirements
-
-- **Minimum:** x86_64 with 2 cores, **4 GB RAM** and **30 GB free disk**. 2 GB runs only with swap/zram and heavy swapping, because `yay` (Go) and `matugen` (Rust) are built from source; `install.sh` warns and caps build jobs below 4 GB.
-- **Hardware-aware:** the installer reads the CPU, GPU, RAM, disk and form factor first. It adds the matching microcode, Mesa + Vulkan and VA-API drivers, laptop firmware (`sof-firmware`, `alsa-ucm-conf`, `thermald`), VM guest tools and NVIDIA (open or proprietary) only when the machine actually has them, then tunes zram, swappiness, the I/O scheduler, TRIM and power profiles. `./install.sh --hardware` prints this profile without changing anything.
-- **[Quickshell](https://quickshell.org)** with Io / Wayland / Services / Networking / UPower / Pipewire / Mpris
-- **[MangoWM](https://github.com/DreamMaoMao/mangowc)** (`mangowm-git`) — uses the JSON `mmsg` IPC (`get` / `watch` / `dispatch`)
-- **Fonts:** `SF Pro Display` (optional, proprietary), `SF Mono`, `JetBrainsMono Nerd Font`, `Material Symbols Rounded`, `Google Sans Flex`
-- **Tools:** `matugen`, `awww`, `cliphist`, `brightnessctl`, `nmcli`, `rfkill`, `playerctl`, `grim`, `tesseract`, `python3`, `python-pillow`, `jq`
-- **Lock screen:** `gcc` and PAM headers (`pam-auth` is built by `install.sh`)
-- **Face ID (optional):** a webcam. `edots faceid setup` installs OpenCV into a private venv and downloads two ONNX models (~38 MB); nothing is added to the system Python.
-
-<br>
-
-## 🚀 Installation
-
-```sh
-git clone https://github.com/Edgit13/Dotfiles ~/Dotfiles
-cd ~/Dotfiles && ./install.sh
-# log out and back in so fish / swayidle / systemd pick up the environment
-```
-
-What `install.sh` does:
-
-1. Clones the repo and `Rice-Wallpapers` (into `~/Pictures/Wallpapers`).
-2. Installs packages from pacman and the AUR (`yay` is bootstrapped automatically).
-3. Installs Google Sans Flex.
-4. Runs `./sync.sh install` to symlink configs into `~/.config` and install the `edots` command.
-5. Sets **fish** as the login shell (`chsh`, adding it to `/etc/shells` when needed).
-6. Registers and starts the `swayidle` systemd user service.
-7. Builds `lockscreen/pam-auth`.
-8. Generates the first palette from the first wallpaper.
-9. Builds the wallpaper colour index (needs `python-pillow`).
-10. Links the Firefox chrome files into the profile Firefox actually launches.
-
-Start the shell manually:
-
-```sh
-edots reload
-# or: qs -p ~/.config/quickshell/bar/shell.qml
-```
-
-Check that everything is in place:
-
-```sh
-edots doctor
-```
-
-`edots doctor` verifies packages, fonts, config symlinks, the running bar, systemd services,
-the palette and the Firefox chrome.
-
-The installer profiles the machine before it installs anything: `./install.sh --hardware`
-(or `--hardware --json`) prints the same data and exits. The profile decides the packages
-(microcode, Mesa/Vulkan/VA-API, laptop firmware, VM guest tools, NVIDIA), the zram and
-swappiness settings, the I/O scheduler and the local-model size.
-
-Useful flags: `--auto` (no prompts, aliases `--quickstart` / `--yes`),
-`--minimal`, `--no-deps`, `--dry-run`, `--restore`,
-`--nvidia=open|proprietary|none`, `--no-tweaks`,
-`--with=a,b` / `--without=a,b` (`files browsers media terminals shell gaming flatpak bluetooth ocr ai`).
-
-Every run writes a log and two JSON files for the bar and a future assistant:
-
-```sh
-~/.local/state/edots/install-<timestamp>.log   # full transcript (latest.log is a link)
-~/.local/state/edots/install-report.json       # mode, packages, failures, tweaks
-~/.local/state/edots/hardware.json             # CPU/GPU/RAM/disk, tier, local-model fit
-```
-
-`edots hardware [--json]` prints the current profile at any time, and
-`edots doctor --json` gives the structured health report.
-
-The bar's own files are generated from that same profile instead of being
-copied from the author's machine:
-
-```sh
-edots config                  # profile, display, locale and missing files
-edots config explain          # why every value was chosen
-edots config generate         # create missing files (never overwrites yours)
-edots config generate --update # add new keys, keep your values
-edots config generate --force  # replace generated files, with a backup
-```
-
-It reads the CPU/GPU/RAM/battery/VM profile, `wlr-randr` (resolution, scale,
-physical size), the locale and the installed terminal/browser/file manager.
-A 4 GB laptop gets a light pill bar, reduce motion, no desktop widgets and a
-smaller watchdog; a 32 GB desktop gets a full bar, a dock, desktop widgets and
-VA-API recording when the GPU supports it. Every choice is recorded in
-`~/.local/state/edots/config-profile.json`, and `--force` backs up old files to
-`~/.local/state/edots/config-backups/<timestamp>/`.
-
-### Wallpaper color index
-
-The color filter in the wallpaper selector needs a scan (and a rescan after adding wallpapers).
-`install.sh` runs it once automatically; later use **Settings → Wallpapers → Analyze wallpapers**.
-It writes `~/.cache/quickshell/wallpaper-colors.json` and never modifies your image files.
-If it did not run, install `python-pillow` and rerun it from Settings.
-
-Firefox chrome is linked automatically. If you use a different profile, rerun:
-
-```sh
-./sync.sh firefox          # link every detected profile
-./sync.sh firefox --check  # report without changing anything
-```
-
-<br>
-
 ## 📦 Products
 
-The repository ships four products, and `edots pkg` treats them like a small package
-manager. The catalog is `edots/products.json`; installed state lives in
+The repository ships four products, and `edots pkg` treats them like a small package manager. The
+catalog is [edots/products.json](edots/products.json); installed state lives in
 `~/.local/state/edots/products.json`.
 
 | Product | What it is | Licence |
 |---|---|---|
-| **Edots Desktop** | shell, dashboard, lock screen and palette engine | MIT |
+| **Edots Desktop** | shell, dashboard, lock screen, portal and palette engine | MIT |
 | **Nook Wallpapers** | wallpaper collection and the colour index | CC BY 4.0 |
 | **Nook Toolbox** | `upkg`, `utimer` and the task manager | MIT |
 | **Edots Plugins** | plugin SDK with the World Clock example | MIT |
@@ -279,64 +333,113 @@ edots pkg update               # only what is already installed
 edots pkg remove nook-toolbox
 ```
 
-Every action is idempotent and reversible: symlinks are unlinked, replaced files are
-moved to `~/.local/state/edots/` instead of deleted, and `--dry-run` / `--json` make it
-scriptable. See [docs/install.html](docs/install.html) for the full product table.
+Every action is idempotent and reversible: symlinks are unlinked, replaced files are moved to
+`~/.local/state/edots/` instead of deleted, and `--dry-run` / `--json` make it scriptable.
 
-### Edots Installer
+<br>
 
-The companion app installer is a standalone Rust/egui app, so it does not depend on
-GTK, Qt or a browser. It handles **pacman**, **AUR**, **Flatpak**, the Edots
-products and standalone Edots apps such as Edots Player, follows the live
-`theme.json` / `colors.json` palette, and installs itself into the app launcher:
+## 🚀 Install
 
 ```sh
-git clone https://github.com/Edgit13/edots-installer
-cd edots-installer && ./install.sh
-edots-installer
+git clone https://github.com/Edgit13/Dotfiles ~/Dotfiles
+cd ~/Dotfiles && ./install.sh
+# log out and back in so fish / swayidle / systemd pick up the environment
 ```
 
-`./install.sh` puts `edots-installer` in `~/.local/bin`, adds a desktop entry and
-installs its icon. Try `--demo` for a simulated catalog that never touches the system.
+`install.sh` profiles the machine first, then:
 
-### Edots Files
-
-A native file manager built with Rust and egui: tabs, a places sidebar, thumbnails and
-single-instance paths, with no GTK or Qt. It reads the same `theme.json` and colour
-files as the bar, so Material, Nothing and Linear follow the shell live.
+1. clones the repo and `Rice-Wallpapers` into `~/Pictures/Wallpapers`;
+2. installs packages from pacman and the AUR (`yay` is bootstrapped automatically);
+3. adds microcode, Mesa / Vulkan / VA-API, laptop firmware, VM tools or NVIDIA only when the hardware
+   actually has them;
+4. installs Google Sans Flex;
+5. runs `./sync.sh install` to link configs, the `edots` command, the portal service and app entries;
+6. sets **fish** as the login shell;
+7. registers `swayidle` as a user service;
+8. builds the PAM helper, generates the first palette and builds the wallpaper colour index;
+9. links the Firefox chrome into the profile Firefox actually launches.
 
 ```sh
-git clone https://github.com/Edgit13/edots-fm
-cd edots-fm && ./install.sh
-edots-fm ~/Pictures
+edots reload     # start the shell (or: qs -p ~/.config/quickshell/bar/shell.qml)
+edots doctor     # verify packages, fonts, links, services and the palette
 ```
 
-`./install.sh` installs the binary, a desktop entry and an icon. Without Edots it
-still runs standalone, with its own design and accent settings.
-
-### Edots Player
-
-A fast, light music player for the desktop, built with Rust and egui. It scans your
-music folder, shows cover art, speaks MPRIS to the bar and media keys, and reads the
-same `theme.json` and colour files, so Material, Nothing and Linear follow the shell
-live. Decoding is pure Rust (MP3, FLAC, OGG, WAV, M4A, AAC) — no GStreamer or mpv.
+Useful flags:
 
 ```sh
-git clone https://github.com/Edgit13/edots-player
-cd edots-player && cargo build --release
-install -Dm755 target/release/edots-player ~/.local/bin/edots-player
-install -Dm644 packaging/edots-player.desktop ~/.local/share/applications/
-edots-player
+./install.sh --auto              # no prompts (aliases: --quickstart, --yes)
+./install.sh --minimal           # shell only
+./install.sh --hardware          # print the detected profile, change nothing (--json)
+./install.sh --dry-run           # show what would happen
+./install.sh --restore           # restore a previous install
+./install.sh --nvidia=open|proprietary|none
+./install.sh --with=a,b           # files browsers media terminals shell gaming flatpak bluetooth ocr ai
+./install.sh --without=a,b
 ```
 
-Without Edots it still runs standalone and keeps its palette and settings in
-`~/.config/edots-player/config.json`.
+Every run writes a transcript and machine-readable reports:
+
+```sh
+~/.local/state/edots/install-<timestamp>.log   # latest.log is a symlink
+~/.local/state/edots/install-report.json       # mode, packages, failures, tweaks
+~/.local/state/edots/hardware.json             # CPU/GPU/RAM/disk, tier, local-model fit
+```
+
+### Generated config
+
+The bar's files are derived from the hardware profile instead of copied from the author's machine:
+
+```sh
+edots config                    # profile, display, locale and missing files
+edots config explain            # why every value was chosen
+edots config generate           # create missing files (never overwrites)
+edots config generate --update  # add new keys, keep your values
+edots config generate --force   # replace generated files, with a backup
+```
+
+A 4 GB laptop gets a light pill bar, reduced motion and no desktop widgets; a 32 GB desktop gets a full
+bar, the dock, desktop widgets and VA-API recording when the GPU supports it. Decisions are recorded in
+`~/.local/state/edots/config-profile.json`; `--force` backs up to
+`~/.local/state/edots/config-backups/<timestamp>/`.
+
+### Requirements
+
+- **Minimum:** x86_64, 2 cores, **4 GB RAM**, **30 GB free disk**. 2 GB works only with swap/zram and
+  heavy swapping, because `yay` (Go) and `matugen` (Rust) are built from source. `install.sh` warns and
+  caps build jobs below 4 GB.
+- **Quickshell** with Io / Wayland / Services / Networking / UPower / Pipewire / Mpris.
+- **MangoWM** (`mangowm-git`) with the JSON `mmsg` IPC.
+- **Fonts:** SF Pro Display (optional), SF Mono, JetBrainsMono Nerd Font, Material Symbols Rounded,
+  Google Sans Flex.
+- **Tools:** `matugen`, `awww`, `cliphist`, `brightnessctl`, `nmcli`, `rfkill`, `playerctl`, `grim`,
+  `tesseract`, `python3`, `python-pillow`, `jq`, `python-gobject`.
+- **Portal:** `xdg-desktop-portal` + `xdg-desktop-portal-wlr`.
+- **Lock screen:** `gcc` and PAM headers (`pam-auth` is built by `install.sh`).
+- **Face ID (optional):** a webcam; `edots faceid setup` installs OpenCV into a private venv and
+  downloads two ONNX models (~38 MB).
+
+### Wallpaper colour index
+
+The wallpaper colour filter needs a scan (and a rescan after adding images). `install.sh` runs it once;
+later use **Settings → Wallpapers → Analyze wallpapers**. It writes
+`~/.cache/quickshell/wallpaper-colors.json` and never touches your files.
+
+```sh
+./sync.sh firefox          # link every detected Firefox profile
+./sync.sh firefox --check  # report only
+```
 
 <br>
 
 ## ⌨️ Keybinds
 
-Defined in `mango/binds.conf`; press <kbd>Super</kbd>+<kbd>/</kbd> for the live cheat-sheet.
+Defined in [mango/binds.conf](mango/binds.conf); press <kbd>Super</kbd>+<kbd>/</kbd> for the live
+cheat-sheet.
+
+<details>
+<summary><b>Surfaces and system</b></summary>
+
+<br>
 
 | Bind | Action |
 |---|---|
@@ -349,30 +452,29 @@ Defined in `mango/binds.conf`; press <kbd>Super</kbd>+<kbd>/</kbd> for the live 
 | <kbd>Super</kbd>+<kbd>P</kbd> | Media player |
 | <kbd>Super</kbd>+<kbd>O</kbd> | Power menu |
 | <kbd>Super</kbd>+<kbd>A</kbd> | Settings |
-| <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd> | Default applications (Settings → Applications) |
+| <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd> | Default applications |
 | <kbd>Super</kbd>+<kbd>D</kbd> | Dashboard |
 | <kbd>Super</kbd>+<kbd>T</kbd> | Task manager |
 | <kbd>Super</kbd>+<kbd>/</kbd> | Keybind cheat-sheet |
-| <kbd>Super</kbd>+<kbd>N</kbd> | Notification center |
+| <kbd>Super</kbd>+<kbd>N</kbd> | Notification centre |
 | <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> / <kbd>Ctrl</kbd>+<kbd>N</kbd> | Clear notifications / Do Not Disturb |
-| <kbd>Super</kbd>+<kbd>U</kbd> or <kbd>Print</kbd> | Screen capture / OCR / Lens / recording (screentool) |
+| <kbd>Super</kbd>+<kbd>U</kbd> or <kbd>Print</kbd> | Screen capture / OCR / Lens / recording |
+| <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd> | Toggle dock |
+| <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> | Display centre |
+| <kbd>Super</kbd>+<kbd>F1</kbd> | Game mode |
 | <kbd>Super</kbd>+<kbd>L</kbd> | Lock screen |
 | <kbd>Super</kbd>+<kbd>F3</kbd> | Suspend (lock, then suspend) |
 | <kbd>Super</kbd>+<kbd>Esc</kbd> | Close every open surface |
 | <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> | Restart the bar shell |
-| <kbd>Super</kbd>+<kbd>B</kbd> / <kbd>Super</kbd>+<kbd>E</kbd> | Default browser / file manager (`edots browse`, `edots files`) |
-| <kbd>Super</kbd>+<kbd>Return</kbd> | Default terminal (`edots term`) |
-| <kbd>Super</kbd>+<kbd>Q</kbd> | Close window |
-| <kbd>Super</kbd>+<kbd>R</kbd> | Reload MangoWM config |
-| <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd> | Toggle dock |
-| <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> | Display centre |
-| <kbd>Super</kbd>+<kbd>F1</kbd> | Game mode |
+| <kbd>Super</kbd>+<kbd>B</kbd> / <kbd>Super</kbd>+<kbd>E</kbd> | Default browser / file manager |
+| <kbd>Super</kbd>+<kbd>Return</kbd> | Default terminal |
 
-Display changes are runtime-only (they do not rewrite the MangoWC config). If a mode leaves you without a picture, wait 18 seconds or run `edots display revert` from a TTY.
+</details>
 
-In the launcher: `2+2` or `=2+2` opens the calculator, `:fire` searches emoji, `/report` searches files and `>htop` is a shell command. File search uses `fd` when available and falls back to `find`.
+<details>
+<summary><b>Windows and tags</b></summary>
 
-### Windows & tags
+<br>
 
 | Bind | Action |
 |---|---|
@@ -381,318 +483,174 @@ In the launcher: `2+2` or `=2+2` opens the calculator, `:fire` searches emoji, `
 | <kbd>Super</kbd>+<kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> | Focus window |
 | <kbd>Super</kbd>+<kbd>Tab</kbd> | Switch layout |
 | <kbd>Super</kbd>+<kbd>F</kbd> | Toggle floating |
-| <kbd>Super</kbd>+<kbd>S</kbd> / <kbd>Shift</kbd>+<kbd>S</kbd> | Scratchpad / minimize |
+| <kbd>Super</kbd>+<kbd>S</kbd> / <kbd>Shift</kbd>+<kbd>S</kbd> | Scratchpad / minimise |
 | <kbd>Super</kbd>+<kbd>J</kbd> or <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Return</kbd> | Toggle split direction |
 | <kbd>Super</kbd>+<kbd>Alt</kbd>+<kbd>←</kbd><kbd>→</kbd> | Move window to monitor |
 | <kbd>Ctrl</kbd>+<kbd>Super</kbd>+<kbd>←</kbd><kbd>→</kbd> | Move tag to monitor |
 | <kbd>Super</kbd>+scroll | Previous / next used tag |
 | <kbd>Super</kbd>+drag | Move / resize window |
 
-Media, brightness and playback keys work while the screen is locked.
+Media, brightness and playback keys work while the screen is locked. Surfaces open on the focused
+monitor; clicking a bar module opens on that bar's monitor. Display changes are runtime-only and revert
+after 18 seconds unless confirmed — `edots display revert` from a TTY if needed.
 
-Surfaces opened from a keybind appear on the **focused monitor**; clicking a bar module opens it on that bar's monitor.
+</details>
 
 <br>
 
-## 🔌 IPC
+## 🔌 CLI & IPC
 
-The `edots` command (installed by `sync.sh`) wraps every surface:
+The `edots` command wraps every surface and action:
+
+<details>
+<summary><b>Show the full command surface</b></summary>
+
+<br>
 
 ```sh
 edots launcher           # also: wall, clipboard, wifi, mixer, audio, media, power, binds
 edots settings
 edots dashboard
 edots tasks
-edots picker            # Edots Picker: open file / folder / pick a screen
-edots picker screen     # copy a monitor name (also: file, folder)
+edots picker             # open file / folder / pick a screen
+edots picker screen      # also: file, folder
 edots screenshot         # stop, to end a recording
+edots ocr
+edots lens
 edots notifications      # open|toggle|close|clear|read|clear-read|dnd
-edots notifications mute ghostty   # mute / unmute one app
-edots notifications block ghostty  # never show or store this app
-edots notifications priority slack # bypass Do Not Disturb
-edots notifications rules          # blocked / priority patterns
-edots app-audio          # apps, volumes, saved output routes; ui|sinks|route|forget|apply
-edots app-audio ui       # open Mixer → Apps
-edots plugin             # list plugins; open|enable|disable|toggle|reload|folder|path
-edots plugin open world-clock
-edots plugin enable world-clock
-edots convert ring       # the ring (Super + right click); reads the copied/selected files
-edots convert webp shot.png     # convert straight from the terminal
-edots convert formats    # what each kind can become
-edots osd volumeUp       # volumeDown, volumeMute, brightnessUp, brightnessDown
+edots notifications mute ghostty
+edots notifications block ghostty
+edots notifications priority slack
+edots app-audio          # ui|sinks|route|forget|apply
+edots app-audio route firefox "JBL Tune 720BT"
+edots plugin             # list; open|enable|disable|toggle|reload|folder|path
+edots convert ring       # Super + right click in a file manager
+edots convert webp shot.png
+edots nightlight         # on|off|toggle|temp N|status
+edots updates            # open|refresh|update
+edots diagnostics        # health report surface
+edots theme              # design, mode, accent and applied palette
+edots theme setMode dark
 edots theme toggleDesign # Material → Nothing → Linear
-edots theme setMode dark # or: light, toggleMode
-edots theme setTransition dots  # off | fade | dots | scan
-edots faceid             # Face ID status; setup|enroll|test|remove
-edots reload             # restart the bar
-edots doctor             # health check (--json for scripts)
-edots hardware           # CPU, GPU, memory, disk and tuning (--json)
-edots config             # generated config state (generate/explain/print)
+edots session            # timers and session actions
+edots faceid             # status|setup|enroll|test|remove
+edots lock
+edots suspend
+edots reload
+edots hardware [--json]
+edots config             # generate|explain|print
+edots pkg                # list|info|install|update|verify|remove
+edots doctor [--json]
+edots ipc <target> <fn>  # raw Quickshell IPC passthrough
 ```
 
-For raw Quickshell IPC, use `edots ipc <target> <function>` or call `qs` directly:
+Raw Quickshell targets include `pill`, `audio`, `display`, `plugins`, `dashboard`, `tasks`,
+`settingsapp`, `screentool`, `notifications`, `osd`, `polkit`, `filepicker`, `picker`, `portal`,
+`theme`, `widgets`, `bar`, `dock`, `session`, `monitor`, `convert` and `appaudio`.
 
 ```sh
 edots ipc pill toggleLauncher
 qs -p ~/.config/quickshell/bar/shell.qml ipc call dashboard toggle
 ```
 
-Available raw targets include `pill` (`toggleLauncher`, `toggleWallpaper`, `toggleClipboard`,
-`toggleMixer`, `toggleAudio`, `toggleWifi`, `toggleMedia`, `togglePower`, `toggleBinds`, `toggleResources`, `close`),
-`audio`, `display`, `plugins`, `dashboard`, `tasks`, `settingsapp`, `screentool`, `notifications`, `osd`,
-`polkit` (`status`, `cancel`), `convert` (`open` *payload.json*, `select` *kind*, `pick` *format*,
-`close`, `status`) and `theme`.
+</details>
 
 <br>
 
-## 🎛 Per-app audio
+## 🗂 Project map
 
-**Mixer → Apps** lists every playing application with its own volume, mute and
-output device. Pick an output once and the app is pinned there; the next stream
-from the same application is moved to that sink automatically.
-
-```sh
-edots app-audio                        # apps, volumes and saved routes
-edots app-audio ui                     # open Mixer → Apps
-edots app-audio sinks                  # list playback devices
-edots app-audio route firefox "JBL Tune 720BT"
-edots app-audio forget firefox         # follow the system default
-edots app-audio apply                  # re-apply saved routes now
-```
-
-Routes are keyed by application id (falling back to the process binary), so
-they survive restarts and changing stream indexes, and live in
-`~/.config/quickshell/config/per-app-audio.json`. WirePlumber still handles per-app
-volume restoration; Edots only adds explicit output pins.
+<details>
+<summary><b>Where everything lives</b></summary>
 
 <br>
 
-## 🧱 Plugins
-
-A plugin is a folder with a `plugin.json` manifest. It may contribute a surface
-panel, a bar module, or both:
-
 ```
-~/.config/edots/plugins/my-plugin/
-├── plugin.json
-├── MySurface.qml
-└── MyBar.qml
-```
+quickshell/bar/                    # the shell
+├── shell.qml  ShellNext.qml       # entry points + IPC
+├── config/                        # defaults and settings backend
+├── theme/                         # tokens: Material, Nothing, Linear
+├── linear/                        # Linear primitives: rule, frame, grid, meter…
+├── shell/                         # BarWindow, MorphSurface, SurfaceOverlay
+├── modules/  surfaces/            # bar modules and floating panels
+├── dashboard/                     # dashboard tabs and widgets
+├── widgets/desktop/               # desktop widgets, edit toolbar, layout
+├── notifications/  osd/  dock/    # notification centre, OSD, dock
+├── screentool/                    # capture, OCR, Lens, recording
+├── lockscreen/                    # LockM3, LockNothing, LockLinear, PAM helper
+├── portal/                        # Edots portal + picker (Python + QML)
+├── services/                      # Mango, Wi-Fi, media, weather, plugins…
+├── settings/                      # Settings app, pages, controls, i18n
+└── plugins/                       # bundled examples + manifest reference
 
-Enable it in **Settings → Plugins**, or from the CLI:
+mango/                             # MangoWM config (binds, rules, animations, scripts)
+├── scripts/palette.py             # native LCh palette engine
+└── scripts/wallcolors.py          # wallpaper → every colour file
 
-```sh
-edots plugin                  # list plugins and state
-edots plugin enable my-plugin
-edots plugin open my-plugin   # open its panel
-edots plugin reload           # rescan after adding a folder
-edots plugin folder           # open ~/.config/edots/plugins
-```
-
-Plugin QML can use `import qs.theme`, `qs.shell`, `qs.services` and
-`qs.modules.common`, so it looks native in Material, Nothing and Linear. Bundled
-examples live in `quickshell/bar/plugins/`; the World Clock shows a surface and
-a bar module. Install the SDK as a product with `edots pkg install edots-plugins`.
-See [quickshell/bar/plugins/README.md](quickshell/bar/plugins/README.md)
-for the manifest reference. Plugins are trusted QML with your user rights —
-there is no sandbox.
-
-<br>
-
-## 🙎 Face ID unlock
-
-Optional, local and off by default. Edots uses **YuNet** to find the face and
-**SFace** to compare it with embeddings saved on this machine — no cloud, no
-PAM module, no system Python changes.
-
-```sh
-edots faceid setup     # create the venv, install OpenCV, download the models
-edots faceid enroll    # look at the camera for ~4 seconds
-edots faceid test      # verify once and print the similarity
-edots faceid status    # enrolled / models / threshold
-edots faceid remove    # forget the saved face
-```
-
-Then enable **Settings → Lock screen → Face ID unlock** (or set
-`"faceUnlock": true` in `~/.config/quickshell/config/lockscreen.json`). When the lock
-screen opens it scans once; if you are not in frame it tries twice more. Tap the
-Face ID chip to scan again. A correct password always unlocks — Face ID only
-adds a way in.
-
-The camera is opened only while scanning. Embeddings live in
-`~/.config/quickshell/faceid/` with mode `0700`; the models and venv live in
-`~/.local/share/edots/`. Enrollment is CLI-only on purpose: recording a face
-from behind a locked screen would be insecure.
-
-> Face ID is a convenience feature, not a replacement for a strong password.
-> It checks that the frame moves, but it cannot stop a determined attacker with
-> a photo or video. Use `edots faceid remove` to turn it off completely.
-
-<br>
-
-## 🎨 Color system
-
-One palette, many consumers. `wallcolors.py` combines matugen with custom HSL rules
-for Material and Nothing, and runs Edots' own `palette.py` engine for Linear. It writes:
-
-| File | Consumer |
-|---|---|
-| `~/.config/quickshell/config/colors.json` | bar, lock screen, settings |
-| `~/.config/quickshell/config/colors-linear.json` | Linear design (native engine) |
-| `~/.config/quickshell/config/dock-colors.json` | dock |
-| `~/.config/mango/colors.json` | bar (duplicate) |
-| `~/.config/mango/swaylock/colors.conf` | swaylock (legacy) |
-| `~/.config/{kitty,ghostty}/*-colors.conf` | terminals |
-| `~/.config/gtk-{3.0,4.0}/gtk-colors.css` | GTK |
-| `~/.config/firefox-colors.css` | Firefox chrome |
-| `~/.config/rofi/colors.rasi` | rofi |
-| `~/.config/fish/fish-colors.fish` | fish |
-| `~/.config/kdeglobals` | Qt / KDE |
-| `~/.config/mango/colors-wallpaper{,-light}.json` | cached wallpaper palettes (dark / light) |
-
-Change the wallpaper and **everything** updates live — Quickshell, GTK, kitty and fish repaint without a restart.
-Both **light** and **dark** palettes are generated once and cached, so switching the color mode is instant.
-
-The **Nothing** design uses its own fixed monochrome palette (with separate light and dark
-variants) and ignores wallpaper colors.
-
-The **Linear** design gets its own scheme from `palette.py`: it samples the wallpaper,
-scores dominant colours in a perceptual (LCh) space and maps them to semantic roles
-with Edots' own associations. Pick the character with `paletteScheme`:
-`tonal`, `vibrant`, `expressive` or `fidelity`. Unlike the Material path it does not
-need matugen, and it is always written to `colors-linear.json` so switching designs
-never leaves stale colours behind.
-
-Color schemes from the same engine can be previewed without touching the desktop:
-
-```bash
-python3 mango/scripts/palette.py ~/Pictures/Wallpapers/foo.png --variant vibrant
-python3 mango/scripts/palette.py --seed '#74e7c8' --swatches
-```
-
-### Theme control
-
-Settings → Appearance (or the CLI) keeps the whole desktop in sync. Changing the design,
-color mode, accent, *Dynamic colors* or the Linear palette character triggers a debounced
-`wallcolors.py --sync`, which rewrites GTK, terminals, Firefox, rofi, KDE and Nautilus
-from the current palette.
-
-```bash
-edots theme              # design, mode, accent and applied palette
-edots theme sync         # repaint externals from the current settings
-edots theme setMode light
-edots theme toggleDesign # Material → Nothing → Linear
-```
-
-`mode: system` follows the GNOME `color-scheme` setting; explicit `light` / `dark` wins.
-
-<br>
-
-## 🗂 Structure
-
-```
-quickshell/bar/               # the shell
-├── shell.qml  ShellNext.qml  # entry points
-├── config/                   # defaults and settings backend
-├── theme/                    # tokens: colors, typography, motion, shape — Material, Nothing, Linear
-├── linear/                   # Linear primitives: label, rule, frame, grid, button, switch, slider, meter…
-├── shell/                    # BarWindow, MorphSurface, SurfaceOverlay, ShellState
-├── modules/                  # bar modules (clock, volume, network, media, …)
-│   └── common/               # BarModule, BarButton, BarRingStat, BarRevealButton, BarIcon
-├── surfaces/                 # launcher, wallpapers, clipboard, mixer, audio, Wi-Fi, power, …
-├── dashboard/                # dashboard tabs and widgets
-├── notifications/            # popups + notification center
-├── osd/  dock/  screentool/  # overlays, dock, capture & recording
-├── lockscreen/               # LockM3, LockNothing, LockLinear, PAM helper, logind hooks
-├── services/                 # Mango, Wi-Fi, media, weather, performance, notifications, plugins, …
-├── settings/                 # settings app (pages, controls, schema, i18n)
-├── plugins/                  # bundled plugin examples + plugin.json reference
-├── scripts/                  # gamemode.sh, wallpaper_color_index.py, audioinfo.py, plugins.py, displayctl.py, sessionidle.py, faceid.py, nightlight.py, updatecheck.py
-└── tools/                    # mango-probe.sh
-
-quickshell/config/            # per-user bar state: settings, palette, plugins, presets
-
-mango/                        # MangoWM config (binds, rules, animations, swayidle, scripts)
-├── scripts/palette.py        # native LCh palette engine (Linear + docs palette lab)
-└── scripts/wallcolors.py     # wallpaper → every colour file
-
-edots/                        # CLI tools: edots, task-manager, tool-manager (upkg, utimer)
-├── products.json             # catalog for `edots pkg`
-└── bin/pkgman.py             # install / verify / update / remove products
-
-docs/                         # static docs site (GitHub Pages)
-├── products/                 # one page per product
-└── assets/palette.js         # generated from palette.py by tools/gen-site-palettes.py
-
-tools/                        # lint.sh, tests, gen-site-palettes.py, release.sh, slim-history.sh
-systemd/                      # user unit: swayidle
+edots/                             # CLI: edots, task-manager, tool-manager, products.json
+xdg-desktop-portal/                # portals.conf, edots.portal, D-Bus service
+xdg-desktop-portal-wlr/            # native screen chooser config
+docs/                              # static site (GitHub Pages)
+screenshots/                       # the images in this README
+tools/                             # lint, tests, site palettes, release
+systemd/                           # swayidle user unit
 fish/ ghostty/ kitty/ gtk-3.0/ gtk-4.0/ firefox/ rofi/ nvim/
-install.sh  sync.sh           # bootstrap and symlink manager
-Makefile  CHANGELOG.md        # tasks and release notes
+install.sh  sync.sh                # bootstrap and symlink manager
+Makefile  CHANGELOG.md             # tasks and release notes
 ```
 
 ### Where settings live
 
-Every piece of bar state is in one folder, `~/.config/quickshell/config/`:
+Per-machine state lives in `~/.config/quickshell/config/` and is ignored by git. A fresh clone gets no
+personal values: `sync.sh` runs `edots config generate`, which derives the missing files from the
+hardware. Existing files are never overwritten — `--update` adds keys, `--force` resets with a backup.
 
 | File | Contents |
 |---|---|
-| `settings.json` | legacy live document, created by `Config.qml` on first start |
-| `theme.json` `bar.json` `clock.json` `monitor.json` `widgets.json` | Settings → Appearance / Bar / Clock / Monitors / Modules |
-| `lockscreen.json` `session.json` `capture.json` `nightlight.json` `updates.json` `general.json` | the matching Settings pages |
-| `apps.json` | default applications (browser, terminal, file manager, viewers, …) |
-| `colors.json` `colors-linear.json` `dock-colors.json` `current-wallpaper.txt` | palettes written by `wallcolors.py` — Material/Nothing and Linear |
-| `dock.json` | dock settings (was `~/.config/quickshell-dock/config.json`) |
-| `plugins.json` `per-app-audio.json` `audio-studio.json` | runtime state of Plugins / per-app audio / Audio Studio |
+| `theme.json` `bar.json` `clock.json` `monitor.json` `widgets.json` | Appearance / Bar / Clock / Monitors / widgets |
+| `lockscreen.json` `session.json` `capture.json` `nightlight.json` `updates.json` `general.json` | matching Settings pages |
+| `apps.json` | default applications |
+| `colors.json` `colors-linear.json` `dock-colors.json` `current-wallpaper.txt` | palettes |
+| `plugins.json` `per-app-audio.json` `audio-studio.json` | runtime state |
 | `presets/` `active-preset` | saved settings presets |
 
-These files are **per-machine state and ignored by git**. A fresh clone gets no
-personal values: `sync.sh` (and therefore `install.sh`) runs
-`edots config generate`, which creates the missing files from the hardware.
-Existing files are never overwritten — use `--update` for new keys or `--force`
-for a full reset (with a backup). The folder ships only `README.md`.
+Older versions kept these files directly in `~/.config/quickshell/`; `sync.sh` migrates them and
+archives the old copies under `config/.old/`. `edots doctor` warns if a legacy file is still around.
 
-Older versions kept these files directly in `~/.config/quickshell/`. `sync.sh`
-migrates them automatically — the newer copy wins and the other one is archived
-under `config/.old/`. `edots doctor` warns if a legacy file is still lying
-around.
+</details>
 
 <br>
 
 ## 🧪 Development
 
 ```bash
-make lint        # QML (Qt 6 syntax), shellcheck, Python, JSON
-make qml         # QML only, fast
+make lint            # QML syntax, shellcheck, Python, JSON
+make qml             # QML only, fast
 pre-commit install   # run the same checks before every commit
 ```
 
-CI runs the same script on every push and pull request. Releases are tagged:
+CI runs the same script on every push and pull request. Releases require a `CHANGELOG` section and a
+clean tree:
 
 ```bash
-./tools/release.sh 1.2.0     # requires a CHANGELOG section and a clean tree
+./tools/release.sh 1.2.0
 ```
 
-The docs are plain HTML with no build step:
+The docs site is plain HTML with no build step:
 
 ```bash
-make docs        # preview at http://localhost:8080
+make docs            # preview at http://localhost:8080
 ```
 
-See [CHANGELOG.md](CHANGELOG.md) for what changed, and [docs/README.md](docs/README.md)
-for how the site is laid out.
-
-<br>
-
-## ❄️ NixOS
-
-See [nix/README.md](nix/README.md) — modules for NixOS + home-manager (mango flake, quickshell, capture stack).
+See [CHANGELOG.md](CHANGELOG.md) for what changed, [docs/README.md](docs/README.md) for the site layout,
+and [nix/README.md](nix/README.md) for the NixOS + home-manager modules.
 
 <br>
 
 <div align="center">
 
-**Made by [Nook](https://github.com/Edgit13) · MIT**
+<img src="docs/assets/img/logo.svg" alt="" width="56">
+
+**Made by [Nook](https://github.com/Edgit13) · MIT code · CC BY 4.0 wallpapers**
 
 <sub>If Edots made your desktop nicer, a ⭐ helps.</sub>
 
