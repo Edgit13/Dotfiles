@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 460" width="1600" height="460">
+  <defs>
+    <pattern id="gridS" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#ffffff" stroke-opacity=".03"/>
+    </pattern>
+    <pattern id="gridL" width="200" height="200" patternUnits="userSpaceOnUse">
+      <path d="M200 0H0V200" fill="none" stroke="#ffffff" stroke-opacity=".05"/>
+    </pattern>
+    <radialGradient id="glowM" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#CDBFF0" stop-opacity=".20"/>
+      <stop offset="100%" stop-color="#CDBFF0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowN" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#E01B24" stop-opacity=".16"/>
+      <stop offset="100%" stop-color="#E01B24" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowL" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#74E7C8" stop-opacity=".18"/>
+      <stop offset="100%" stop-color="#74E7C8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#F4F1EA"/>
+      <stop offset="100%" stop-color="#F4F1EA" stop-opacity=".72"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1600" height="460" fill="#08090b"/>
+  <rect width="1600" height="460" fill="url(#gridS)"/>
+  <rect width="1600" height="460" fill="url(#gridL)"/>
+  <circle cx="250" cy="40" r="330" fill="url(#glowM)"/>
+  <circle cx="1460" cy="300" r="360" fill="url(#glowN)"/>
+  <circle cx="820" cy="500" r="380" fill="url(#glowL)"/>
+  <rect x=".5" y=".5" width="1599" height="459" rx="0" fill="none" stroke="#ffffff" stroke-opacity=".08"/>
+
+  <!-- logo mark -->
+  <g transform="translate(78,64)">
+    <rect width="96" height="96" rx="26" fill="#121114" stroke="#ffffff" stroke-opacity=".10"/>
+    <g transform="translate(14.4,14.4) scale(0.13125)">
+      <path d="M156 388V246a100 100 0 0 1 200 0v142z" fill="none" stroke="#E8C9A0" stroke-width="22" stroke-linejoin="round"/>
+      <circle cx="256" cy="330" r="26" fill="#E8C9A0"/>
+      <path d="M122 246a134 134 0 0 1 268 0" fill="none" stroke="#6E5E48" stroke-width="3" stroke-linecap="round" opacity=".75"/>
+      <circle cx="122" cy="246" r="9" fill="#E01B24"/>
+      <circle cx="390" cy="246" r="9" fill="#74E7C8"/>
+      <circle cx="256" cy="112" r="9" fill="#F4F1EA"/>
+    </g>
+  </g>
+
+  <!-- wordmark -->
+  <text x="200" y="164" font-family="Google Sans Flex" font-size="126" font-weight="700" letter-spacing="-4" fill="url(#fade)">Edots</text>
+  <circle cx="536" cy="147" r="13" fill="#74E7C8"/>
+
+  <text x="202" y="208" font-family="JetBrainsMono Nerd Font" font-size="12.5" letter-spacing="2.2" fill="#a09a8d">ONE SHELL · THREE DESIGNS · EVERY PIXEL FROM YOUR WALLPAPER</text>
+
+  <!-- design chips -->
+  <g font-family="JetBrainsMono Nerd Font" font-size="12.5" letter-spacing="2">
+    <g transform="translate(202,240)">
+      <rect width="202" height="42" rx="21" fill="#ffffff" fill-opacity=".045" stroke="#ffffff" stroke-opacity=".12"/>
+      <circle cx="24" cy="21" r="5" fill="#CDBFF0"/>
+      <text x="40" y="26" fill="#ded9ce">MATERIAL 3</text>
+    </g>
+    <g transform="translate(418,240)">
+      <rect width="176" height="42" rx="21" fill="#ffffff" fill-opacity=".045" stroke="#ffffff" stroke-opacity=".12"/>
+      <circle cx="24" cy="21" r="5" fill="#E01B24"/>
+      <text x="40" y="26" fill="#ded9ce">NOTHING</text>
+    </g>
+    <g transform="translate(608,240)">
+      <rect width="162" height="42" rx="21" fill="#ffffff" fill-opacity=".045" stroke="#ffffff" stroke-opacity=".12"/>
+      <circle cx="24" cy="21" r="5" fill="#74E7C8"/>
+      <text x="40" y="26" fill="#ded9ce">LINEAR</text>
+    </g>
+  </g>
+
+  <text x="202" y="330" font-family="JetBrainsMono Nerd Font" font-size="12" letter-spacing="2.4" fill="#6f6b62">MANGO WM + QUICKSHELL · WAYLAND</text>
+  <text x="202" y="404" font-family="JetBrainsMono Nerd Font" font-size="11.5" letter-spacing="1.6" fill="#4e4b45">the desktop, the apps and the portal dialogs share one palette engine</text>
+
+  <!-- design stack -->
+  <g transform="translate(960,58)">
+    <!-- material card -->
+    <g transform="translate(0,0)">
+      <rect width="566" height="104" rx="18" fill="#0e0f12" stroke="#ffffff" stroke-opacity=".10"/>
+      <rect x="0" y="18" width="5" height="68" rx="2.5" fill="#CDBFF0"/>
+      <text x="26" y="34" font-family="JetBrainsMono Nerd Font" font-size="11.5" letter-spacing="2.2" fill="#CDBFF0">01 · MATERIAL 3</text>
+      <text x="26" y="63" font-family="Google Sans Flex" font-size="21" font-weight="600" fill="#F4F1EA">Soft, tonal, expressive</text>
+      <text x="26" y="86" font-family="JetBrainsMono Nerd Font" font-size="10.5" letter-spacing=".8" fill="#8b877e">tonal surfaces · dynamic colour · round shapes</text>
+      <g transform="translate(410,34)">
+        <rect width="46" height="16" rx="8" fill="#CDBFF0" opacity=".9"/>
+        <rect x="56" width="72" height="16" rx="8" fill="#CDBFF0" opacity=".52"/>
+        <rect x="138" width="18" height="16" rx="8" fill="#CDBFF0" opacity=".28"/>
+        <circle cx="26" cy="38" r="12" fill="#CDBFF0" opacity=".90"/>
+        <circle cx="60" cy="38" r="6" fill="#CDBFF0" opacity=".45"/>
+        <circle cx="82" cy="38" r="6" fill="#CDBFF0" opacity=".30"/>
+      </g>
+    </g>
+
+    <!-- nothing card -->
+    <g transform="translate(0,120)">
+      <rect width="566" height="104" rx="6" fill="#0b0b0b" stroke="#ffffff" stroke-opacity=".16"/>
+      <rect x="0" y="18" width="5" height="68" fill="#E01B24"/>
+      <text x="26" y="34" font-family="JetBrainsMono Nerd Font" font-size="11.5" letter-spacing="2.2" fill="#F4F1EA">02 · NOTHING</text>
+      <text x="26" y="63" font-family="JetBrainsMono Nerd Font" font-size="19" font-weight="600" fill="#F4F1EA">MONOCHROME, DOT MATRIX.</text>
+      <text x="26" y="86" font-family="JetBrainsMono Nerd Font" font-size="10.5" letter-spacing=".8" fill="#8b877e">one red accent · glyph rings · strict grid</text>
+      <g transform="translate(410,24)" stroke="#F4F1EA" fill="none">
+        <circle cx="42" cy="26" r="21" stroke-width="2.4" stroke-dasharray="4 4" opacity=".8"/>
+        <circle cx="42" cy="26" r="12" stroke-width="2" opacity=".45"/>
+        <circle cx="42" cy="26" r="3.5" fill="#E01B24" stroke="none"/>
+        <circle cx="108" cy="18" r="3" fill="#F4F1EA" stroke="none" opacity=".45"/>
+        <circle cx="120" cy="18" r="3" fill="#F4F1EA" stroke="none" opacity=".25"/>
+        <circle cx="132" cy="18" r="3" fill="#F4F1EA" stroke="none" opacity=".12"/>
+      </g>
+    </g>
+
+    <!-- linear card -->
+    <g transform="translate(0,240)">
+      <rect width="566" height="104" rx="4" fill="#0a0b0c" stroke="#ffffff" stroke-opacity=".14"/>
+      <rect x="0" y="18" width="5" height="68" fill="#74E7C8"/>
+      <text x="26" y="34" font-family="JetBrainsMono Nerd Font" font-size="11.5" letter-spacing="2.2" fill="#74E7C8">03 · LINEAR</text>
+      <text x="26" y="63" font-family="JetBrainsMono Nerd Font" font-size="19" font-weight="600" fill="#F4F1EA">BLUEPRINT, HAIRLINE, MONO.</text>
+      <text x="26" y="86" font-family="JetBrainsMono Nerd Font" font-size="10.5" letter-spacing=".8" fill="#8b877e">native LCh palette · corner ticks · 1 px rules</text>
+      <g transform="translate(408,20)" stroke="#74E7C8" stroke-width="1.2" opacity=".85">
+        <path d="M0 0h150v60H0z" fill="none" stroke-opacity=".25"/>
+        <path d="M0 0v10M0 0h10M150 0v10M150 0h-10M0 60v-10M0 60h10M150 60v-10M150 60h-10" fill="none"/>
+        <path d="M18 14h44M18 22h70M18 30h30M18 44h96" stroke-opacity=".55"/>
+        <circle cx="134" cy="30" r="8" fill="none" stroke="#74E7C8" stroke-opacity=".7"/>
+        <circle cx="134" cy="30" r="2.5" fill="#74E7C8" stroke="none"/>
+      </g>
+    </g>
+  </g>
+</svg>
