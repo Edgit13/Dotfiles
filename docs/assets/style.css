@@ -6,6 +6,7 @@
    ========================================================================== */
 
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;900&family=Onest:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Doto:wght@500;900&display=swap");
 
 :root {
     --bg: #07080a;
@@ -1975,4 +1976,285 @@ html[data-theme="paper"] .holiday-snow { opacity: 0.9; }
 @keyframes paper-stamp {
     0%, 100% { transform: rotate(-2deg); }
     50% { transform: rotate(2deg); }
+}
+
+/* ==========================================================================
+   Punktum theme (default) — everything is made of dots.
+   Monochrome graphite / light grey, pill controls, a halftone grid for a
+   background and a diagonal ticker. Dark by default, light when the system
+   asks for it. The accent stays ink-grey until a wallpaper is chosen in the
+   palette lab; from then on the whole site follows that wallpaper.
+   ========================================================================== */
+html[data-theme="punktum"] {
+    --bg: #0d0d0f;
+    --bg-soft: #121214;
+    --panel: #18181b;
+    --panel-2: #1f1f23;
+    --ink: #ececef;
+    --muted: #a8a8b0;
+    --faint: #6c6c74;
+    --line: rgba(236, 236, 239, 0.10);
+    --line-strong: rgba(236, 236, 239, 0.24);
+    --accent: var(--pk-a, #ececef);
+    --accent-ink: #0d0d0f;
+    --accent-2: var(--pk-a2, #8b8b92);
+    --red: var(--accent);
+    --radius: 22px;
+    --sans: "Onest", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --pk-disp: "Unbounded", "Arial Black", system-ui, sans-serif;
+    --pk-dot: "Doto", "IBM Plex Mono", ui-monospace, monospace;
+    --pk-dots: rgba(236, 236, 239, 0.15);
+    --pk-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 10px 26px rgba(0, 0, 0, 0.32);
+    --pk-code: #09090b;
+}
+@media (prefers-color-scheme: light) {
+    html[data-theme="punktum"] {
+        --bg: #e3e3e6;
+        --bg-soft: #dcdce0;
+        --panel: #eeeef1;
+        --panel-2: #f7f7f9;
+        --ink: #121214;
+        --muted: #55555c;
+        --faint: #85858c;
+        --line: rgba(18, 18, 20, 0.12);
+        --line-strong: rgba(18, 18, 20, 0.28);
+        --accent: var(--pk-a-light, #121214);
+        --accent-ink: #eeeef1;
+        --pk-dots: rgba(18, 18, 20, 0.16);
+        --pk-shadow: 0 1px 2px rgba(0, 0, 0, 0.14), 0 8px 22px rgba(0, 0, 0, 0.08);
+        --pk-code: #121214;
+    }
+}
+
+html[data-theme="punktum"] body {
+    font-family: var(--sans);
+    background:
+        radial-gradient(circle, var(--pk-dots) 1px, transparent 1.6px) 0 0 / 24px 24px,
+        var(--bg);
+    background-attachment: fixed;
+    transition: background-color 0.4s var(--ease), color 0.4s var(--ease);
+}
+html[data-theme="punktum"] ::selection { background: var(--accent); color: var(--accent-ink); }
+
+/* paper grain, very quiet */
+html[data-theme="punktum"]::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    pointer-events: none;
+    opacity: 0.07;
+    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* type */
+html[data-theme="punktum"] h1,
+html[data-theme="punktum"] h2 {
+    font-family: var(--pk-disp);
+    font-weight: 900;
+    letter-spacing: -0.045em;
+    line-height: 1;
+}
+html[data-theme="punktum"] h3 {
+    font-family: var(--pk-disp);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+html[data-theme="punktum"] h1 { font-size: clamp(34px, 6.2vw, 88px); line-height: 0.98; }
+html[lang="uk"][data-theme="punktum"] h1 { font-size: clamp(30px, 5vw, 70px); letter-spacing: -0.04em; }
+html[data-theme="punktum"] h2 { font-size: clamp(24px, 3.4vw, 40px); }
+html[data-theme="punktum"] .prose h2 { font-size: clamp(22px, 2.6vw, 30px); }
+html[data-theme="punktum"] .prose h3 { font-size: 17px; }
+/* the highlighted word is set in halftone dots */
+html[data-theme="punktum"] h1 .grad {
+    background: radial-gradient(circle, var(--accent) 38%, transparent 42%) 0 0 / 7px 7px;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+}
+html[data-theme="punktum"] .section-head h2::after {
+    content: "";
+    display: block;
+    width: min(260px, 60%);
+    height: 6px;
+    margin-top: 16px;
+    background: radial-gradient(circle, var(--accent) 38%, transparent 42%) 0 0 / 9px 6px repeat-x;
+}
+html[data-theme="punktum"] .lede strong { color: var(--ink); }
+
+/* top bar + nav */
+html[data-theme="punktum"] .topbar { background: color-mix(in srgb, var(--bg) 84%, transparent); border-bottom-color: var(--line); }
+html[data-theme="punktum"] .brand {
+    font-family: var(--pk-disp);
+    font-weight: 900;
+    font-size: 15px;
+    letter-spacing: -0.02em;
+    text-transform: none;
+}
+html[data-theme="punktum"] .nav a::after {
+    height: 4px;
+    bottom: -9px;
+    background: radial-gradient(circle, var(--accent) 38%, transparent 42%) 0 0 / 6px 4px repeat-x;
+}
+html[data-theme="punktum"] .sidebar { background: var(--bg); }
+html[data-theme="punktum"] .scroll-progress { background: repeating-linear-gradient(90deg, var(--accent) 0 4px, transparent 4px 8px); }
+
+/* buttons: pills with a ripple */
+html[data-theme="punktum"] .btn,
+html[data-theme="punktum"] .pref-opt,
+html[data-theme="punktum"] .variant-btn { position: relative; overflow: hidden; }
+html[data-theme="punktum"] .btn {
+    border-radius: 999px;
+    background: transparent;
+    border: 1.5px solid var(--ink);
+    color: var(--ink);
+    font-weight: 600;
+    box-shadow: none;
+    transition: transform 0.15s var(--ease), background 0.25s var(--ease), box-shadow 0.2s var(--ease), color 0.2s var(--ease);
+}
+html[data-theme="punktum"] .btn:hover { background: var(--line); border-color: var(--ink); box-shadow: var(--pk-shadow); transform: none; }
+html[data-theme="punktum"] .btn:active { transform: scale(0.97); }
+html[data-theme="punktum"] .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+html[data-theme="punktum"] .btn-primary:hover { background: var(--accent); border-color: var(--accent); filter: brightness(1.08); }
+html[data-theme="punktum"] .btn-ghost { border-color: transparent; background: var(--line); }
+html[data-theme="punktum"] .btn-ghost:hover { background: var(--line-strong); }
+.pk-ripple {
+    position: absolute;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.26;
+    transform: scale(0);
+    animation: pk-rip 0.6s ease-out forwards;
+    pointer-events: none;
+}
+@keyframes pk-rip { to { transform: scale(1); opacity: 0; } }
+
+/* surfaces */
+html[data-theme="punktum"] .card,
+html[data-theme="punktum"] .product-card,
+html[data-theme="punktum"] .app-card,
+html[data-theme="punktum"] .design-card,
+html[data-theme="punktum"] .lab,
+html[data-theme="punktum"] .note {
+    border-radius: 24px;
+    border-color: transparent;
+    background: var(--panel);
+    box-shadow: var(--pk-shadow);
+}
+html[data-theme="punktum"] .note { border-radius: 18px; }
+html[data-theme="punktum"] .art-window { border-radius: 26px; box-shadow: var(--pk-shadow); }
+html[data-theme="punktum"] .frame,
+html[data-theme="punktum"] .lightbox img { border-radius: 20px; }
+html[data-theme="punktum"] .badge,
+html[data-theme="punktum"] .tag { border-radius: 999px; font-family: var(--mono); }
+html[data-theme="punktum"] .product-icon,
+html[data-theme="punktum"] .product-icon-lg { border-radius: 20px; }
+html[data-theme="punktum"] .wall-tile { border-radius: 14px; }
+html[data-theme="punktum"] .settings-panel { border-radius: 28px 0 0 28px; box-shadow: -30px 0 80px rgba(0, 0, 0, 0.35); }
+html[data-theme="punktum"] .pref-opt { border-radius: 14px; }
+html[data-theme="punktum"] .sw-punktum,
+.sw-punktum { background: radial-gradient(circle, #121214 38%, transparent 42%) 0 0 / 6px 6px, #e3e3e6; }
+
+@media (prefers-reduced-motion: no-preference) {
+    html[data-theme="punktum"] .card,
+    html[data-theme="punktum"] .product-card,
+    html[data-theme="punktum"] .app-card,
+    html[data-theme="punktum"] .design-card {
+        transition: transform 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out);
+    }
+    html[data-theme="punktum"] .card:hover,
+    html[data-theme="punktum"] .product-card:hover,
+    html[data-theme="punktum"] .app-card:hover,
+    html[data-theme="punktum"] .design-card:hover { transform: translateY(-4px); }
+}
+
+/* the diagonal ticker */
+html[data-theme="punktum"] .ticker {
+    margin: 64px -24px 8px;
+    padding: 0;
+    border: 0;
+    background: var(--ink);
+    transform: rotate(-1.4deg);
+    mask-image: none;
+}
+html[data-theme="punktum"] .ticker-group {
+    padding: 12px 26px 12px 0;
+    font-family: var(--pk-disp);
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: -0.01em;
+    color: var(--bg);
+}
+html[data-theme="punktum"] .ticker-group span:nth-child(4n + 1) { color: var(--bg); }
+html[data-theme="punktum"] .ticker-group i { width: 7px; height: 7px; background: var(--bg); opacity: 0.55; }
+
+/* code stays dark in both modes */
+html[data-theme="punktum"] pre,
+html[data-theme="punktum"] .terminal { background: var(--pk-code); color: #ececef; border-radius: 18px; }
+html[data-theme="punktum"] .prose pre code,
+html[data-theme="punktum"] .term-body pre { color: #ececef; }
+html[data-theme="punktum"] .prose pre .c,
+html[data-theme="punktum"] .term-body .c { color: #8b8b92; }
+html[data-theme="punktum"] .prose pre .p,
+html[data-theme="punktum"] .term-body .p { color: #c4c4cb; }
+html[data-theme="punktum"] .prose pre .k,
+html[data-theme="punktum"] .term-body .k { color: #ffffff; font-weight: 500; }
+html[data-theme="punktum"] .prose a { border-bottom-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+
+/* intro: halftone field -> wave -> bounce */
+html.pk-boot-pending::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 9998;
+    background: var(--bg);
+    animation: pk-failsafe 0.4s 5.5s forwards;
+}
+@keyframes pk-failsafe { to { opacity: 0; visibility: hidden; } }
+.pk-boot {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 22px;
+    background: var(--bg);
+    transition: opacity 0.5s var(--ease);
+}
+.pk-boot.done { opacity: 0; pointer-events: none; }
+.pk-bx { position: relative; width: min(320px, 80vw); height: 220px; display: grid; }
+.pk-st { grid-area: 1 / 1; display: grid; place-items: center; opacity: 0; transition: opacity 0.3s; }
+.pk-st.on { opacity: 1; }
+.pk-bx canvas { width: 100%; height: 100%; border-radius: 22px; background: var(--panel); box-shadow: var(--pk-shadow); }
+.pk-wave { display: grid; grid-template-columns: repeat(5, 10px); gap: 7px; scale: 1.9; }
+.pk-wave i { width: 10px; height: 10px; border-radius: 50%; background: var(--ink); animation: pk-wv 1.1s calc(var(--k) * 0.09s) infinite; }
+@keyframes pk-wv { 0%, 100% { opacity: 0.15; scale: 0.5; } 40% { opacity: 1; scale: 1; } }
+.pk-bounce { display: flex; gap: 9px; height: 40px; align-items: flex-end; scale: 1.7; }
+.pk-bounce i { width: 12px; height: 12px; border-radius: 50%; background: var(--ink); animation: pk-bc 0.8s calc(var(--k) * 0.14s) ease-in-out infinite; }
+@keyframes pk-bc { 0%, 100% { translate: 0 0; } 50% { translate: 0 -26px; } }
+.pk-num { font-family: "Doto", var(--mono); font-weight: 900; font-size: 42px; line-height: 1; letter-spacing: 0.02em; color: var(--ink); }
+.pk-steps { display: flex; gap: 7px; }
+.pk-steps i { width: 9px; height: 9px; border-radius: 5px; background: var(--faint); transition: width 0.25s, background 0.25s; }
+.pk-steps i.on { width: 26px; background: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) {
+    html.pk-boot-pending::before, .pk-boot { display: none; }
+}
+
+/* Punktum fixes: hero mock-up and status colours must read on both surfaces */
+html[data-theme="punktum"] .art-bar,
+html[data-theme="punktum"] .art-chip { background: color-mix(in srgb, var(--panel-2) 94%, transparent); }
+html[data-theme="punktum"] .art-panel .line.l2,
+html[data-theme="punktum"] .art-panel .mini-grid i { background: var(--line); }
+html[data-theme="punktum"] .art-panel .mini-grid i:nth-child(2) { background: var(--accent); }
+html[data-theme="punktum"] .art-panel .mini-grid i:nth-child(4) { background: var(--accent-2); }
+@media (prefers-color-scheme: light) {
+    html[data-theme="punktum"] {
+        --amber: #94651b;
+        --green: #4f6b2c;
+        --blue: #2f6482;
+    }
 }

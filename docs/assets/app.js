@@ -76,7 +76,7 @@
             "settings.title": "Site settings",
             "settings.sub": "Saved in this browser — no account, no cookies.",
             "settings.theme": "Theme",
-            "settings.theme.hint": "Paper is warmer and easier in daylight.",
+            "settings.theme.hint": "Punktum follows your system light or dark setting. Paper is warmer in daylight.",
             "settings.size": "Text size",
             "settings.size.hint": "Scales the whole page, not just the copy.",
             "settings.language": "Language",
@@ -85,6 +85,7 @@
             "settings.holiday.hint": "Gentle snow, a thin garland and a warmer wordmark, December 1 – January 7.",
             "settings.reset": "Reset",
             "settings.done": "Done",
+            "settings.theme.punktum": "Punktum",
             "settings.theme.linear": "Linear",
             "settings.theme.paper": "Paper",
             "settings.size.s": "Small",
@@ -152,7 +153,7 @@
             "settings.title": "Налаштування сайту",
             "settings.sub": "Зберігається у цьому браузері — без акаунта й cookie.",
             "settings.theme": "Тема",
-            "settings.theme.hint": "Paper тепліша і краще читається вдень.",
+            "settings.theme.hint": "Punktum стежить за світлою чи темною темою системи. Paper тепліша вдень.",
             "settings.size": "Розмір тексту",
             "settings.size.hint": "Масштабує всю сторінку, а не лише текст.",
             "settings.language": "Мова",
@@ -161,6 +162,7 @@
             "settings.holiday.hint": "Легкий сніг, тонка гірлянда й тепліший логотип, 1 грудня – 7 січня.",
             "settings.reset": "Скинути",
             "settings.done": "Готово",
+            "settings.theme.punktum": "Punktum",
             "settings.theme.linear": "Linear",
             "settings.theme.paper": "Paper",
             "settings.size.s": "Малий",
@@ -283,7 +285,7 @@
 
     const savePrefs = (patch = {}) => {
         const state = {
-            theme: root.dataset.theme || "linear",
+            theme: root.dataset.theme || "punktum",
             size: root.dataset.size || "m",
             lang: root.lang === "uk" ? "uk" : "en",
             ...patch
@@ -294,7 +296,10 @@
 
     const setThemeColor = () => {
         const meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.content = root.dataset.theme === "paper" ? "#f3e8cd" : "#07080a";
+        if (!meta) return;
+        const theme = root.dataset.theme;
+        const light = theme === "punktum" && window.matchMedia("(prefers-color-scheme: light)").matches;
+        meta.content = theme === "paper" ? "#f3e8cd" : theme === "punktum" ? (light ? "#e3e3e6" : "#0d0d0f") : "#07080a";
     };
 
     /* ── settings drawer ──────────────────────────────────────── */
@@ -313,8 +318,12 @@
         <div class="settings-body">
             <section class="pref-block">
                 <h3 data-i18n="settings.theme">Theme</h3>
-                <p class="pref-hint" data-i18n="settings.theme.hint">Paper is warmer and easier in daylight.</p>
-                <div class="pref-row" role="group">
+                <p class="pref-hint" data-i18n="settings.theme.hint">Punktum follows your system light or dark setting. Paper is warmer in daylight.</p>
+                <div class="pref-row pref-row-three" role="group">
+                    <button class="pref-opt" type="button" data-pref="theme" data-value="punktum">
+                        <span class="pref-swatch sw-punktum" aria-hidden="true"></span>
+                        <span data-i18n="settings.theme.punktum">Punktum</span>
+                    </button>
                     <button class="pref-opt" type="button" data-pref="theme" data-value="linear">
                         <span class="pref-swatch sw-linear" aria-hidden="true"></span>
                         <span data-i18n="settings.theme.linear">Linear</span>
@@ -363,7 +372,7 @@
 
     const syncControls = () => {
         const state = {
-            theme: root.dataset.theme || "linear",
+            theme: root.dataset.theme || "punktum",
             size: root.dataset.size || "m",
             lang: root.lang === "uk" ? "uk" : "en"
         };
@@ -392,7 +401,7 @@
             return;
         }
         if (event.target.closest("[data-settings-reset]")) {
-            root.dataset.theme = "linear";
+            root.dataset.theme = "punktum";
             root.dataset.size = "m";
             applyLanguage("en");
             setThemeColor();
@@ -728,6 +737,7 @@
 
         let currentWall = data.walls[0];
         let currentVariant = data.default;
+        let picked = false; /* Punktum recolours only after an explicit choice */
 
         const el = (tag, className, text) => {
             const node = document.createElement(tag);
@@ -750,6 +760,7 @@
             tile.append(thumb, copy);
             tile.addEventListener("click", () => {
                 currentWall = wall;
+                picked = true;
                 render();
             });
             wallList.append(tile);
@@ -761,6 +772,7 @@
             btn.dataset.variant = variant;
             btn.addEventListener("click", () => {
                 currentVariant = variant;
+                picked = true;
                 render();
             });
             variantList.append(btn);
@@ -786,6 +798,12 @@
             seed.textContent = `${currentWall.seed} · ${currentVariant}`;
             lab.style.setProperty("--lab-accent", roles.primary);
             lab.style.setProperty("--lab-surface", roles.surface);
+            if (picked) {
+                /* Punktum reads these three: dark accent, light accent, second accent. */
+                root.style.setProperty("--pk-a", roles.primary);
+                root.style.setProperty("--pk-a-light", `color-mix(in srgb, ${currentWall.seed} 68%, #000)`);
+                root.style.setProperty("--pk-a2", roles.tertiary);
+            }
 
             swatches.replaceChildren();
             for (const swatch of palette.swatches) {
@@ -944,7 +962,8 @@
                 if (f.x < -4) f.x = width + 4;
                 if (f.x > width + 4) f.x = -4;
                 ctx.globalAlpha = f.a * (0.75 + Math.sin(f.p * 2) * 0.25);
-                const paper = root.dataset.theme === "paper";
+                const paper = root.dataset.theme === "paper"
+                    || (root.dataset.theme === "punktum" && window.matchMedia("(prefers-color-scheme: light)").matches);
                 const paint = paper ? "#9b7a45"
                     : (christmas && f.r > 1.45 ? "#f0d3a0" : "#f4f1ea");
                 if (f.r > 1.55) {
@@ -1013,4 +1032,96 @@
 
         apply();
     })();
+    /* ── Punktum: touch ripple + dot intro ───────────────────── */
+    document.addEventListener("pointerdown", (event) => {
+        if (root.dataset.theme !== "punktum" || reduce) return;
+        const target = event.target.closest(".btn, .pref-opt, .variant-btn");
+        if (!target) return;
+        const rect = target.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height) * 2.2;
+        const ripple = document.createElement("span");
+        ripple.className = "pk-ripple";
+        ripple.style.cssText = `width:${size}px;height:${size}px;left:${event.clientX - rect.left - size / 2}px;top:${event.clientY - rect.top - size / 2}px`;
+        target.append(ripple);
+        setTimeout(() => ripple.remove(), 650);
+    });
+
+    const punktumIntro = () => {
+        const overlay = document.createElement("div");
+        overlay.className = "pk-boot";
+        overlay.setAttribute("role", "status");
+        overlay.setAttribute("aria-label", "Loading");
+        const wave = Array.from({ length: 25 }, (_, n) => `<i style="--k:${(n % 5) + Math.floor(n / 5)}"></i>`).join("");
+        overlay.innerHTML = `
+            <div class="pk-bx">
+                <div class="pk-st on"><canvas></canvas></div>
+                <div class="pk-st"><div class="pk-wave">${wave}</div></div>
+                <div class="pk-st"><div class="pk-bounce"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i></div></div>
+            </div>
+            <div class="pk-num">000</div>
+            <div class="pk-steps"><i class="on"></i><i></i><i></i></div>`;
+        document.body.append(overlay);
+        root.classList.remove("pk-boot-pending");
+
+        const stages = overlay.querySelectorAll(".pk-st");
+        const steps = overlay.querySelectorAll(".pk-steps i");
+        const num = overlay.querySelector(".pk-num");
+        const canvas = overlay.querySelector("canvas");
+        const ctx = canvas.getContext("2d");
+        const styles = getComputedStyle(root);
+        const ink = styles.getPropertyValue("--ink").trim() || "#ececef";
+        const soft = styles.getPropertyValue("--faint").trim() || "#6c6c74";
+        const W = 320, H = 220, cell = 11, dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        ctx.scale(dpr, dpr);
+
+        const layer = (color, alpha, angle, fx, fy) => {
+            const a = angle * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+            const n = Math.ceil(Math.hypot(W, H) / cell);
+            ctx.fillStyle = color;
+            ctx.globalAlpha = alpha;
+            for (let i = -n; i < n; i++) {
+                for (let j = -n; j < n; j++) {
+                    const x = W / 2 + (i * c - j * s) * cell;
+                    const y = H / 2 + (i * s + j * c) * cell;
+                    if (x < -cell || y < -cell || x > W + cell || y > H + cell) continue;
+                    const d = Math.hypot((x - fx * W) / W, (y - fy * H) / H * (H / W) * 1.25);
+                    let v = Math.max(0, 1 - d * 1.5);
+                    v = v * v * (3 - 2 * v);
+                    const r = cell * 0.72 * Math.sqrt(v);
+                    if (r > 0.4) { ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill(); }
+                }
+            }
+        };
+
+        const total = 3000;
+        const t0 = performance.now();
+        const frame = (now) => {
+            const t = now - t0;
+            const p = Math.min(1, t / total);
+            const stage = p < 0.34 ? 0 : p < 0.67 ? 1 : 2;
+            stages.forEach((node, i) => node.classList.toggle("on", i === stage));
+            steps.forEach((node, i) => node.classList.toggle("on", i === stage));
+            num.textContent = String(Math.round(p * 100)).padStart(3, "0");
+            if (stage === 0) {
+                const fx = 0.5 + 0.34 * Math.cos(t / 520);
+                const fy = 0.5 + 0.3 * Math.sin(t / 680);
+                ctx.clearRect(0, 0, W, H);
+                layer(ink, 1, 15, fx, fy);
+                layer(soft, 0.9, 75, 1 - fx, 1 - fy);
+                ctx.globalAlpha = 1;
+            }
+            if (p < 1) {
+                requestAnimationFrame(frame);
+            } else {
+                setTimeout(() => {
+                    overlay.classList.add("done");
+                    setTimeout(() => overlay.remove(), 600);
+                }, 250);
+            }
+        };
+        requestAnimationFrame(frame);
+    };
+    if (root.classList.contains("pk-boot-pending")) punktumIntro();
 })();

@@ -9,7 +9,7 @@
     "use strict";
 
     const KEY = "edots-prefs";
-    const DEFAULTS = { theme: "linear", size: "m", lang: "en" };
+    const DEFAULTS = { theme: "punktum", size: "m", lang: "en" };
 
     let saved = {};
     try {
@@ -28,7 +28,7 @@
         return DEFAULTS[name];
     };
 
-    const theme = pick("theme", ["linear", "paper"]);
+    const theme = pick("theme", ["punktum", "linear", "paper"]);
     const size = pick("size", ["s", "m", "l"]);
     const lang = pick("lang", ["en", "uk"]);
 
@@ -36,7 +36,18 @@
     root.dataset.theme = theme;
     root.dataset.size = size;
     root.lang = lang;
-    root.style.colorScheme = theme === "paper" ? "light" : "dark";
+    /* Punktum follows the system: dark by default, light when the OS asks. */
+    root.style.colorScheme = theme === "paper" ? "light" : theme === "punktum" ? "light dark" : "dark";
+
+    /* Punktum intro (field -> wave -> bounce): once per browser session, never
+       with reduced motion. This class paints a cover before the first frame so
+       there is no flash; app.js swaps it for the real overlay. */
+    if (theme === "punktum" && !params.has("noboot")
+        && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        let seen = false;
+        try { seen = sessionStorage.getItem("pk-boot") === "1"; sessionStorage.setItem("pk-boot", "1"); } catch { seen = true; }
+        if (!seen) root.classList.add("pk-boot-pending");
+    }
 
     /* app.js reads this once; it also owns writing the preference back. */
     window.EDOTS_PREFS = { ...DEFAULTS, ...saved, theme, size, lang };

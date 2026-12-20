@@ -6,7 +6,7 @@
 <title>Edots Plugins — Edots</title>
 <meta name="description" content="Edots Plugins: a plugin is a folder and a manifest. Add a surface, a bar module or both, without recompiling or forking the shell.">
 <link rel="canonical" href="https://ekhub.pp.ua/products/edots-plugins.html">
-<meta name="theme-color" content="#07080a">
+<meta name="theme-color" content="#0d0d0f">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Edots">
 <meta property="og:title" content="Edots Plugins — Edots">
@@ -71,8 +71,8 @@
         <h4>Install with the product manager</h4>
         <pre><code><span class="p">$</span> <span class="k">edots</span> pkg install edots-plugins</code></pre>
         <p style="margin:14px 0 0;color:var(--muted);font-size:13px">
-          Copies the bundled <code>world-clock</code> example into
-          <code>~/.config/edots/plugins</code>, where you can edit it.
+          Copies the bundled <code>world-clock</code> and <code>mini-games</code> examples into
+          <code>~/.config/edots/plugins</code>, where you can edit them.
         </p>
       </div>
     </div>
@@ -104,7 +104,8 @@
   },
   "bar": {
     "qml": "WorldClockBar.qml",
-    "position": "trailing"
+    "position": "trailing",
+    "order": 100
   }
 }</code></pre>
         </div>
@@ -115,7 +116,7 @@
             <tr><th>Source</th><th>Folder</th></tr>
             <tr><td>Your plugins</td><td><code>~/.config/edots/plugins/&lt;id&gt;/</code></td></tr>
             <tr><td>Bundled examples</td><td><code>~/.config/quickshell/bar/plugins/&lt;id&gt;/</code></td></tr>
-            <tr><td>Enable state</td><td><code>~/.config/quickshell/plugins.json</code></td></tr>
+            <tr><td>Enable state</td><td><code>~/.config/quickshell/config/plugins.json</code></td></tr>
           </table>
           <p class="sub" style="margin-top:14px">A user plugin with the same <code>id</code> as a
             bundled plugin wins. Enable state is stored separately, so updating dotfiles never
@@ -149,9 +150,12 @@
         </div>
         <div class="feature-row">
           <span class="idx">03</span>
-          <h4>One bundled example</h4>
-          <p><code>world-clock</code> adds a surface and a compact bar module — install it to see
-             both entry points and copy it as a starting point.</p>
+          <h4>Two bundled examples</h4>
+          <p><code>world-clock</code> adds a surface and a compact bar module.
+             <code>mini-games</code> is enabled by default and adds a <strong>Play</strong> bar
+             entry with Hearts, Snake and 2048 — keyboard and mouse controls, saved best scores
+             in <code>~/.local/state/edots/mini-games.json</code>, and Material, Nothing and
+             Linear themes.</p>
         </div>
       </div>
     </div>
@@ -162,11 +166,12 @@
       <div class="install-grid">
         <div>
           <span class="kicker">Install</span>
-          <h2 style="font-size:34px">Copy the example.</h2>
+          <h2 style="font-size:34px">Copy the examples.</h2>
           <p class="sub" style="margin-top:14px">The plugin product needs Edots Desktop, because the
-            surface is hosted by the running shell. Install the desktop first, then the example.</p>
+            surfaces are hosted by the running shell. Install the desktop first, then the examples.</p>
           <pre><code><span class="p">$</span> <span class="k">edots</span> pkg install edots-desktop
 <span class="p">$</span> <span class="k">edots</span> pkg install edots-plugins
+<span class="p">$</span> <span class="k">edots</span> plugin open mini-games
 
 <span class="c"># open the folder and start writing</span>
 <span class="p">$</span> <span class="k">edots</span> plugin folder</code></pre>
@@ -177,11 +182,11 @@
             <tr><th>Item</th><th>Value</th></tr>
             <tr><td>Product</td><td>Edots Desktop</td></tr>
             <tr><td>Command</td><td><code>python3</code></td></tr>
-            <tr><td>Target</td><td><code>~/.config/edots/plugins/world-clock</code></td></tr>
+            <tr><td>Targets</td><td><code>~/.config/edots/plugins/world-clock</code><br><code>~/.config/edots/plugins/mini-games</code></td></tr>
             <tr><td>Language</td><td>QML, using the shared <code>Theme</code></td></tr>
           </table>
           <div class="note" style="margin-top:18px">
-            <strong>Removal keeps a copy.</strong> The installed example is moved to the Edots
+            <strong>Removal keeps a copy.</strong> The installed examples are moved to the Edots
             state directory, not deleted.
           </div>
         </div>
@@ -192,8 +197,8 @@
   <section>
     <div class="wrap">
       <div class="license-box">
-        <p><b>MIT licensed.</b> The SDK, the loader and the bundled world-clock example are part of
-           the Edots repository.</p>
+        <p><b>MIT licensed.</b> The SDK, the loader and the bundled world-clock and mini-games
+           examples are part of the Edots repository.</p>
         <a class="btn" href="https://github.com/Edgit13/Dotfiles/blob/master/LICENSE">Read the licence</a>
       </div>
     </div>

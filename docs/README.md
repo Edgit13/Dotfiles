@@ -42,12 +42,13 @@ python3 -m http.server -d docs 8080
   (`{theme, size, lang}`). `assets/prefs.js` runs synchronously in `<head>` and
   sets `data-theme`, `data-size` and `lang` on `<html>` before the stylesheet
   paints, so a paper reader never sees a dark flash. It also accepts
-  `?theme=paper`, `?size=s|m|l` and `?lang=en|uk` for screenshots and tests;
+  `?theme=punktum|linear|paper` (add `&noboot` to skip the dot intro), `?size=s|m|l` and `?lang=en|uk` for screenshots and tests;
   the query wins for that load and is not persisted by itself. `?settings`
   opens the settings drawer and `?menu` opens the narrow-screen sidebar, which
   makes both states easy to screenshot.
-- Themes: `linear` (default dark) and `paper` (warm cream, brown ink, ochre
-  accents, printed buttons and slow paper motion). Both are selected purely with
+- Themes: `punktum` (default: monochrome dots, follows the system light/dark setting;
+  the accent follows a wallpaper once one is picked in the palette lab), `linear` (dark) and `paper` (warm cream, brown ink, ochre
+  accents, printed buttons and slow paper motion). Themes are selected purely with
   `html[data-theme="paper"]` variable and component overrides in `style.css`.
 - Sizes: `s`, `m` (default) and `l` set a `zoom` on `<body>` so type, spacing and
   the sidebar scale together. Keep layouts fluid; do not add fixed physical
