@@ -53,6 +53,10 @@ Releases are tagged `vX.Y.Z`. Run `./tools/release.sh X.Y.Z` to cut one.
   standalone launcher for the portal dialogs. Open a file, open a folder, or
   pick a screen and copy its monitor name; the same themed QML surfaces are
   reused, so the app does not duplicate the chooser code.
+- Edots Picker folder navigation: double-click a folder to enter it, use the
+  toolbar Back/Forward arrows (disabled when unavailable) or `Alt+Left` /
+  `Alt+Right`. Back/forward and reloads preserve the forward stack, while
+  entering a new folder starts a new history branch.
 - Edots Files, a standalone Rust file manager (`edots/files`, egui/eframe)
   that does not depend on KDE, GTK or Quickshell at runtime. Tabs, list and
   grid views, places/devices/bookmarks sidebar, editable breadcrumb path bar,
