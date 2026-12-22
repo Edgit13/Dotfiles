@@ -105,6 +105,7 @@ Item {
             scale: root.full ? 1 : frame.width / 1920
             transformOrigin: Item.TopLeft
             sourceComponent: Theme.settings.nothing ? cNothing
+                           : Theme.settings.punktum ? cPunktum
                            : Theme.settings.linear ? cLinear : cM3
         }
         Component {
@@ -119,6 +120,15 @@ Item {
         Component {
             id: cLinear
             LockLinear {
+                anchors.fill: parent
+                ctl: root
+                preview: true
+                editable: root.editable
+            }
+        }
+        Component {
+            id: cPunktum
+            LockPunktum {
                 anchors.fill: parent
                 ctl: root
                 preview: true

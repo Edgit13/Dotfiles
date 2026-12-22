@@ -10,15 +10,17 @@ import Quickshell.Io
 import "material"
 import "root:/theme"
 import "root:/linear"
+import "root:/punktum"
 import "root:/settings"
 
 Item {
     id: root
 
     readonly property string home: Quickshell.env("HOME")
-    // дизайн "Nothing" → LockNothing.qml; "Linear" → LockLinear.qml; інакше (Material) → LockM3.qml
+    // дизайн "Nothing" → LockNothing.qml; "Punktum" → LockPunktum.qml; "Linear" (legacy) → LockLinear.qml; інакше (Material) → LockM3.qml
     readonly property bool nothing: Theme.settings.nothing
     readonly property bool linear: Theme.settings.linear
+    readonly property bool punktum: Theme.settings.punktum
     property bool authenticating: false
     property bool showPassword: false
     property int errorCount: 0
@@ -335,7 +337,9 @@ Item {
             Loader {
                 id: m3Loader
                 anchors.fill: parent
-                active: !root.nothing && !root.linear
+                // якщо сцена Punktum раптом не завантажилась — показуємо M3, щоб екран завжди можна було розблокувати
+                active: (!root.nothing && !root.linear && !root.punktum)
+                        || (root.punktum && punktumLoader.status === Loader.Error)
                 sourceComponent: Component { LockM3 { ctl: root } }
             }
 
@@ -345,6 +349,14 @@ Item {
                 anchors.fill: parent
                 active: root.linear
                 sourceComponent: Component { LockLinear { ctl: root } }
+            }
+
+            // ============ PUNKTUM SCENE (punktum / punktum-extended) ============
+            Loader {
+                id: punktumLoader
+                anchors.fill: parent
+                active: root.punktum
+                sourceComponent: Component { LockPunktum { ctl: root } }
             }
 
             // ============ NOTHING SCENE (дизайн Nothing) ============
@@ -358,7 +370,7 @@ Item {
             Connections {
                 target: root
                 function onSuccessTickChanged() {
-                    if (!root.nothing && !root.linear && Settings.get("lockscreen", "successFlash") !== false)
+                    if (!root.nothing && !root.linear && !root.punktum && Settings.get("lockscreen", "successFlash") !== false)
                         successFlashAnim.restart()
                 }
             }

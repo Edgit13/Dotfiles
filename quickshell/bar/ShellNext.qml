@@ -387,11 +387,11 @@ ShellRoot {
     IpcHandler {
         target: "theme"
         function setDesign(name: string): void {
-            if (name !== "material" && name !== "nothing" && name !== "linear") return
+            if (["material", "nothing", "punktum", "punktum-extended", "linear"].indexOf(name) < 0) return
             Theme.set("design", name)
         }
         function toggleDesign(): void {
-            const order = ["material", "nothing", "linear"]
+            const order = ["material", "nothing", "punktum", "punktum-extended", "linear"]
             const i = order.indexOf(ThemeSettings.wantedDesign)
             Theme.set("design", order[(i + 1) % order.length])
         }

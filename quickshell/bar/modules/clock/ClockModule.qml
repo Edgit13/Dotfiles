@@ -55,7 +55,7 @@ BarModule {
                 horizontalAlignment: Text.AlignHCenter
                 text: root.timeStr
                 style: Theme.type.clockBar
-                emphasized: !Theme.settings.nothing
+                emphasized: !Theme.settings.nothing && !Theme.punktum
                 color: Theme.linear ? ThemeLinear.ink : Theme.color.fgSurface
                 font.letterSpacing: Theme.linear ? 0.7 : 0
             }
@@ -66,7 +66,8 @@ BarModule {
                 height: Theme.linear ? 12 : 3
                 radius: Theme.linear ? 0 : 1.5
                 color: Theme.linear ? ThemeLinear.accent
-                     : Theme.settings.nothing ? ThemeNothing.red : Theme.color.outline
+                     : Theme.settings.nothing ? ThemeNothing.red
+                     : Theme.punktum ? ThemePunktum.accent : Theme.color.outline
             }
             Text {
                 visible: HolidayState.active

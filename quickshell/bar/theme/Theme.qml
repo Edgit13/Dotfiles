@@ -22,6 +22,9 @@ Singleton {
 
     readonly property bool dark: ThemeSettings.resolvedDark
     readonly property bool linear: ThemeSettings.linear
+    readonly property bool legacy: ThemeSettings.linear          // Linear — тепер legacy-підстиль
+    readonly property bool punktum: ThemeSettings.punktum        // punktum та punktum-extended
+    readonly property bool punktumExtended: ThemeSettings.punktumExtended
 
     function set(key, value) { ThemeSettings.set(key, value) }
 

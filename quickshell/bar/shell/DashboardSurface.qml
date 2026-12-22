@@ -1,5 +1,6 @@
 import "root:/theme"
 import "root:/linear"
+import "root:/punktum"
 import "root:/dashboard"
 import "root:/services"
 import "root:/shell"
@@ -101,6 +102,13 @@ Item {
             level: Theme.elevation.resting
             radius: Theme.shape.cardLarge
             color: Theme.linear ? ThemeLinear.panel : Theme.color.surfaceContainer
+        }
+
+        // Punktum: тиха сітка з крапок
+        DotBackdrop {
+            visible: Theme.punktum
+            anchors.fill: parent
+            anchors.margins: Theme.shape.cardLarge * 0.4
         }
 
         // Linear: консольна панель із сіткою, контуром і кутовими засічками

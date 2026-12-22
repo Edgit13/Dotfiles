@@ -19,6 +19,10 @@ Singleton {
     readonly property string design:           _design !== "" ? _design : wantedDesign
     readonly property bool nothing:            design === "nothing"
     readonly property bool linear:             design === "linear"
+    // Punktum: "punktum" (монохром) та "punktum-extended" (кольори зі шпалер). Linear тепер — legacy.
+    readonly property bool punktumExtended:    design === "punktum-extended"
+    readonly property bool punktum:            design === "punktum" || punktumExtended
+    readonly property bool legacy:             linear
     readonly property bool dynamicColor:       Settings.get("theme", "dynamicColor")
     readonly property string accent:           Settings.get("theme", "accent")
     readonly property string cornerStyle:      Settings.get("theme", "cornerStyle")

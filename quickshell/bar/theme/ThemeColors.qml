@@ -16,8 +16,10 @@ Singleton {
     property var linearWall: ({}) // вміст colors-linear.json (нативний рушій)
     readonly property bool hasWall: typeof wall.primary === "string"
     readonly property bool hasLinear: typeof linearWall.primary === "string"
+    // Punktum (standard) — завжди монохром; Punktum (extended) бере колір зі шпалер, як Linear.
     readonly property bool useWall: ThemeSettings.dynamicColor && !ThemeSettings.nothing
-        && (ThemeSettings.linear ? (hasLinear || hasWall) : hasWall)
+        && !(ThemeSettings.punktum && !ThemeSettings.punktumExtended)
+        && ((ThemeSettings.linear || ThemeSettings.punktum) ? (hasLinear || hasWall) : hasWall)
 
     FileView {
         path: Quickshell.env("HOME") + "/.config/quickshell/config/colors.json"
@@ -52,9 +54,10 @@ Singleton {
     }
 
     readonly property string source: ThemeSettings.nothing ? "nothing"
+        : ThemeSettings.punktum ? (ThemeSettings.punktumExtended ? (useWall ? "punktum-wall" : "punktum-accent") : "punktum")
         : ThemeSettings.linear ? (useWall ? "linear-wall" : "linear-accent")
         : useWall ? (dark && wall.md3 === true ? "matugen" : "wallpaper-seed") : "accent"
-    readonly property string seed: ThemeSettings.linear
+    readonly property string seed: (ThemeSettings.linear || ThemeSettings.punktum)
         ? (useWall ? (hasLinear ? linearWall.primary : wall.primary) : ThemeSettings.accent)
         : useWall ? wall.primary : ThemeSettings.accent
 
@@ -95,6 +98,10 @@ Singleton {
 
     function _build() {
         if (ThemeSettings.nothing) return ThemeNothing.makeScheme(dark)
+        if (ThemeSettings.punktum) {
+            const second = useWall ? (hasLinear ? linearWall.tertiary : wall.tertiary) : ""
+            return ThemePunktum.makeScheme(dark, ThemeSettings.punktumExtended, seed, typeof second === "string" ? second : "")
+        }
         if (ThemeSettings.linear) return ThemeLinear.makeScheme(dark, (useWall && hasLinear) ? linearWall : ({}), seed)
         const gen = ThemeTonal.makeScheme(seed, dark)
         if (useWall && dark && wall.md3 === true) {

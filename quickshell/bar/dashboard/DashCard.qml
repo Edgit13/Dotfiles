@@ -1,5 +1,6 @@
 import "root:/theme"
 import "root:/linear"
+import "root:/punktum"
 import QtQuick
 import QtQuick.Layouts
 
@@ -31,6 +32,13 @@ Item {
         border.color: Theme.linear ? ThemeLinear.line
             : Qt.rgba(Theme.color.fgSurface.r, Theme.color.fgSurface.g, Theme.color.fgSurface.b, 0.22)
         Behavior on color { MotionColorAnimation { role: "hover" } }
+    }
+
+    // Punktum: фактура з крапок усередині картки
+    DotBackdrop {
+        visible: Theme.punktum
+        anchors.fill: parent
+        anchors.margins: root.cornerRadius * 0.35
     }
 
     // Linear: колір картки — лише 2px сигнальна смуга зверху
@@ -72,6 +80,14 @@ Item {
                 width: 4
                 height: 4
                 color: ThemeLinear.accent
+                Layout.alignment: Qt.AlignVCenter
+            }
+            Rectangle {
+                visible: Theme.punktum
+                width: 6
+                height: 6
+                radius: 3
+                color: ThemePunktum.accent
                 Layout.alignment: Qt.AlignVCenter
             }
             Rectangle {

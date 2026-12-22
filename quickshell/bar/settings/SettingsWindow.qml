@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import "root:/theme"
 import "root:/linear"
+import "root:/punktum"
 import "."
 import "material"
 import Quickshell
@@ -40,6 +41,13 @@ PanelWindow {
         opacity: win.visible ? 0.5 : 0
         Behavior on opacity { MotionAnimation { role: "fade" } }
         MouseArea { anchors.fill: parent; onClicked: win.close() }
+
+        // Punktum: тиха сітка з крапок
+        DotBackdrop {
+            visible: Theme.punktum
+            anchors.fill: parent
+            anchors.margins: Theme.shape.dialog * 0.4
+        }
     }
 
     // main card (M3E: shape.dialog, scale-морф із overshoot; Linear: аркуш із засічками)

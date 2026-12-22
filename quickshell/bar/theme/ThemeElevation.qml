@@ -24,6 +24,8 @@ Singleton {
     function offsetY(level) { return _lerp(_offsetY, level) * k }
     function opacity(level) {
         if (ThemeSettings.linear) return 0            // Linear: глибина — це лінія, не тінь
+        if (ThemeSettings.punktum)                     // Punktum: дуже тиха тінь — глибина здебільшого тональна
+            return _lerp(_opacity, level) * (ThemeSettings.resolvedDark ? 1.1 : 0.55)
         return ThemeSettings.nothing ? 0 : _lerp(_opacity, level) * (ThemeSettings.resolvedDark ? 1.4 : 1.0)
     }
 

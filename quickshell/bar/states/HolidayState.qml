@@ -33,11 +33,13 @@ Singleton {
 
     readonly property bool active: enabled && _inSeason(now)
 
-    // Which design is active: material | nothing | linear.
+    // Which design is active: material | nothing | punktum | linear (legacy).
     readonly property string look: Theme.settings.nothing ? "nothing"
+                                 : Theme.punktum ? "punktum"
                                  : Theme.linear ? "linear" : "material"
 
     readonly property color accent: look === "nothing" ? ThemeNothing.red
                                   : look === "linear"  ? ThemeLinear.accent
+                                  : look === "punktum" ? ThemePunktum.accent
                                   : Theme.color.primary
 }

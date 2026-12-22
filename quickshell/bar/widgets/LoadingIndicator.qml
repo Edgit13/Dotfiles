@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import "root:/theme"
+import "root:/punktum"
 import Quickshell
 import QtQuick
 
@@ -102,7 +103,7 @@ Item {
     }
 
     FrameAnimation {
-        running: li.running && li.visible
+        running: li.running && li.visible && !Theme.punktum
         onTriggered: li.elapsed += frameTime * 1000
     }
     onElapsedChanged: canvas.requestPaint()
@@ -112,8 +113,18 @@ Item {
     onContainedColorChanged: canvas.requestPaint()
     onSizeChanged: canvas.requestPaint()
 
+    // Punktum: замість морфних фігур — крапки (поле → хвиля → стрибки), доки щось вантажиться
+    DotLoader {
+        anchors.centerIn: parent
+        visible: Theme.punktum
+        size: li.size
+        color: li.contained ? li.containedColor : li.color
+        running: li.running && Theme.punktum
+    }
+
     Canvas {
         id: canvas
+        visible: !Theme.punktum
         anchors.fill: parent
         antialiasing: true
 

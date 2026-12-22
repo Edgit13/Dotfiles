@@ -45,8 +45,8 @@ Singleton {
             label: "section.appearance",
             fields: {
                 mode:             { type: "enum", options: ["system","light","dark"], default: "dark", label: "Color mode", desc: "Follow system or force dark/light." },
-                design:           { type: "enum", options: ["material","nothing","linear"], default: "material", label: "Design style", desc: "Material (default), Nothing (monochrome, dot-matrix, red accent) or Linear (hairline geometry, mono labels, native wallpaper palette)." },
-                paletteScheme:    { type: "enum", options: ["tonal","vibrant","expressive","fidelity"], default: "tonal", label: "Palette scheme", desc: "How strongly the wallpaper shapes the Linear palette: tonal (calm), vibrant (saturated), expressive (more hue shift) or fidelity (closest to the image)." },
+                design:           { type: "enum", options: ["material","nothing","punktum","punktum-extended","linear"], default: "material", label: "Design style", desc: "Material (default), Nothing (monochrome, dot-matrix, red accent), Punktum (everything made of dots, black / graphite / light grey), Punktum (extended) (same, coloured from your wallpaper) or Legacy · Linear (hairline geometry, mono labels)." },
+                paletteScheme:    { type: "enum", options: ["tonal","vibrant","expressive","fidelity"], default: "tonal", label: "Palette scheme", desc: "How strongly the wallpaper shapes the Linear / Punktum (extended) palette: tonal (calm), vibrant (saturated), expressive (more hue shift) or fidelity (closest to the image)." },
                 transition:       { type: "enum", options: ["off","fade","dots","scan"], default: "dots", label: "Theme transition", desc: "Animation when switching design or light/dark." },
                 dynamicColor:     { type: "bool", default: true, label: "Dynamic colors from wallpaper" },
                 accent:           { type: "color", default: "#74e7c8", label: "Custom accent" },

@@ -8,21 +8,22 @@ Singleton {
     id: root
 
     readonly property bool linear: ThemeSettings.linear
+    readonly property bool punktum: ThemeSettings.punktum
     function dp(v) { return ThemeSpacing.dp(v) }
 
     // Buttons / IconButtons: XS S M L XL (M3E). Linear: коротші, «приладові».
     readonly property int buttonXS: dp(linear ? 28 : 32)
     readonly property int buttonS:  dp(linear ? 34 : 40)
-    readonly property int buttonM:  dp(linear ? 44 : 56)
+    readonly property int buttonM:  dp(linear ? 44 : punktum ? 48 : 56)
     readonly property int buttonL:  dp(linear ? 76 : 96)
     readonly property int buttonXL: dp(linear ? 108 : 136)
 
     // Switch — Linear: тонка прямокутна доріжка, квадратний повзунок.
     readonly property int switchTrackW: dp(linear ? 42 : 52)
-    readonly property int switchTrackH: dp(linear ? 20 : 32)
-    readonly property int switchThumbOff: dp(linear ? 10 : 16)
-    readonly property int switchThumbOn: dp(linear ? 10 : 24)
-    readonly property int switchThumbPressed: dp(linear ? 12 : 28)
+    readonly property int switchTrackH: dp(linear ? 20 : punktum ? 30 : 32)
+    readonly property int switchThumbOff: dp(linear ? 10 : punktum ? 14 : 16)
+    readonly property int switchThumbOn: dp(linear ? 10 : punktum ? 18 : 24)
+    readonly property int switchThumbPressed: dp(linear ? 12 : punktum ? 22 : 28)
 
     // Slider (M3E track heights)
     readonly property int sliderXS: dp(linear ? 12 : 16)
@@ -36,8 +37,8 @@ Singleton {
     readonly property int listItemOne: dp(linear ? 46 : 56)
     readonly property int listItemTwo: dp(linear ? 62 : 72)
     readonly property int listItemThree: dp(linear ? 78 : 88)
-    readonly property int chipHeight: dp(linear ? 24 : 32)
-    readonly property int fieldHeight: dp(linear ? 42 : 56)
+    readonly property int chipHeight: dp(linear ? 24 : punktum ? 34 : 32)
+    readonly property int fieldHeight: dp(linear ? 42 : punktum ? 54 : 56)
     readonly property int tooltipHeight: dp(linear ? 22 : 24)
 
     // Dialog / navigation

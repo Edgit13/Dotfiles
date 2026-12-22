@@ -1,4 +1,5 @@
 import "root:/theme"
+import "root:/punktum"
 import QtQuick
 
 // WidgetFrame — M3-форма + кольори за темою. Контент кладеться в default-слот (вписаний у форму).
@@ -30,6 +31,15 @@ Item {
         strokeColor: WidgetsConfig.bgStyle === "outline" ? Theme.alpha(root.onColor, 0.6)
                    : ThemeSettings.nothing ? Theme.alpha(ThemeColors.fgSurface, 0.28)
                    : Theme.alpha(root.onColor, 0.18)
+    }
+
+    // Punktum: тиха крапкова фактура під вмістом
+    DotBackdrop {
+        visible: Theme.punktum
+        anchors.centerIn: parent
+        width: parent.width * 0.78
+        height: parent.height * 0.78
+        pitch: Math.max(10, root.width / 14)
     }
 
     Item {

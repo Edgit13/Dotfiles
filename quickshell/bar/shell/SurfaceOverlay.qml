@@ -5,6 +5,7 @@ import "root:/services"
 import "root:/settings"
 import "root:/settings/material"
 import "root:/linear"
+import "root:/punktum"
 import Quickshell
 import Quickshell.Wayland
 import QtQuick
@@ -210,6 +211,12 @@ PanelWindow {
             border.width: 1
             border.color: Theme.linear ? ThemeLinear.line : Theme.color.outlineVariant
             clip: true
+
+            // Punktum: тиха сітка з крапок як фактура панелі
+            DotBackdrop {
+                visible: Theme.punktum
+                anchors.fill: parent
+            }
 
             // Linear: графітова сітка, accent-лінія та кутові засічки навколо поверхні
             LinearGrid {

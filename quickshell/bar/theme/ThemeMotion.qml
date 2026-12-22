@@ -12,15 +12,16 @@ Singleton {
 
     readonly property bool enabled: ThemeSettings.animations
     readonly property bool reduced: ThemeSettings.reduceMotion
-    readonly property bool expressive: ThemeSettings.expressiveMotion && !reduced && !ThemeSettings.nothing && !ThemeSettings.linear
+    readonly property bool expressive: ThemeSettings.expressiveMotion && !reduced && !ThemeSettings.nothing && !ThemeSettings.linear && !ThemeSettings.punktum
     readonly property bool linear: ThemeSettings.linear
+    readonly property bool punktum: ThemeSettings.punktum
     readonly property real speed: ThemeSettings.animationSpeed
 
     // cubic-bezier: [x1, y1, x2, y2, 1, 1]
     function curve(name) {
         // Linear: механіка. Жодного overshoot; короткий розгін і різке гальмування,
         // щоб рух читався як перемикання приладу, а не як «пружна гума».
-        if (linear) {
+        if (linear || punktum) {      // Punktum: теж без overshoot, але в спокійному темпі
             switch (name) {
             case "standard":             return [0.2, 0, 0, 1, 1, 1]
             case "standardDecelerate":   return [0, 0, 0.2, 1, 1, 1]
@@ -82,7 +83,7 @@ Singleton {
         if (!enabled) return 0
         if (reduced) return spatial ? 0 : Math.min(ms, 100)
         // Linear: усе швидше й без «дихання» — 45% від M3-тривалості.
-        const factor = linear ? 0.45 : 1
+        const factor = linear ? 0.45 : punktum ? 1.15 : 1
         return Math.max(60, Math.round(ms * factor / speed))
     }
     function _role(role) { return _roles[role] || _roles.stateChange }

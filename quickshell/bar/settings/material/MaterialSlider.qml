@@ -21,6 +21,7 @@ Item {
     readonly property real handleH: trackH + Theme.components.dp(12)
     readonly property real gap: Theme.components.dp(6)
     readonly property bool nothing: Theme.settings.nothing
+    readonly property bool punktum: Theme.punktum
 
     implicitHeight: Theme.linear ? Theme.components.dp(30) : handleH + Theme.space.sm
     opacity: enabled_ ? 1 : Theme.components.disabledContent
@@ -74,9 +75,31 @@ Item {
             }
         }
 
+        // ---- Punktum: доріжка з крапок (дві шкали: яскрава й тьмяна) ----
+        Row {
+            visible: sl.punktum
+            anchors.fill: parent
+            spacing: 4
+            Repeater {
+                model: sl.punktum ? Math.max(8, Math.floor((m3.width + 4) / 11)) : 0
+                delegate: Rectangle {
+                    required property int index
+                    readonly property int n: Math.max(8, Math.floor((m3.width + 4) / 11))
+                    readonly property bool lit: (index + 0.5) / n <= m3.shown
+                    width: (m3.width - (n - 1) * 4) / n
+                    height: width
+                    anchors.verticalCenter: parent.verticalCenter
+                    radius: width / 2
+                    color: lit ? Theme.color.primary : Theme.color.fgSurface
+                    opacity: lit ? 1.0 : ThemePunktum.dotOff
+                    Behavior on opacity { NumberAnimation { duration: ThemePunktum.ms("press") } }
+                }
+            }
+        }
+
         // активна частина
         Rectangle {
-            visible: !sl.nothing
+            visible: !sl.nothing && !sl.punktum
             x: 0
             y: (m3.height - sl.trackH) / 2
             width: Math.max(0, m3.hx - sl.handleW / 2 - sl.gap)
@@ -90,7 +113,7 @@ Item {
 
         // неактивна частина
         Rectangle {
-            visible: !sl.nothing
+            visible: !sl.nothing && !sl.punktum
             x: Math.min(m3.width, m3.hx + sl.handleW / 2 + sl.gap)
             y: (m3.height - sl.trackH) / 2
             width: Math.max(0, m3.width - x)

@@ -191,6 +191,8 @@ Singleton {
         return Theme.alpha(baseFill(kind), a)
     }
     function borderWidth() { return bgStyle === "outline" ? 2 : (ThemeSettings.nothing || bgStyle === "glass") ? 1 : 0 }
+    // Punktum: пігулкова м'якість — віджет без обводки, але з тихою крапковою фактурою (див. WidgetFrame)
+    readonly property bool dotted: ThemeSettings.punktum
     function on(kind) {
         if (plain) return ThemeColors.fgSurface
         switch (_role(kind)) {

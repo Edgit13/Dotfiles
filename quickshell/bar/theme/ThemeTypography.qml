@@ -20,17 +20,22 @@ Singleton {
     }
     readonly property bool nothing: ThemeSettings.nothing
     readonly property bool linear: ThemeSettings.linear
+    readonly property bool punktum: ThemeSettings.punktum
     // Pixel: Google Sans (Flex) → Roboto Flex; без них — як раніше
     readonly property string sans: nothing ? ThemeNothing.sans
+        : punktum ? ThemePunktum.sans
         : linear ? _pick(["IBM Plex Sans", "Inter", "Roboto", "Noto Sans", "Cantarell"])
         : ThemeSettings.cornerStyle === "pixel"
             ? _pick(["Google Sans Flex", "Google Sans", "Google Sans Text", "Product Sans", "Roboto Flex", "Inter", "Roboto", "Noto Sans", "Cantarell"])
             : _pick(["SF Pro Display", "Inter", "Roboto", "Noto Sans", "Cantarell"])
     readonly property string mono: nothing ? ThemeNothing.mono
+        : punktum ? ThemePunktum.mono
         : linear ? _pick(["JetBrainsMono Nerd Font", "JetBrains Mono", "IBM Plex Mono", "SF Mono", "monospace"])
         : _pick(["SF Mono", "JetBrainsMono Nerd Font", "JetBrains Mono", "monospace"])
     // dot-matrix (лише Nothing; в Material = звичайний sans)
-    readonly property string dot:  nothing ? ThemeNothing.dot : sans
+    readonly property string dot:  nothing ? ThemeNothing.dot : punktum ? ThemePunktum.dot : sans
+    // Punktum: широкий display-шрифт для заголовків
+    readonly property string display: punktum ? ThemePunktum.display : sans
     readonly property string icons: "Material Symbols Rounded"
 
     // size / line-height / weight / tracking (px, M3 spec) × uiScale
@@ -47,12 +52,12 @@ Singleton {
         }
     }
 
-    readonly property var displayLarge:  _t(57, 64, 400, nothing ? 1 : -0.25, nothing ? dot : sans)
-    readonly property var displayMedium: _t(45, 52, 400, nothing ? 1 : 0, nothing ? dot : sans)
-    readonly property var displaySmall:  _t(36, 44, 400, nothing ? 1 : 0, nothing ? dot : sans)
-    readonly property var headlineLarge:  _t(32, 40, 400, 0)
-    readonly property var headlineMedium: _t(28, 36, 400, 0)
-    readonly property var headlineSmall:  _t(24, 32, 400, 0)
+    readonly property var displayLarge:  punktum ? _t(48, 54, 900, -2.0, display) : _t(57, 64, 400, nothing ? 1 : -0.25, nothing ? dot : sans)
+    readonly property var displayMedium: punktum ? _t(38, 44, 900, -1.6, display) : _t(45, 52, 400, nothing ? 1 : 0, nothing ? dot : sans)
+    readonly property var displaySmall:  punktum ? _t(30, 36, 900, -1.2, display) : _t(36, 44, 400, nothing ? 1 : 0, nothing ? dot : sans)
+    readonly property var headlineLarge:  punktum ? _t(26, 32, 800, -1.0, display) : _t(32, 40, 400, 0)
+    readonly property var headlineMedium: punktum ? _t(22, 28, 800, -0.8, display) : _t(28, 36, 400, 0)
+    readonly property var headlineSmall:  punktum ? _t(19, 26, 800, -0.6, display) : _t(24, 32, 400, 0)
     readonly property var titleLarge:  _t(22, 28, 400, 0)
     readonly property var titleMedium: _t(16, 24, 500, 0.15)
     readonly property var titleSmall:  _t(14, 20, 500, 0.1)
@@ -74,12 +79,13 @@ Singleton {
     readonly property var readoutLarge: _t(46, 48, 200, linear ? -1.0 : 0, mono)
 
     // моно (годинник, числа): tabular-вигляд
-    readonly property var monoLarge:  _t(22, 28, nothing ? 400 : 500, 0, nothing ? dot : mono)
+    readonly property var monoLarge:  _t(22, 28, (nothing || punktum) ? 400 : 500, 0, (nothing || punktum) ? dot : mono)
     readonly property var monoMedium: _t(14, 20, 500, 0, mono)
     readonly property var monoSmall:  _t(12, 16, 500, 0, mono)
 
     // годинник у барі: у Nothing — dot-matrix (мін. ~18px, щоб точки читались)
     readonly property var clockBar: nothing ? _t(18, 22, 400, 0.5, dot)
+        : punktum ? _t(18, 22, 700, 0.6, dot)
         : linear ? _t(13, 18, 500, 0.7, mono)
         : _t(14, 20, 500, 0, mono)
 
