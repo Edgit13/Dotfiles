@@ -1,0 +1,29 @@
+{
+  "id": "volume",
+  "name": "Volume dots",
+  "description": "Output volume as dots: click or drag to set, scroll to nudge, click the icon to mute.",
+  "version": "1.0.0",
+  "author": "Edots",
+  "icon": "volume_up",
+  "qml": "Widget.qml",
+  "size": {
+    "w": 1.7,
+    "h": 0.6
+  },
+  "defaultEnabled": false,
+  "options": [
+    {
+      "key": "dots",
+      "type": "number",
+      "label": "Dots",
+      "min": 10,
+      "max": 30,
+      "step": 1,
+      "default": 20
+    }
+  ],
+  "defaultPosition": [
+    0.5,
+    0.7
+  ]
+}

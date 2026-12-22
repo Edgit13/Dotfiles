@@ -144,3 +144,14 @@ not a security boundary.
 
 Animations should use the shell's motion roles (`MotionAnimation`,
 `MotionColorAnimation`) so Reduce Motion and Animation Speed keep working.
+
+## Desktop widgets from a plugin
+
+A plugin can ship desktop widgets with a `widgets` array in `plugin.json` (it may be the only thing the plugin provides):
+
+```json
+"widgets": [ { "id": "clock", "name": "World clock", "qml": "WorldClockWidget.qml", "size": { "w": 1.6, "h": 0.8 } } ]
+```
+
+Entries use the same fields as `widget.json`; the widget gets the id `<plugin-id>.<widget-id>` and appears in
+Settings → Widgets → Widget library while the plugin is enabled. See `widgets/README.md` for the `CustomWidget` API.

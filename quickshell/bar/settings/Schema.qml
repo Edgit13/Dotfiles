@@ -123,6 +123,7 @@ Singleton {
             label: "section.widgets",
             fields: {
                 enabled:      { type: "bool", default: true, label: "Desktop widgets", desc: "Move them: qs -c bar ipc call widgets edit" },
+                items:         { type: "map", default: {}, hidden: true, label: "Custom widgets", desc: "State of registry widgets (library, ~/.config/edots/widgets, plugins): enabled, position, scale, options." },
                 monitor:      { type: "str",  default: "", label: "Monitor", desc: "Empty = all screens" },
                 anchor:       { type: "enum", options: ["top-left","top","top-right","left","center","right","bottom-left","bottom","bottom-right"], default: "top-right", label: "Position" },
                 arrange:      { type: "enum", options: ["row","column","grid"], default: "row", label: "Layout" },

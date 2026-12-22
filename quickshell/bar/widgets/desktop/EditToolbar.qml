@@ -35,11 +35,11 @@ Rectangle {
             width: 560
             spacing: 8
             Repeater {
-                model: WidgetsConfig.kinds
+                model: WidgetsConfig.allKinds
                 WidgetChip {
                     required property string modelData
                     readonly property bool active: WidgetsConfig.enabledOf(modelData)
-                    text: (active ? "✓ " : "+ ") + Lang.t("ui.widgets.name." + modelData)
+                    text: (active ? "✓ " : "+ ") + WidgetsConfig.nameOf(modelData)
                     primary: active
                     onClicked: WidgetsConfig.setEnabled(modelData, !active)
                 }

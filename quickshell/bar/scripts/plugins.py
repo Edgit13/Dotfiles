@@ -13,7 +13,8 @@ A plugin is a directory containing ``plugin.json``::
       "defaultEnabled": false,
       "surface": { "qml": "WorldClock.qml", "width": 520, "height": 460,
                    "end": true, "typing": false },
-      "bar": { "qml": "WorldClockBar.qml", "position": "trailing" }
+      "bar": { "qml": "WorldClockBar.qml", "position": "trailing" },
+      "widgets": [ { "id": "clock", "name": "World clock", "qml": "WorldClockWidget.qml" } ]
     }
 
 Search order (first match for an id wins):
@@ -234,8 +235,17 @@ def discover() -> tuple[list[dict], list[dict]]:
                         "order": order,
                     }
 
-                if surface is None and bar is None:
-                    raise ManifestError("plugin has neither a surface nor a bar entry")
+                widget_defs: list = []
+                if manifest.get("widgets") is not None:
+                    sys.path.insert(0, str(Path(__file__).resolve().parent))
+                    import widgets as widgets_mod  # validated by the same code as user widgets
+                    try:
+                        widget_defs = widgets_mod.normalize_list(folder, manifest["widgets"], plugin_id)
+                    except widgets_mod.ManifestError as exc:
+                        raise ManifestError(f"widgets: {exc}") from exc
+
+                if surface is None and bar is None and not widget_defs:
+                    raise ManifestError("plugin has no surface, bar or widgets entry")
 
                 seen.add(plugin_id)
                 plugins.append(
@@ -252,6 +262,7 @@ def discover() -> tuple[list[dict], list[dict]]:
                         "defaultEnabled": _bool(manifest.get("defaultEnabled"), False),
                         "surface": surface,
                         "bar": bar,
+                        "widgets": widget_defs,
                     }
                 )
             except (ManifestError, OSError) as exc:

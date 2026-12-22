@@ -49,7 +49,41 @@ Singleton {
     // без фону віджет лежить прямо на шпалерах — кольори ролей контейнера були б нечитні
     readonly property bool plain: bgStyle === "none" || bgStyle === "outline"
 
+    // ===== реєстр: власні віджети (бібліотека / ~/.config/edots/widgets / плагіни) =====
+    // Їхній стан живе в одній мапі widgets.items: { id: { enabled, placement, x, y, scale, locked, shape, opts } }.
+    function isBuiltin(kind) { return kinds.indexOf(kind) >= 0 }
+    function _items() { const v = _g("items"); return (v && typeof v === "object") ? v : ({}) }
+    function itemOf(kind) { return _items()[kind] || ({}) }
+    function _setItem(kind, patch) {
+        const all = Object.assign({}, _items())
+        all[kind] = Object.assign({}, all[kind] || {}, patch)
+        Settings.set("widgets", "items", all)
+    }
+    readonly property var customKinds: WidgetRegistry.ids
+    readonly property var allKinds: kinds.concat(customKinds)
+    // увімкнені власні віджети в порядку реєстру — їх показує пул слотів DesktopWidgetsWindow
+    readonly property var activeCustom: (WidgetRegistry.items || []).filter(function (w) { return enabledOf(w.id) })
+    function nameOf(kind) {
+        if (isBuiltin(kind)) return Lang.t("ui.widgets.name." + kind)
+        const d = WidgetRegistry.byId(kind)
+        return d ? d.name : kind
+    }
+    function optsOf(kind) { const v = itemOf(kind).opts; return (v && typeof v === "object") ? v : ({}) }
+    function setOpt(kind, key, value) {
+        const o = Object.assign({}, optsOf(kind))
+        o[key] = value
+        _setItem(kind, { opts: o })
+    }
+    function resetOpts(kind) { _setItem(kind, { opts: ({}) }) }
+    function setShape(kind, shape) { if (!isBuiltin(kind)) _setItem(kind, { shape: shape }) }
+
     function enabledOf(kind) {
+        if (!isBuiltin(kind)) {
+            const it = itemOf(kind)
+            if (it.enabled !== undefined) return it.enabled === true
+            const d = WidgetRegistry.byId(kind)
+            return !!(d && d.defaultEnabled)
+        }
         if (kind === "clock") return clockEnabled
         if (kind === "weather") return weatherEnabled
         if (kind === "media") return mediaEnabled
@@ -59,16 +93,31 @@ Singleton {
         if (kind === "timer") return timerEnabled
         return false
     }
-    function setEnabled(kind, on) { Settings.set("widgets", kind + "Enabled", !!on) }
-    function lockedOf(kind) { return _g(kind + "Locked") === true }
-    function setLocked(kind, on) { Settings.set("widgets", kind + "Locked", !!on) }
+    function setEnabled(kind, on) {
+        if (!isBuiltin(kind)) {
+            const patch = { enabled: !!on }
+            if (on && itemOf(kind).x === undefined) {          // перший показ: ставимо у вільне місце
+                const d = WidgetRegistry.defaultPos(kind)
+                patch.placement = "free"; patch.x = d[0]; patch.y = d[1]
+            }
+            _setItem(kind, patch)
+            return
+        }
+        Settings.set("widgets", kind + "Enabled", !!on)
+    }
+    function lockedOf(kind) { return isBuiltin(kind) ? _g(kind + "Locked") === true : itemOf(kind).locked === true }
+    function setLocked(kind, on) {
+        if (!isBuiltin(kind)) { _setItem(kind, { locked: !!on }); return }
+        Settings.set("widgets", kind + "Locked", !!on)
+    }
     function toggleLocked(kind) { setLocked(kind, !lockedOf(kind)) }
     function scaleOf(kind) {
-        const v = Number(_g(kind + "Scale"))
+        const v = Number(isBuiltin(kind) ? _g(kind + "Scale") : itemOf(kind).scale)
         return isNaN(v) ? 1 : Math.max(0.5, Math.min(2.5, v))
     }
     function setScale(kind, v) {
         const s = Math.round(Math.max(0.5, Math.min(2.5, Number(v) || 1)) * 100) / 100
+        if (!isBuiltin(kind)) { _setItem(kind, { scale: s }); return }
         const o = {}
         o[kind + "Scale"] = s
         Settings.setMany("widgets", o)
@@ -86,6 +135,11 @@ Singleton {
         timer:    [0.42, 0.78]
     })
     function resetPosition(kind) {
+        if (!isBuiltin(kind)) {
+            const d = WidgetRegistry.defaultPos(kind)
+            _setItem(kind, { placement: "free", x: d[0], y: d[1] })
+            return
+        }
         const o = {}
         const d = _freeDefaults[kind]
         if (d) { o[kind + "Placement"] = "free"; o[kind + "X"] = d[0]; o[kind + "Y"] = d[1] }
@@ -93,11 +147,21 @@ Singleton {
         Settings.setMany("widgets", o)
     }
 
-    function placementOf(kind) { return _g(kind + "Placement") === "free" ? "free" : "auto" }
+    function placementOf(kind) {
+        if (!isBuiltin(kind)) return itemOf(kind).placement === "auto" ? "auto" : "free"
+        return _g(kind + "Placement") === "free" ? "free" : "auto"
+    }
 
-    function fxOf(kind) { const v = Number(_g(kind + "X")); return isNaN(v) ? 0.5 : v }
-    function fyOf(kind) { const v = Number(_g(kind + "Y")); return isNaN(v) ? 0.5 : v }
+    function fxOf(kind) {
+        if (!isBuiltin(kind)) { const x = Number(itemOf(kind).x); return isNaN(x) || itemOf(kind).x === undefined ? WidgetRegistry.defaultPos(kind)[0] : x }
+        const v = Number(_g(kind + "X")); return isNaN(v) ? 0.5 : v
+    }
+    function fyOf(kind) {
+        if (!isBuiltin(kind)) { const y = Number(itemOf(kind).y); return isNaN(y) || itemOf(kind).y === undefined ? WidgetRegistry.defaultPos(kind)[1] : y }
+        const v = Number(_g(kind + "Y")); return isNaN(v) ? 0.5 : v
+    }
     function setFree(kind, fx, fy) {
+        if (!isBuiltin(kind)) { _setItem(kind, { placement: "free", x: fx, y: fy }); return }
         const v = {}
         v[kind + "X"] = fx; v[kind + "Y"] = fy; v[kind + "Placement"] = "free"
         Settings.setMany("widgets", v)
@@ -171,6 +235,11 @@ Singleton {
     // ---------- кольори (за темою + стилем фону) ----------
     function _role(kind) {
         if (colorStyle !== "mixed") return colorStyle
+        if (!isBuiltin(kind)) {                                  // власні віджети: колір за хешем id
+            let h = 0
+            for (let i = 0; i < kind.length; i++) h = (h * 31 + kind.charCodeAt(i)) % 97
+            return ["surface", "secondary", "tertiary", "primary"][h % 4]
+        }
         return kind === "clock" ? "primary" : kind === "weather" ? "tertiary"
              : kind === "media" ? "secondary" : kind === "calendar" ? "secondary"
              : kind === "timer" ? "tertiary" : "surface"
@@ -212,6 +281,10 @@ Singleton {
         return ThemeColors.primary
     }
     function shapeFor(kind) {
+        if (!isBuiltin(kind)) {
+            const sh = itemOf(kind).shape
+            return (typeof sh === "string" && sh.length > 0) ? sh : "rounded"
+        }
         return kind === "clock" ? clockShape : kind === "weather" ? weatherShape
              : kind === "media" ? mediaShape : kind === "resources" ? resourcesShape
              : kind === "calendar" ? calendarShape : kind === "todo" ? todoShape : timerShape

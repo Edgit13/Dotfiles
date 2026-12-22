@@ -1,0 +1,26 @@
+{
+  "id": "toggles",
+  "name": "Quick toggles",
+  "description": "Do-not-disturb, night light and widget editing in one row.",
+  "version": "1.0.0",
+  "author": "Edots",
+  "icon": "toggle_on",
+  "qml": "Widget.qml",
+  "size": {
+    "w": 1.9,
+    "h": 0.6
+  },
+  "defaultEnabled": false,
+  "options": [
+    {
+      "key": "labels",
+      "type": "bool",
+      "label": "Show labels",
+      "default": true
+    }
+  ],
+  "defaultPosition": [
+    0.5,
+    0.92
+  ]
+}

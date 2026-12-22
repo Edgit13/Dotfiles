@@ -1,0 +1,26 @@
+{
+  "id": "moon",
+  "name": "Moon phase",
+  "description": "Today's moon drawn with dots.",
+  "version": "1.0.0",
+  "author": "Edots",
+  "icon": "brightness_3",
+  "qml": "Widget.qml",
+  "size": {
+    "w": 1.0,
+    "h": 1.0
+  },
+  "defaultEnabled": false,
+  "options": [
+    {
+      "key": "south",
+      "type": "bool",
+      "label": "Southern hemisphere",
+      "default": false
+    }
+  ],
+  "defaultPosition": [
+    0.9,
+    0.42
+  ]
+}

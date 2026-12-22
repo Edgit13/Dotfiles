@@ -1,0 +1,32 @@
+{
+  "id": "dot-clock",
+  "name": "Dot clock",
+  "description": "Dot-matrix time with a ring of 60 second dots.",
+  "version": "1.0.0",
+  "author": "Edots",
+  "icon": "schedule",
+  "qml": "Widget.qml",
+  "size": {
+    "w": 1.7,
+    "h": 0.8
+  },
+  "defaultEnabled": false,
+  "options": [
+    {
+      "key": "seconds",
+      "type": "bool",
+      "label": "Show seconds",
+      "default": true
+    },
+    {
+      "key": "format24h",
+      "type": "bool",
+      "label": "24-hour clock",
+      "default": true
+    }
+  ],
+  "defaultPosition": [
+    0.5,
+    0.18
+  ]
+}

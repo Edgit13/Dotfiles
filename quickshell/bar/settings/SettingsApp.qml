@@ -712,6 +712,12 @@ Item {
                         visible: app.currentPageName === "page.apps" && !SettingsSearch.active
                     }
 
+                    // ───────── Widget library (реєстр власних віджетів) ─────────
+                    PageWidgetLibrary {
+                        Layout.fillWidth: true
+                        visible: app.currentPageName === "page.widgets" && !SettingsSearch.active
+                    }
+
                     // ───────── Plugins ─────────
                     PagePlugins {
                         Layout.fillWidth: true

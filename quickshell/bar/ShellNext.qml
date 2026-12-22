@@ -432,6 +432,12 @@ ShellRoot {
         function edit(): void   { if (WidgetsConfig.editing) WidgetsConfig.setEditing(false); else WidgetsConfig.startEdit() }
         function preset(name: string): void { WidgetsConfig.applyPreset(name) }
         function reset(): void  { WidgetsConfig.resetPlacement() }
+        // реєстр власних віджетів (див. widgets/README.md)
+        function reload(): void { WidgetRegistry.reload() }
+        function list(): string { return WidgetRegistry.ids.map(function (id) { return (WidgetsConfig.enabledOf(id) ? "[x] " : "[ ] ") + id }).join("\n") }
+        function enable(id: string): void  { if (WidgetRegistry.byId(id)) WidgetsConfig.setEnabled(id, true) }
+        function disable(id: string): void { if (WidgetRegistry.byId(id)) WidgetsConfig.setEnabled(id, false) }
+        function create(id: string, name: string, template: string): void { WidgetRegistry.create(id, name, template) }
     }
 
     // ігровий оверлей (FPS/CPU/GPU) — на шарі Overlay, видно навіть над повноекранними іграми

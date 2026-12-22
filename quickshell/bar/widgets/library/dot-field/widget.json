@@ -1,0 +1,44 @@
+{
+  "id": "dot-field",
+  "name": "Dot field",
+  "description": "A halftone field that follows your cursor.",
+  "version": "1.0.0",
+  "author": "Edots",
+  "icon": "blur_on",
+  "qml": "Widget.qml",
+  "size": {
+    "w": 1.4,
+    "h": 1.0
+  },
+  "defaultEnabled": false,
+  "options": [
+    {
+      "key": "density",
+      "type": "number",
+      "label": "Density",
+      "min": 0.2,
+      "max": 1.0,
+      "step": 0.05,
+      "default": 0.6
+    },
+    {
+      "key": "cell",
+      "type": "number",
+      "label": "Dot size",
+      "min": 6,
+      "max": 24,
+      "step": 1,
+      "default": 11
+    },
+    {
+      "key": "drift",
+      "type": "bool",
+      "label": "Drift by itself",
+      "default": false
+    }
+  ],
+  "defaultPosition": [
+    0.2,
+    0.3
+  ]
+}

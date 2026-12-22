@@ -1,0 +1,39 @@
+{
+  "id": "note",
+  "name": "Sticky note",
+  "description": "A note on the desktop. Edit the text in Settings -> Widgets.",
+  "version": "1.0.0",
+  "author": "Edots",
+  "icon": "sticky_note_2",
+  "qml": "Widget.qml",
+  "size": {
+    "w": 1.4,
+    "h": 1.0
+  },
+  "defaultEnabled": false,
+  "options": [
+    {
+      "key": "title",
+      "type": "text",
+      "label": "Title",
+      "default": "Note"
+    },
+    {
+      "key": "text",
+      "type": "text",
+      "label": "Text",
+      "default": "Edit me in Settings -> Widgets",
+      "multiline": true
+    },
+    {
+      "key": "big",
+      "type": "bool",
+      "label": "Large text",
+      "default": false
+    }
+  ],
+  "defaultPosition": [
+    0.75,
+    0.6
+  ]
+}

@@ -24,7 +24,7 @@ Item {
                           label: locked ? Lang.t("ui.widgets.menu.unlock") : Lang.t("ui.widgets.menu.lock") },
         { id: "size",     glyph: "restart_alt",         label: Lang.t("ui.widgets.menu.resetSize") },
         { id: "position", glyph: "center_focus_strong", label: Lang.t("ui.widgets.menu.resetPosition") },
-        { id: "hide",     glyph: "visibility_off",      label: Lang.tn("ui.widgets.menu.hide", Lang.t("ui.widgets.name." + kind)) },
+        { id: "hide",     glyph: "visibility_off",      label: Lang.tn("ui.widgets.menu.hide", WidgetsConfig.nameOf(kind)) },
         { id: "settings", glyph: "settings",            label: Lang.t("ui.widgets.menu.settings") }
     ]
 
@@ -67,7 +67,7 @@ Item {
                 }
                 ThemedText {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: Lang.t("ui.widgets.name." + menu.kind)
+                    text: WidgetsConfig.nameOf(menu.kind)
                     style: Theme.type.labelLarge
                     color: ThemeColors.fgSurface
                 }

@@ -1,0 +1,36 @@
+{
+  "id": "year-dots",
+  "name": "Year in dots",
+  "description": "Every day of the year as a dot: past days lit, today highlighted.",
+  "version": "1.0.0",
+  "author": "Edots",
+  "icon": "calendar_view_month",
+  "qml": "Widget.qml",
+  "size": {
+    "w": 2.0,
+    "h": 1.0
+  },
+  "defaultEnabled": false,
+  "options": [
+    {
+      "key": "weekStart",
+      "type": "choice",
+      "label": "Week starts on",
+      "options": [
+        "mon",
+        "sun"
+      ],
+      "default": "mon"
+    },
+    {
+      "key": "title",
+      "type": "bool",
+      "label": "Show year and percent",
+      "default": true
+    }
+  ],
+  "defaultPosition": [
+    0.5,
+    0.82
+  ]
+}

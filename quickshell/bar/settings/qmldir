@@ -14,3 +14,4 @@ PageApps 1.0 PageApps.qml
 PagePlugins 1.0 PagePlugins.qml
 PageSettings 1.0 PageSettings.qml
 PageWallpapers 1.0 PageWallpapers.qml
+PageWidgetLibrary 1.0 PageWidgetLibrary.qml

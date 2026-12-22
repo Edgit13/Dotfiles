@@ -1,0 +1,26 @@
+{
+  "id": "battery",
+  "name": "Battery ring",
+  "description": "Battery level as a ring of dots.",
+  "version": "1.0.0",
+  "author": "Edots",
+  "icon": "battery_full",
+  "qml": "Widget.qml",
+  "size": {
+    "w": 1.0,
+    "h": 1.0
+  },
+  "defaultEnabled": false,
+  "options": [
+    {
+      "key": "showState",
+      "type": "bool",
+      "label": "Show charging state",
+      "default": true
+    }
+  ],
+  "defaultPosition": [
+    0.9,
+    0.5
+  ]
+}

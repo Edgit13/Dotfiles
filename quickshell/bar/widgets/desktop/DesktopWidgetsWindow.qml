@@ -31,6 +31,22 @@ PanelWindow {
         Region { item: calendarSlot.visible ? calendarSlot : null }
         Region { item: todoSlot.visible ? todoSlot : null }
         Region { item: timerSlot.visible ? timerSlot : null }
+        Region { item: dyn0.visible ? dyn0 : null }
+        Region { item: dyn1.visible ? dyn1 : null }
+        Region { item: dyn2.visible ? dyn2 : null }
+        Region { item: dyn3.visible ? dyn3 : null }
+        Region { item: dyn4.visible ? dyn4 : null }
+        Region { item: dyn5.visible ? dyn5 : null }
+        Region { item: dyn6.visible ? dyn6 : null }
+        Region { item: dyn7.visible ? dyn7 : null }
+        Region { item: dyn8.visible ? dyn8 : null }
+        Region { item: dyn9.visible ? dyn9 : null }
+        Region { item: dyn10.visible ? dyn10 : null }
+        Region { item: dyn11.visible ? dyn11 : null }
+        Region { item: dyn12.visible ? dyn12 : null }
+        Region { item: dyn13.visible ? dyn13 : null }
+        Region { item: dyn14.visible ? dyn14 : null }
+        Region { item: dyn15.visible ? dyn15 : null }
         Region { item: toolbar.visible ? toolbar : null }
         Region { item: menuCatcher.visible ? menuCatcher : null }
         Region { item: menu.visible ? menu : null }
@@ -131,6 +147,329 @@ PanelWindow {
         opacity: free ? WidgetsConfig.opacity : 1
         onMenuRequested: (kind, x, y) => menu.openAt(kind, x, y)
         TimerWidget { anchors.fill: parent; unit: timerSlot.contentUnit }
+    }
+
+    // ---- пул власних віджетів (реєстр: бібліотека, ~/.config/edots/widgets, плагіни) ----
+    // Слот N показує N-й увімкнений віджет. Щоб збільшити пул, скопіюйте блок і рядок Region у mask.
+    WidgetSlot {
+        id: dyn0
+        readonly property var def: WidgetsConfig.activeCustom[0] || null
+        kind: def ? def.id : "-dyn0"
+        layoutHost: cluster; freeHost: freeLayer; unit: win.unit
+        wFactor: def ? def.w : 1
+        hFactor: def ? def.h : 1
+        visible: !!def
+        opacity: free ? WidgetsConfig.opacity : 1
+        onMenuRequested: (kind, x, y) => menu.openAt(kind, x, y)
+        Loader {
+            anchors.fill: parent
+            active: dyn0.visible
+            source: dyn0.def ? "file://" + encodeURI(dyn0.def.qml) : ""
+            onLoaded: {
+                if (item.widgetId !== undefined) item.widgetId = Qt.binding(function () { return dyn0.def ? dyn0.def.id : "" })
+                if (item.unit !== undefined) item.unit = Qt.binding(function () { return dyn0.contentUnit })
+            }
+        }
+    }
+    WidgetSlot {
+        id: dyn1
+        readonly property var def: WidgetsConfig.activeCustom[1] || null
+        kind: def ? def.id : "-dyn1"
+        layoutHost: cluster; freeHost: freeLayer; unit: win.unit
+        wFactor: def ? def.w : 1
+        hFactor: def ? def.h : 1
+        visible: !!def
+        opacity: free ? WidgetsConfig.opacity : 1
+        onMenuRequested: (kind, x, y) => menu.openAt(kind, x, y)
+        Loader {
+            anchors.fill: parent
+            active: dyn1.visible
+            source: dyn1.def ? "file://" + encodeURI(dyn1.def.qml) : ""
+            onLoaded: {
+                if (item.widgetId !== undefined) item.widgetId = Qt.binding(function () { return dyn1.def ? dyn1.def.id : "" })
+                if (item.unit !== undefined) item.unit = Qt.binding(function () { return dyn1.contentUnit })
+            }
+        }
+    }
+    WidgetSlot {
+        id: dyn2
+        readonly property var def: WidgetsConfig.activeCustom[2] || null
+        kind: def ? def.id : "-dyn2"
+        layoutHost: cluster; freeHost: freeLayer; unit: win.unit
+        wFactor: def ? def.w : 1
+        hFactor: def ? def.h : 1
+        visible: !!def
+        opacity: free ? WidgetsConfig.opacity : 1
+        onMenuRequested: (kind, x, y) => menu.openAt(kind, x, y)
+        Loader {
+            anchors.fill: parent
+            active: dyn2.visible
+            source: dyn2.def ? "file://" + encodeURI(dyn2.def.qml) : ""
+            onLoaded: {
+                if (item.widgetId !== undefined) item.widgetId = Qt.binding(function () { return dyn2.def ? dyn2.def.id : "" })
+                if (item.unit !== undefined) item.unit = Qt.binding(function () { return dyn2.contentUnit })
+            }
+        }
+    }
+    WidgetSlot {
+        id: dyn3
+        readonly property var def: WidgetsConfig.activeCustom[3] || null
+        kind: def ? def.id : "-dyn3"
+        layoutHost: cluster; freeHost: freeLayer; unit: win.unit
+        wFactor: def ? def.w : 1
+        hFactor: def ? def.h : 1
+        visible: !!def
+        opacity: free ? WidgetsConfig.opacity : 1
+        onMenuRequested: (kind, x, y) => menu.openAt(kind, x, y)
+        Loader {
+            anchors.fill: parent
+            active: dyn3.visible
+            source: dyn3.def ? "file://" + encodeURI(dyn3.def.qml) : ""
+            onLoaded: {
+                if (item.widgetId !== undefined) item.widgetId = Qt.binding(function () { return dyn3.def ? dyn3.def.id : "" })
+                if (item.unit !== undefined) item.unit = Qt.binding(function () { return dyn3.contentUnit })
+            }
+        }
+    }
+    WidgetSlot {
+        id: dyn4
+        readonly property var def: WidgetsConfig.activeCustom[4] || null
+        kind: def ? def.id : "-dyn4"
+        layoutHost: cluster; freeHost: freeLayer; unit: win.unit
+        wFactor: def ? def.w : 1
+        hFactor: def ? def.h : 1
+        visible: !!def
+        opacity: free ? WidgetsConfig.opacity : 1
+        onMenuRequested: (kind, x, y) => menu.openAt(kind, x, y)
+        Loader {
+            anchors.fill: parent
+            active: dyn4.visible
+            source: dyn4.def ? "file://" + encodeURI(dyn4.def.qml) : ""
+            onLoaded: {
+                if (item.widgetId !== undefined) item.widgetId = Qt.binding(function () { return dyn4.def ? dyn4.def.id : "" })
+                if (item.unit !== undefined) item.unit = Qt.binding(function () { return dyn4.contentUnit })
+            }
+        }
+    }
+    WidgetSlot {
+        id: dyn5
+        readonly property var def: WidgetsConfig.activeCustom[5] || null
+        kind: def ? def.id : "-dyn5"
+        layoutHost: cluster; freeHost: freeLayer; unit: win.unit
+        wFactor: def ? def.w : 1
+        hFactor: def ? def.h : 1
+        visible: !!def
+        opacity: free ? WidgetsConfig.opacity : 1
+        onMenuRequested: (kind, x, y) => menu.openAt(kind, x, y)
+        Loader {
+            anchors.fill: parent
+            active: dyn5.visible
+            source: dyn5.def ? "file://" + encodeURI(dyn5.def.qml) : ""
+            onLoaded: {
+                if (item.widgetId !== undefined) item.widgetId = Qt.binding(function () { return dyn5.def ? dyn5.def.id : "" })
+                if (item.unit !== undefined) item.unit = Qt.binding(function () { return dyn5.contentUnit })
+            }
+        }
+    }
+    WidgetSlot {
+        id: dyn6
+        readonly property var def: WidgetsConfig.activeCustom[6] || null
+        kind: def ? def.id : "-dyn6"
+        layoutHost: cluster; freeHost: freeLayer; unit: win.unit
+        wFactor: def ? def.w : 1
+        hFactor: def ? def.h : 1
+        visible: !!def
+        opacity: free ? WidgetsConfig.opacity : 1
+        onMenuRequested: (kind, x, y) => menu.openAt(kind, x, y)
+        Loader {
+            anchors.fill: parent
+            active: dyn6.visible
+            source: dyn6.def ? "file://" + encodeURI(dyn6.def.qml) : ""
+            onLoaded: {
+                if (item.widgetId !== undefined) item.widgetId = Qt.binding(function () { return dyn6.def ? dyn6.def.id : "" })
+                if (item.unit !== undefined) item.unit = Qt.binding(function () { return dyn6.contentUnit })
+            }
+        }
+    }
+    WidgetSlot {
+        id: dyn7
+        readonly property var def: WidgetsConfig.activeCustom[7] || null
+        kind: def ? def.id : "-dyn7"
+        layoutHost: cluster; freeHost: freeLayer; unit: win.unit
+        wFactor: def ? def.w : 1
+        hFactor: def ? def.h : 1
+        visible: !!def
+        opacity: free ? WidgetsConfig.opacity : 1
+        onMenuRequested: (kind, x, y) => menu.openAt(kind, x, y)
+        Loader {
+            anchors.fill: parent
+            active: dyn7.visible
+            source: dyn7.def ? "file://" + encodeURI(dyn7.def.qml) : ""
+            onLoaded: {
+                if (item.widgetId !== undefined) item.widgetId = Qt.binding(function () { return dyn7.def ? dyn7.def.id : "" })
+                if (item.unit !== undefined) item.unit = Qt.binding(function () { return dyn7.contentUnit })
+            }
+        }
+    }
+    WidgetSlot {
+        id: dyn8
+        readonly property var def: WidgetsConfig.activeCustom[8] || null
+        kind: def ? def.id : "-dyn8"
+        layoutHost: cluster; freeHost: freeLayer; unit: win.unit
+        wFactor: def ? def.w : 1
+        hFactor: def ? def.h : 1
+        visible: !!def
+        opacity: free ? WidgetsConfig.opacity : 1
+        onMenuRequested: (kind, x, y) => menu.openAt(kind, x, y)
+        Loader {
+            anchors.fill: parent
+            active: dyn8.visible
+            source: dyn8.def ? "file://" + encodeURI(dyn8.def.qml) : ""
+            onLoaded: {
+                if (item.widgetId !== undefined) item.widgetId = Qt.binding(function () { return dyn8.def ? dyn8.def.id : "" })
+                if (item.unit !== undefined) item.unit = Qt.binding(function () { return dyn8.contentUnit })
+            }
+        }
+    }
+    WidgetSlot {
+        id: dyn9
+        readonly property var def: WidgetsConfig.activeCustom[9] || null
+        kind: def ? def.id : "-dyn9"
+        layoutHost: cluster; freeHost: freeLayer; unit: win.unit
+        wFactor: def ? def.w : 1
+        hFactor: def ? def.h : 1
+        visible: !!def
+        opacity: free ? WidgetsConfig.opacity : 1
+        onMenuRequested: (kind, x, y) => menu.openAt(kind, x, y)
+        Loader {
+            anchors.fill: parent
+            active: dyn9.visible
+            source: dyn9.def ? "file://" + encodeURI(dyn9.def.qml) : ""
+            onLoaded: {
+                if (item.widgetId !== undefined) item.widgetId = Qt.binding(function () { return dyn9.def ? dyn9.def.id : "" })
+                if (item.unit !== undefined) item.unit = Qt.binding(function () { return dyn9.contentUnit })
+            }
+        }
+    }
+    WidgetSlot {
+        id: dyn10
+        readonly property var def: WidgetsConfig.activeCustom[10] || null
+        kind: def ? def.id : "-dyn10"
+        layoutHost: cluster; freeHost: freeLayer; unit: win.unit
+        wFactor: def ? def.w : 1
+        hFactor: def ? def.h : 1
+        visible: !!def
+        opacity: free ? WidgetsConfig.opacity : 1
+        onMenuRequested: (kind, x, y) => menu.openAt(kind, x, y)
+        Loader {
+            anchors.fill: parent
+            active: dyn10.visible
+            source: dyn10.def ? "file://" + encodeURI(dyn10.def.qml) : ""
+            onLoaded: {
+                if (item.widgetId !== undefined) item.widgetId = Qt.binding(function () { return dyn10.def ? dyn10.def.id : "" })
+                if (item.unit !== undefined) item.unit = Qt.binding(function () { return dyn10.contentUnit })
+            }
+        }
+    }
+    WidgetSlot {
+        id: dyn11
+        readonly property var def: WidgetsConfig.activeCustom[11] || null
+        kind: def ? def.id : "-dyn11"
+        layoutHost: cluster; freeHost: freeLayer; unit: win.unit
+        wFactor: def ? def.w : 1
+        hFactor: def ? def.h : 1
+        visible: !!def
+        opacity: free ? WidgetsConfig.opacity : 1
+        onMenuRequested: (kind, x, y) => menu.openAt(kind, x, y)
+        Loader {
+            anchors.fill: parent
+            active: dyn11.visible
+            source: dyn11.def ? "file://" + encodeURI(dyn11.def.qml) : ""
+            onLoaded: {
+                if (item.widgetId !== undefined) item.widgetId = Qt.binding(function () { return dyn11.def ? dyn11.def.id : "" })
+                if (item.unit !== undefined) item.unit = Qt.binding(function () { return dyn11.contentUnit })
+            }
+        }
+    }
+    WidgetSlot {
+        id: dyn12
+        readonly property var def: WidgetsConfig.activeCustom[12] || null
+        kind: def ? def.id : "-dyn12"
+        layoutHost: cluster; freeHost: freeLayer; unit: win.unit
+        wFactor: def ? def.w : 1
+        hFactor: def ? def.h : 1
+        visible: !!def
+        opacity: free ? WidgetsConfig.opacity : 1
+        onMenuRequested: (kind, x, y) => menu.openAt(kind, x, y)
+        Loader {
+            anchors.fill: parent
+            active: dyn12.visible
+            source: dyn12.def ? "file://" + encodeURI(dyn12.def.qml) : ""
+            onLoaded: {
+                if (item.widgetId !== undefined) item.widgetId = Qt.binding(function () { return dyn12.def ? dyn12.def.id : "" })
+                if (item.unit !== undefined) item.unit = Qt.binding(function () { return dyn12.contentUnit })
+            }
+        }
+    }
+    WidgetSlot {
+        id: dyn13
+        readonly property var def: WidgetsConfig.activeCustom[13] || null
+        kind: def ? def.id : "-dyn13"
+        layoutHost: cluster; freeHost: freeLayer; unit: win.unit
+        wFactor: def ? def.w : 1
+        hFactor: def ? def.h : 1
+        visible: !!def
+        opacity: free ? WidgetsConfig.opacity : 1
+        onMenuRequested: (kind, x, y) => menu.openAt(kind, x, y)
+        Loader {
+            anchors.fill: parent
+            active: dyn13.visible
+            source: dyn13.def ? "file://" + encodeURI(dyn13.def.qml) : ""
+            onLoaded: {
+                if (item.widgetId !== undefined) item.widgetId = Qt.binding(function () { return dyn13.def ? dyn13.def.id : "" })
+                if (item.unit !== undefined) item.unit = Qt.binding(function () { return dyn13.contentUnit })
+            }
+        }
+    }
+    WidgetSlot {
+        id: dyn14
+        readonly property var def: WidgetsConfig.activeCustom[14] || null
+        kind: def ? def.id : "-dyn14"
+        layoutHost: cluster; freeHost: freeLayer; unit: win.unit
+        wFactor: def ? def.w : 1
+        hFactor: def ? def.h : 1
+        visible: !!def
+        opacity: free ? WidgetsConfig.opacity : 1
+        onMenuRequested: (kind, x, y) => menu.openAt(kind, x, y)
+        Loader {
+            anchors.fill: parent
+            active: dyn14.visible
+            source: dyn14.def ? "file://" + encodeURI(dyn14.def.qml) : ""
+            onLoaded: {
+                if (item.widgetId !== undefined) item.widgetId = Qt.binding(function () { return dyn14.def ? dyn14.def.id : "" })
+                if (item.unit !== undefined) item.unit = Qt.binding(function () { return dyn14.contentUnit })
+            }
+        }
+    }
+    WidgetSlot {
+        id: dyn15
+        readonly property var def: WidgetsConfig.activeCustom[15] || null
+        kind: def ? def.id : "-dyn15"
+        layoutHost: cluster; freeHost: freeLayer; unit: win.unit
+        wFactor: def ? def.w : 1
+        hFactor: def ? def.h : 1
+        visible: !!def
+        opacity: free ? WidgetsConfig.opacity : 1
+        onMenuRequested: (kind, x, y) => menu.openAt(kind, x, y)
+        Loader {
+            anchors.fill: parent
+            active: dyn15.visible
+            source: dyn15.def ? "file://" + encodeURI(dyn15.def.qml) : ""
+            onLoaded: {
+                if (item.widgetId !== undefined) item.widgetId = Qt.binding(function () { return dyn15.def ? dyn15.def.id : "" })
+                if (item.unit !== undefined) item.unit = Qt.binding(function () { return dyn15.contentUnit })
+            }
+        }
     }
 
     // клік повз меню закриває його (лише поки меню відкрите — решта часу шпалери вільні)

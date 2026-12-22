@@ -1,0 +1,29 @@
+{
+  "id": "system-dots",
+  "name": "System dots",
+  "description": "CPU, memory and disk load as rows of dots.",
+  "version": "1.0.0",
+  "author": "Edots",
+  "icon": "memory",
+  "qml": "Widget.qml",
+  "size": {
+    "w": 1.5,
+    "h": 1.0
+  },
+  "defaultEnabled": false,
+  "options": [
+    {
+      "key": "dots",
+      "type": "number",
+      "label": "Dots per row",
+      "min": 8,
+      "max": 24,
+      "step": 1,
+      "default": 14
+    }
+  ],
+  "defaultPosition": [
+    0.12,
+    0.62
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "countdown",
+  "name": "Countdown",
+  "description": "Days left until a date.",
+  "version": "1.0.0",
+  "author": "Edots",
+  "icon": "hourglass_top",
+  "qml": "Widget.qml",
+  "size": {
+    "w": 1.2,
+    "h": 1.0
+  },
+  "defaultEnabled": false,
+  "options": [
+    {
+      "key": "label",
+      "type": "text",
+      "label": "Label",
+      "default": "New Year"
+    },
+    {
+      "key": "date",
+      "type": "text",
+      "label": "Date (YYYY-MM-DD)",
+      "default": "2027-01-01"
+    }
+  ],
+  "defaultPosition": [
+    0.88,
+    0.3
+  ]
+}
