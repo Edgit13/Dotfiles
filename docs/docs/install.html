@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install — Edots</title>
+<meta name="description" content="Requirements and installation steps for Edots on Arch-based distributions, with NixOS notes.">
+<link rel="canonical" href="https://ekhub.pp.ua/install.html">
+<meta name="theme-color" content="#0d0d0f">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Edots">
+<meta property="og:title" content="Install — Edots">
+<meta property="og:description" content="Requirements and installation steps for Edots on Arch-based distributions, with NixOS notes.">
+<meta property="og:url" content="https://ekhub.pp.ua/install.html">
+<meta property="og:image" content="https://ekhub.pp.ua/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Install — Edots">
+<meta name="twitter:description" content="Requirements and installation steps for Edots on Arch-based distributions, with NixOS notes.">
+<meta name="twitter:image" content="https://ekhub.pp.ua/assets/img/og.png">
+<link rel="icon" href="assets/img/icon.png">
+<script src="assets/prefs.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="assets/img/logo.svg" alt=""><span>Edots<span class="brand-dot">.</span></span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">≡</button>
+    <nav class="nav" id="site-nav">
+      <a href="index.html#products">Products</a>
+      <a href="index.html#apps">Apps</a>
+      <a href="index.html#design">Design</a>
+      <a href="index.html#palette">Palette</a>
+      <a href="install.html" aria-current="page">Install</a>
+      <a href="themes.html">Themes</a>
+      <a href="keybinds.html">Keybinds</a>
+      <a class="nav-github" href="https://github.com/Edgit13/Dotfiles">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <div class="hero wrap" style="padding-bottom:24px">
+    <span class="eyebrow"><span class="dot"></span> Install</span>
+    <h1 style="font-size:clamp(38px,6vw,64px)">Get it running</h1>
+    <p class="lede">Edots targets <strong>Arch-based distributions</strong> with MangoWM and Quickshell.
+      The installer also has a generic path for Debian, Fedora, openSUSE and Gentoo, and a
+      NixOS bootstrap — anything missing from those repos is listed instead of aborting.</p>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <h2>Requirements</h2>
+      <div class="prose">
+        <ul>
+          <li><strong>Minimum:</strong> x86_64 with 2 cores, <strong>4 GB RAM</strong> and
+              <strong>30 GB free disk</strong>. 2 GB works only with swap/zram and heavy swapping —
+              <code>yay</code> (Go) and <code>matugen</code> (Rust) are built from source, and the
+              installer caps build jobs below 4 GB.</li>
+          <li><strong>Hardware-aware:</strong> the installer reads the CPU, GPU, RAM, disk and
+              form factor first. Microcode, Mesa + Vulkan and VA-API drivers, laptop firmware
+              (<code>sof-firmware</code>, <code>alsa-ucm-conf</code>, <code>thermald</code>),
+              VM guest tools and NVIDIA are added only when the machine has them. The same profile
+              drives zram, swappiness, the I/O scheduler, TRIM and power tuning.
+              <code>./install.sh --hardware</code> shows it and exits.</li>
+          <li><strong>Quickshell</strong> with Io, Wayland, Services, Networking, UPower, Pipewire and Mpris.</li>
+          <li><strong>MangoWM</strong> (<code>mangowm-git</code>) — the shell talks to its JSON <code>mmsg</code> IPC.</li>
+          <li><strong>Fonts:</strong> JetBrainsMono Nerd Font, Material Symbols Rounded, Google Sans Flex.
+              SF Pro Display and SF Mono are optional and proprietary.</li>
+          <li><strong>Tools:</strong> matugen, awww, cliphist, brightnessctl, nmcli, rfkill, playerctl,
+              grim, tesseract, python3, python-pillow, jq.</li>
+          <li><strong>Lock screen:</strong> gcc and PAM headers — <code>install.sh</code> builds <code>pam-auth</code>.</li>
+          <li><strong>Face ID:</strong> a webcam. Setup keeps OpenCV in a private venv and downloads
+              two ONNX models (~38 MB); the system Python is untouched.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Install</h2>
+      <div class="prose">
+        <pre><code>git clone https://github.com/Edgit13/Dotfiles ~/Dotfiles
+cd ~/Dotfiles
+./install.sh</code></pre>
+        <p>Or straight from the repository:</p>
+        <pre><code>curl -fsSL https://raw.githubusercontent.com/Edgit13/Dotfiles/master/install.sh | bash</code></pre>
+
+        <h3>Flags</h3>
+        <table>
+          <tr><th>Flag</th><th>What it does</th></tr>
+          <tr><td><code>--auto</code></td><td>No questions. Aliases: <code>--quickstart</code>, <code>--yes</code>.</td></tr>
+          <tr><td><code>--minimal</code></td><td>Skip optional apps (vlc, nautilus, dolphin, firefox, flatpak, …).</td></tr>
+          <tr><td><code>--no-deps</code></td><td>Skip packages and only deploy configs plus the finishing steps.</td></tr>
+          <tr><td><code>--dry-run</code></td><td>Print the plan and change nothing. Not available for the NixOS path.</td></tr>
+          <tr><td><code>--restore</code></td><td>Remove the symlinks and restore the latest <code>~/.config-backup-*</code>.</td></tr>
+          <tr><td><code>--hardware [--json]</code></td><td>Print CPU, GPU, memory, disk, tier and tuning, then exit. <code>--json</code> emits schema 2.</td></tr>
+          <tr><td><code>--nvidia=open|proprietary|none</code></td><td>NVIDIA driver. Default in <code>--auto</code>: <code>open</code> (Turing or newer); <code>--no-nvidia</code> is a shortcut for <code>none</code>.</td></tr>
+          <tr><td><code>--no-tweaks</code></td><td>Skip zram, sysctl, I/O scheduler, TRIM, power-profiles-daemon and Bluetooth tuning.</td></tr>
+          <tr><td><code>--with=a,b</code>, <code>--without=a,b</code></td><td>Enable or disable optional groups: files, browsers, media, terminals, shell, gaming, flatpak, bluetooth, ocr, ai.</td></tr>
+          <tr><td><code>--disk=</code>, <code>--user=</code>, <code>--password=</code></td><td>NixOS auto-installer only.</td></tr>
+        </table>
+
+        <h3>What the installer does</h3>
+        <ol>
+          <li>Profiles the machine (CPU, GPU, RAM, disk, laptop/VM/UEFI), prints the plan, warns when
+              below the minimums and picks build jobs from available memory.</li>
+          <li>Clones the repo and <code>Rice-Wallpapers</code> into <code>~/Pictures/Wallpapers</code>.</li>
+          <li>Installs packages from pacman and the AUR, bootstrapping <code>yay</code> when needed —
+              including the hardware packages the profile selected.</li>
+          <li>Installs Google Sans Flex.</li>
+          <li>Runs <code>./sync.sh install</code> — symlinks configs into <code>~/.config</code>, installs the <code>edots</code> command, and runs
+              <code>edots config generate</code> to create the bar settings from this machine's profile.</li>
+          <li>Applies tuning: zram when RAM is tight, swappiness, I/O scheduler per disk type, TRIM,
+              power profiles, Bluetooth only with an adapter, and NVIDIA Wayland options when relevant.</li>
+          <li>Sets <strong>fish</strong> as the login shell (<code>chsh</code>, adding it to <code>/etc/shells</code> when needed).</li>
+          <li>Registers and starts the <code>swayidle</code> user service.</li>
+          <li>Builds <code>lockscreen/pam-auth</code>.</li>
+          <li>Generates the first palette from the first wallpaper.</li>
+          <li>Builds the wallpaper colour index (needs python-pillow).</li>
+          <li>Links the Firefox chrome files into the profile Firefox actually launches.</li>
+        </ol>
+        <p>Every run writes a transcript to <code>~/.local/state/edots/install-&lt;timestamp&gt;.log</code>
+          and JSON files: <code>install-report.json</code> (mode, packages, failures, tweaks),
+          <code>hardware.json</code> (CPU/GPU/RAM/disk, UI tier, local-model fit) and
+          <code>config-profile.json</code> (which config values were generated and why).</p>
+      </div>
+
+      <div class="note">
+        <strong>After installing:</strong> log out and back in so fish, swayidle and systemd pick up
+        the environment, then run <code>passwd</code> if this is a fresh account —
+        the lock screen needs a real password.
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Start and check</h2>
+      <div class="prose">
+        <pre><code>edots reload          # restart the bar
+edots doctor          # packages, fonts, symlinks, services, palette
+edots hardware        # CPU, GPU, memory, disk and tuning (--json)
+edots config          # generated config profile and missing files
+edots config explain  # why each hardware-derived value was chosen
+edots settings        # open Settings (Super+A)</code></pre>
+        <p><code>edots doctor</code> verifies packages, fonts, config symlinks, the running bar,
+          systemd services, the palette and the Firefox chrome. Both it and
+          <code>edots hardware</code> have a JSON mode for scripts and for the bar assistant.</p>
+        <p>Wallpaper colours need an index. The installer runs it once; later use
+          <strong>Settings → Wallpapers → Analyze wallpapers</strong>. It writes
+          <code>~/.cache/quickshell/wallpaper-colors.json</code> and never touches your images.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Update</h2>
+      <div class="prose">
+        <pre><code>cd ~/Dotfiles
+git pull
+./install.sh --no-deps      # re-deploy symlinks and finishing steps
+edots reload</code></pre>
+        <p>The update centre in the bar checks pacman, AUR and Flatpak and never installs anything
+          on its own. Use <code>edots updates</code> to open it.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Products</h2>
+      <div class="prose">
+        <p>Edots ships as four products: the desktop, the wallpapers, the toolbox (<code>upkg</code>
+          and <code>utimer</code>) and the plugin SDK. <code>edots pkg</code> installs, verifies,
+          updates and removes them from one catalog — with the same care as the installer.</p>
+        <pre><code>edots pkg list                 # ● installed  ◐ broken  ○ not installed
+edots pkg info nook-toolbox    # version, licence, requirements, status
+edots pkg install nook-toolbox
+edots pkg verify --json        # stable state for scripts
+edots pkg update               # only what is already installed
+edots pkg remove nook-toolbox  # symlinks unlinked, copies moved to state</code></pre>
+        <table>
+          <tr><th>Product</th><th>Install</th><th>Licence</th></tr>
+          <tr><td>Edots Desktop</td><td><code>sync.sh install</code></td><td>MIT</td></tr>
+          <tr><td>Nook Wallpapers</td><td>git clone into <code>~/Pictures/Wallpapers</code></td><td>CC BY 4.0</td></tr>
+          <tr><td>Nook Toolbox</td><td>symlinks in <code>~/.local/bin</code></td><td>MIT</td></tr>
+          <tr><td>Edots Plugins</td><td>copy of the bundled examples</td><td>MIT</td></tr>
+        </table>
+        <p>Every action is idempotent and reversible. <code>--dry-run</code> prints the plan,
+          <code>--json</code> emits machine-readable state, and replaced user files are moved to
+          <code>~/.local/state/edots/</code> before anything is written. State lives in
+          <code>~/.local/state/edots/products.json</code>; the catalog is
+          <code>edots/products.json</code> in the repository.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Apps</h2>
+      <div class="prose">
+        <p>Three native companions live in their own repositories and install with their own script.
+          All three are Rust + egui and read the shell theme, so they match the desktop without a
+          restart. Edots Player is also listed in <a href="products/edots-installer.html">Edots
+          Installer</a>, which clones, builds and removes it for you. <a href="products/edots-picker.html">Edots
+          Picker</a> is different: it ships with the desktop itself, so <code>./sync.sh install</code>
+          links its QML, portal helper and app entry.</p>
+        <table>
+          <tr><th>App</th><th>What it does</th><th>Install</th></tr>
+          <tr><td><a href="products/edots-installer.html">Edots Installer</a></td>
+              <td>pacman, AUR, Flatpak and the Edots products in one window</td>
+              <td><code>./install.sh</code></td></tr>
+          <tr><td><a href="products/edots-fm.html">Edots Files</a></td>
+              <td>File manager with tabs, thumbnails and a live palette</td>
+              <td><code>./install.sh</code></td></tr>
+          <tr><td><a href="products/edots-player.html">Edots Player</a></td>
+              <td>Music library, cover art and MPRIS playback with a live palette</td>
+              <td><code>./install.sh</code></td></tr>
+          <tr><td><a href="products/edots-picker.html">Edots Picker</a></td>
+              <td>Open files and folders or pick a screen in the shell palette</td>
+              <td><code>./sync.sh install</code></td></tr>
+        </table>
+        <p>Each app adds a desktop entry and an icon, so it appears in the launcher after the
+          next application scan. The three companions work standalone, without the Edots session;
+          Edots Picker runs with the Edots shell.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>NixOS</h2>
+      <div class="prose">
+        <p>The <code>nix/</code> folder has modules for NixOS plus home-manager, including the
+          MangoWM flake, Quickshell and the capture stack. See
+          <a href="https://github.com/Edgit13/Dotfiles/blob/master/nix/README.md">nix/README.md</a>.
+          <code>install.sh</code> validates the flake and prints the integration steps.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="index.html"><img src="assets/img/logo.svg" alt=""><span>Edots<span class="brand-dot">.</span></span></a>
+        <p>A Wayland desktop by Nook. One Quickshell process, three design languages, and a
+           palette that starts with your wallpaper.</p>
+      </div>
+      <div class="foot-col">
+        <h4>Products</h4>
+        <a href="products/edots-desktop.html">Edots Desktop</a>
+        <a href="products/nook-wallpapers.html">Nook Wallpapers</a>
+        <a href="products/nook-toolbox.html">Nook Toolbox</a>
+        <a href="products/edots-plugins.html">Edots Plugins</a>
+      </div>
+      <div class="foot-col">
+        <h4>Apps</h4>
+        <a href="products/edots-installer.html">Edots Installer</a>
+        <a href="products/edots-fm.html">Edots Files</a>
+        <a href="products/edots-player.html">Edots Player</a>
+        <a href="products/edots-picker.html">Edots Picker</a>
+      </div>
+      <div class="foot-col">
+        <h4>Docs</h4>
+        <a href="install.html">Install</a>
+        <a href="themes.html">Themes</a>
+        <a href="keybinds.html">Keybinds</a>
+        <a href="plugins.html">Plugins</a>
+      </div>
+      <div class="foot-col">
+        <h4>Elsewhere</h4>
+        <a href="https://github.com/Edgit13/Dotfiles">GitHub</a>
+        <a href="https://github.com/Edgit13/Dotfiles/blob/master/CHANGELOG.md">Changelog</a>
+        <a href="https://quickshell.org">Quickshell</a>
+        <a href="https://github.com/Edgit13/Rice-Wallpapers">Wallpapers</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Nook · MIT code · CC BY 4.0 wallpapers</span>
+      <span>Built with MangoWM + Quickshell</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/app.js" defer></script>
+
+</body>
+</html>
