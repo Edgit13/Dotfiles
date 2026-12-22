@@ -221,8 +221,16 @@ Singleton {
         return (s && s.fields) ? (s.fields[key] || null) : null
     }
 
+    function _pageFor(pageOrIdx) {
+        if (typeof pageOrIdx === "number") return Schema.pages[pageOrIdx] || null
+        if (pageOrIdx && typeof pageOrIdx === "object") return pageOrIdx
+        for (var i = 0; i < Schema.pages.length; i++)
+            if (Schema.pages[i].name === pageOrIdx) return Schema.pages[i]
+        return null
+    }
+
     function fieldsForPage(idx) {
-        var p = Schema.pages[idx]
+        var p = _pageFor(idx)
         if (!p) return []
         var out = []
         for (var ci = 0; ci < p.cats.length; ci++) {
@@ -239,7 +247,7 @@ Singleton {
     }
 
     function sectionsForPage(idx) {
-        var p = Schema.pages[idx]
+        var p = _pageFor(idx)
         if (!p) return []
         var out = []
         for (var ci = 0; ci < p.cats.length; ci++) {

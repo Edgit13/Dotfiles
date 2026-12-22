@@ -13,7 +13,24 @@ import QtQuick.Layouts
 // SettingsApp — M3 Expressive: навігація зі слайд-індикатором, search bar, секції як connected list.
 Item {
     id: app
-    property int currentIndex: 0
+
+    // Активна сторінка зберігається за назвою, щоб порядок/видимість могли
+    // змінюватися на льоту, не втрачаючи відкритий розділ. Власник вікна
+    // (SettingsWindow) тримає спільний pageName для overlay і floating вікон.
+    property string currentPageName: "page.appearance"
+    signal pageSelected(string name)
+
+    readonly property var visiblePages: SettingsPages.list
+    readonly property var currentPage: {
+        for (let i = 0; i < visiblePages.length; i++)
+            if (visiblePages[i].name === currentPageName) return visiblePages[i]
+        return null
+    }
+    readonly property int currentIndex: {
+        for (let i = 0; i < visiblePages.length; i++)
+            if (visiblePages[i].name === currentPageName) return i
+        return 0
+    }
 
     readonly property real navItemH: Theme.components.buttonM
     readonly property real navGap: Theme.space.xxs
@@ -26,8 +43,8 @@ Item {
         const items = []
         let y = 0
         let group = ""
-        for (let i = 0; i < Schema.pages.length; i++) {
-            const page = Schema.pages[i]
+        for (let i = 0; i < app.visiblePages.length; i++) {
+            const page = app.visiblePages[i]
             if (page.group !== group) {
                 group = page.group
                 if (i > 0) y += Theme.space.sm
@@ -59,17 +76,18 @@ Item {
         return [c.fgPrimaryContainer, c.fgTertiaryContainer, c.fgSuccessContainer, c.fgWarningContainer, c.fgErrorContainer][((i % 5) + 5) % 5]
     }
 
-    // Пошук по ВСІХ сторінках: секції з уже відфільтрованими полями + заголовок «Сторінка · Секція»
+    // Пошук по ВСІХ видимих сторінках: секції з уже відфільтрованими полями + заголовок «Сторінка · Секція»
     readonly property var searchSections: {
         if (!SettingsSearch.active) return []
         const out = []
-        for (let i = 0; i < Schema.pages.length; i++) {
-            const secs = Settings.sectionsForPage(i)
+        for (let i = 0; i < app.visiblePages.length; i++) {
+            const page = app.visiblePages[i]
+            const secs = Settings.sectionsForPage(page.name)
             for (let j = 0; j < secs.length; j++) {
                 const f = secs[j].fields.filter(x => SettingsSearch.matches(Lang.searchText(x.cat, x.key, x.field)))
                 if (f.length > 0)
                     out.push({ cat: secs[j].cat, label: secs[j].label, fields: f,
-                               title: Lang.t(Schema.pages[i].name) + "  ·  " + Lang.t(secs[j].label) })
+                               title: Lang.t(page.name) + "  ·  " + Lang.t(secs[j].label) })
             }
         }
         return out
@@ -79,16 +97,15 @@ Item {
     Shortcut { sequences: ["Ctrl+F"]; onActivated: search.forceActiveFocus() }
 
     function pageIndex(name: string): int {
-        for (let i = 0; i < Schema.pages.length; i++)
-            if (Schema.pages[i].name === name) return i
+        for (let i = 0; i < app.visiblePages.length; i++)
+            if (app.visiblePages[i].name === name) return i
         return -1
     }
 
     // Open a page by schema name, e.g. settingsWindow.openPage("page.apps").
     function openPage(name: string): bool {
-        const idx = pageIndex(name)
-        if (idx < 0) return false
-        currentIndex = idx
+        if (pageIndex(name) < 0) return false
+        app.pageSelected(name)
         return true
     }
 
@@ -97,20 +114,36 @@ Item {
     readonly property int aboutPageIndex: pageIndex("page.about")
     readonly property int appsPageIndex: pageIndex("page.apps")
 
+    function ensureActivePage(): void {
+        if (app.visiblePages.length === 0) return
+        if (pageIndex(app.currentPageName) < 0)
+            app.pageSelected(app.visiblePages[0].name)
+    }
+    onVisiblePagesChanged: ensureActivePage()
+    Component.onCompleted: ensureActivePage()
+
     onCurrentIndexChanged: {
         pageIn.restart()
-        ensureNavVisible(currentIndex)
+        // Postpone until the layout has a real size; at startup this handler
+        // can fire while navFlick is still 0-48 px tall and would leave the
+        // sidebar scrolled to the wrong offset.
+        Qt.callLater(() => app.ensureNavVisible(app.currentIndex))
         // Кожна сторінка починається згори: інакше прокрутка попереднього
         // розділу лишається і ховає перші поля (напр. режим нічної гами).
         if (flick) flick.contentY = 0
     }
 
     function ensureNavVisible(idx: int): void {
-        if (!navFlick) return
-        const itemY = app.activeNavY
+        if (!navFlick || navFlick.height <= 0) return
+        let itemY = 0
+        const entries = app.navModel.items
+        for (let i = 0; i < entries.length; i++)
+            if (!entries[i].header && entries[i].index === idx) itemY = entries[i].y
         const itemH = app.navItemH
         if (itemY < navFlick.contentY) {
-            navFlick.contentY = Math.max(0, itemY)
+            // Keep the group header / previous item as context above the
+            // active page when scrolling up from further down the list.
+            navFlick.contentY = Math.max(0, itemY - app.navHeaderH - app.navItemH)
         } else if (itemY + itemH > navFlick.contentY + navFlick.height) {
             navFlick.contentY = Math.min(Math.max(0, navFlick.contentHeight - navFlick.height), itemY + itemH - navFlick.height)
         }
@@ -157,6 +190,13 @@ Item {
                     contentWidth: width
                     contentHeight: app.navModel.height
                     boundsBehavior: Flickable.StopAtBounds
+
+                    // At creation height can still be 0; re-check once layout has
+                    // a real size so the active page is scrolled into view.
+                    onHeightChanged: {
+                        if (height > 0 && app.currentPage)
+                            Qt.callLater(() => app.ensureNavVisible(app.currentIndex))
+                    }
 
                     WheelHandler {
                         target: navFlick
@@ -319,7 +359,7 @@ Item {
                                         anchors.fill: parent
                                         hoverEnabled: true
                                         cursorShape: Qt.PointingHandCursor
-                                        onClicked: app.currentIndex = navEntry.modelData.index
+                                        onClicked: app.pageSelected(navEntry.modelData.page.name)
                                     }
                                 }
                             }
@@ -377,7 +417,15 @@ Item {
                         cursorDelegate: Theme.linear ? linearSearchCaret : null
                         Component { id: linearSearchCaret; Rectangle { width: 1; color: ThemeLinear.accent } }
                         onTextChanged: SettingsSearch.query = text
-                        Keys.onEscapePressed: { text = ""; SettingsSearch.clear() }
+                        Keys.onEscapePressed: event => {
+                            if (text.length > 0) {
+                                text = ""
+                                SettingsSearch.clear()
+                                event.accepted = true
+                            } else {
+                                event.accepted = false
+                            }
+                        }
                         ThemedText {
                             anchors.fill: parent
                             visible: search.text.length === 0
@@ -429,7 +477,7 @@ Item {
                         Layout.topMargin: Theme.space.sm
                         Layout.leftMargin: Theme.space.md
                         spacing: Theme.space.md
-                        visible: !SettingsSearch.active && app.currentIndex !== app.aboutPageIndex
+                        visible: !SettingsSearch.active && app.currentPageName !== "page.about"
 
                         Rectangle {
                             visible: !Theme.linear
@@ -441,7 +489,7 @@ Item {
                             border.color: Qt.rgba(Theme.color.fgSurface.r, Theme.color.fgSurface.g, Theme.color.fgSurface.b, 0.28)
                             Text {
                                 anchors.centerIn: parent
-                                text: Schema.pages[app.currentIndex] ? Schema.pages[app.currentIndex].icon : ""
+                                text: app.currentPage ? app.currentPage.icon : ""
                                 font { family: Theme.type.icons; pixelSize: Theme.type.iconM }
                                 color: Theme.settings.nothing ? Theme.color.fgSurface : app.accentFg(app.currentIndex)
                             }
@@ -464,7 +512,7 @@ Item {
                         }
                         ThemedText {
                             Layout.fillWidth: true
-                            text: Schema.pages[app.currentIndex] ? Lang.t(Schema.pages[app.currentIndex].name) : ""
+                            text: app.currentPage ? Lang.t(app.currentPage.name) : ""
                             style: Theme.linear ? Theme.type.microStrong : Theme.type.headlineSmall
                             emphasized: true
                             color: Theme.linear ? ThemeLinear.ink : Theme.color.fgSurface
@@ -481,7 +529,7 @@ Item {
                         }
                         Text {
                             visible: Theme.linear
-                            text: Schema.pages[app.currentIndex] ? Schema.pages[app.currentIndex].icon : ""
+                            text: app.currentPage ? app.currentPage.icon : ""
                             color: ThemeLinear.muted
                             font { family: Theme.type.icons; pixelSize: Theme.type.iconS }
                         }
@@ -491,8 +539,7 @@ Item {
                     Loader {
                         Layout.fillWidth: true
                         Layout.preferredHeight: item ? item.implicitHeight : 0
-                        active: !SettingsSearch.active && Schema.pages[app.currentIndex] !== undefined
-                                && Schema.pages[app.currentIndex].name === "page.lockscreen"
+                        active: !SettingsSearch.active && app.currentPageName === "page.lockscreen"
                         visible: active
                         sourceComponent: Component { LockEditor { } }
                     }
@@ -518,7 +565,7 @@ Item {
                     }
 
                     Repeater {
-                        model: SettingsSearch.active ? app.searchSections : Settings.sectionsForPage(app.currentIndex)
+                        model: SettingsSearch.active ? app.searchSections : Settings.sectionsForPage(app.currentPageName)
 
                         ColumnLayout {
                             id: sectionWrap
@@ -662,29 +709,35 @@ Item {
                     PageApps {
                         Layout.fillWidth: true
                         // висота за вмістом: фіксований мінімум обрізав нижні картки
-                        visible: app.currentIndex === app.appsPageIndex && !SettingsSearch.active
+                        visible: app.currentPageName === "page.apps" && !SettingsSearch.active
                     }
 
                     // ───────── Plugins ─────────
                     PagePlugins {
                         Layout.fillWidth: true
                         Layout.preferredHeight: visible ? Math.max(560, flick.height - Theme.space.xl * 2) : 0
-                        visible: app.currentIndex === app.pluginsPageIndex && !SettingsSearch.active
+                        visible: app.currentPageName === "page.plugins" && !SettingsSearch.active
                     }
 
                     // ───────── Wallpapers color categorization ─────────
                     Item {
                         Layout.fillWidth: true
                         implicitHeight: visible ? Math.max(520, flick.height - Theme.space.xl * 2) : 0
-                        visible: app.currentIndex === app.wallpapersPageIndex && !SettingsSearch.active
+                        visible: app.currentPageName === "page.wallpapers" && !SettingsSearch.active
                         PageWallpapers { anchors.fill: parent }
+                    }
+
+                    // ───────── Settings window & pages ─────────
+                    PageSettings {
+                        Layout.fillWidth: true
+                        visible: app.currentPageName === "page.settings" && !SettingsSearch.active
                     }
 
                     // ───────── About ─────────
                     ColumnLayout {
                         id: aboutPage
                         Layout.fillWidth: true
-                        visible: app.currentIndex === app.aboutPageIndex && !SettingsSearch.active
+                        visible: app.currentPageName === "page.about" && !SettingsSearch.active
                         spacing: Theme.space.lg
 
                         ThemedText {

@@ -10,6 +10,14 @@ Releases are tagged `vX.Y.Z`. Run `./tools/release.sh X.Y.Z` to cut one.
 
 ### Added
 
+- **Settings window and page customization**: *Settings → Settings* switches the
+  window type between a centered overlay (default), a movable desktop window and
+  fullscreen; *Close when clicking outside* controls overlay backdrop clicks,
+  while `Esc` always closes Settings. The same page reorders pages and shows or
+  hides any page except Settings itself; hidden pages disappear from sidebar
+  navigation and search. Values persist under `settings.*` in `general.json`
+  (`windowMode`, `closeOnBackdrop`, `pageOrder`, `hiddenPages`) with defaults
+  `overlay`, `true`, `[]`, `[]`.
 - **Bar size** is now a separate setting (*Settings → Bar → Bar size*,
   `bar.scale` in `bar.json`, 0.5–2.0×, default 1.0×, adjustable live over IPC
   with `bar.setScale`). It scales the bar thickness, modules, icons, spacing and

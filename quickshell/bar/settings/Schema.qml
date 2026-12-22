@@ -40,6 +40,16 @@ Singleton {
                 browser:         { type: "str",  default: "firefox", label: "Browser", hidden: true }
             }
         },
+        settings: {
+            file: "general.json",
+            label: "section.settings",
+            fields: {
+                windowMode:      { type: "enum", options: ["overlay","window","fullscreen"], default: "overlay", path: "settings.windowMode", label: "Window type", desc: "Overlay shows a centered card above the desktop; window opens a regular desktop window you can move and resize; fullscreen fills the whole screen." },
+                closeOnBackdrop: { type: "bool", default: true, path: "settings.closeOnBackdrop", label: "Close when clicking outside", desc: "Only applies to the overlay window type. Esc always closes Settings." },
+                pageOrder:       { type: "arr", default: [], path: "settings.pageOrder", hidden: true },
+                hiddenPages:     { type: "arr", default: [], path: "settings.hiddenPages", hidden: true }
+            }
+        },
         theme: {
             file: "theme.json",
             label: "section.appearance",
@@ -441,6 +451,7 @@ Singleton {
         { name: "page.gamemode",   icon: "sports_esports",  group: "group.system",   cats: ["gamemode"] },
         { name: "page.record",     icon: "videocam",        group: "group.system",   cats: ["capture", "record"] },
         { name: "page.plugins",    icon: "extension",       group: "group.extras",   cats: [] },
+        { name: "page.settings",   icon: "settings",        group: "group.extras",   cats: ["settings"] },
         { name: "page.about",      icon: "info",            group: "group.extras",   cats: [] }
     ]
 }

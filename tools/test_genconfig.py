@@ -118,10 +118,25 @@ class SchemaTests(unittest.TestCase):
         self.assertTrue(expected.issubset(set(defaults)))
         self.assertEqual(defaults["theme.json"]["uiScale"], 1.0)
         self.assertEqual(defaults["bar.json"]["scale"], 1.0)
+        self.assertEqual(defaults["general.json"]["settings"], {
+            "windowMode": "overlay",
+            "closeOnBackdrop": True,
+            "pageOrder": [],
+            "hiddenPages": [],
+        })
         self.assertIs(defaults["bar.json"]["modules"]["battery"], True)
         self.assertIs(defaults["lockscreen.json"]["clock24h"], True)
         self.assertEqual(defaults["bar.json"]["layout"]["active"], "dwindle")
         self.assertEqual(defaults["bar.json"]["notif"]["width"], 380)
+
+    def test_generated_configs_include_settings_defaults(self):
+        configs, _ = build()
+        self.assertEqual(configs["general.json"]["settings"], {
+            "windowMode": "overlay",
+            "closeOnBackdrop": True,
+            "pageOrder": [],
+            "hiddenPages": [],
+        })
 
     def test_schema_covers_generated_configs(self):
         configs, _ = build()
