@@ -2,15 +2,15 @@ import "root:/theme"
 import QtQuick
 
 // BarIcon — іконка-гліф (Material Symbols) стандартного розміру для бару.
-// Раніше `font { family: Theme.type.icons; pixelSize: Theme.type.iconS }` + колір копіювались у кожному модулі.
+// Раніше `font { family: BarTheme.type.icons; pixelSize: BarTheme.type.iconS }` + колір копіювались у кожному модулі.
 // Зміна гліфа (гучність, батарея, мережа) м'яко проявляється замість миттєвого стрибка.
 Text {
     id: root
 
-    property int size: Theme.type.iconS
+    property int size: BarTheme.type.iconS
     property bool animate: true
     color: Theme.color.fgSurface
-    font { family: Theme.type.icons; pixelSize: size }
+    font { family: BarTheme.type.icons; pixelSize: size }
 
     property bool _ready: false
     Component.onCompleted: _ready = true

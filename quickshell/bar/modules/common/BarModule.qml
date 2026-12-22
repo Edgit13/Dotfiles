@@ -12,7 +12,7 @@ Item {
     id: root
 
     property bool vertical: false
-    property int cross: Theme.components.islandCompact
+    property int cross: BarTheme.components.islandCompact
 
     property bool shown: true                 // чи є що показувати (немає медіа / запису / батареї → false)
     property bool enabledByConfig: true       // перемикач з налаштувань (modules.*)

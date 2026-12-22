@@ -33,6 +33,11 @@ Singleton {
     readonly property real animationSpeed:     Settings.get("theme", "animationSpeed")
     readonly property bool reduceMotion:       Settings.get("theme", "reduceMotion") || _gm || ReliefState.motion
     readonly property real uiScale:            Settings.get("theme", "uiScale")
+    // bar.scale is intentionally independent from theme.uiScale.
+    readonly property real barScale: {
+        const v = Number(Settings.get("bar", "scale"))
+        return isFinite(v) && v > 0 ? v : 1.0
+    }
 
     property bool systemDark: true
     readonly property bool resolvedDark: mode === "system" ? systemDark : mode === "dark"

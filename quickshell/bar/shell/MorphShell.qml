@@ -25,8 +25,8 @@ Item {
     readonly property var activeDescriptor: modules.find(m => m.key === shellState.activeModule) || null
 
     // ---------- розміри ----------
-    readonly property real peekWidth: Math.max(160, glimpseRow.implicitWidth + Theme.space.lg * 2)
-    readonly property real peekHeight: Theme.components.islandExpressive
+    readonly property real peekWidth: Math.max(160, glimpseRow.implicitWidth + BarTheme.space.lg * 2)
+    readonly property real peekHeight: BarTheme.components.islandExpressive
     readonly property real defaultModuleW: 320
     readonly property real defaultModuleH: 320
     readonly property real defaultDialogW: 480
@@ -82,7 +82,7 @@ Item {
             Row {
                 id: glimpseRow
                 anchors.centerIn: parent
-                spacing: Theme.space.md
+                spacing: BarTheme.space.md
                 Repeater {
                     model: root.modules
                     Item {
@@ -92,7 +92,7 @@ Item {
                         Loader { id: gl; sourceComponent: modelData.glimpse }
                         MouseArea {
                             anchors.fill: parent
-                            anchors.margins: -Theme.space.xs
+                            anchors.margins: -BarTheme.space.xs
                             cursorShape: Qt.PointingHandCursor
                             onClicked: root.shellState.openModule(modelData.key)
                         }

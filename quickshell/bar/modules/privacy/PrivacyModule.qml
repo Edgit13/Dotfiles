@@ -17,8 +17,8 @@ BarModule {
     readonly property bool cam: PrivacyService.camera.length > 0
     readonly property bool mic: PrivacyService.mic.length > 0
 
-    readonly property int dotSize: Theme.components.dp(9)
-    readonly property int glyphSize: Math.max(12, Math.min(Theme.components.dp(16), root.cross - Theme.space.xs))
+    readonly property int dotSize: BarTheme.components.dp(9)
+    readonly property int glyphSize: Math.max(12, Math.min(BarTheme.components.dp(16), root.cross - BarTheme.space.xs))
 
     // активні пристрої — один рядок тултіпа на кожен
     readonly property var rows: {
@@ -36,8 +36,8 @@ BarModule {
 
     shown: PrivacyService.active
     animate: true
-    contentW: row.implicitWidth + Theme.space.sm * 2
-    contentH: col.implicitHeight + Theme.space.xs * 2
+    contentW: row.implicitWidth + BarTheme.space.sm * 2
+    contentH: col.implicitHeight + BarTheme.space.xs * 2
 
     BarButton {
         id: btn
@@ -57,7 +57,7 @@ BarModule {
             id: row
             visible: !root.vertical
             anchors.centerIn: parent
-            spacing: Theme.space.xs
+            spacing: BarTheme.space.xs
 
             PrivDot {
                 anchors.verticalCenter: parent.verticalCenter
@@ -86,7 +86,7 @@ BarModule {
             id: col
             visible: root.vertical
             anchors.centerIn: parent
-            spacing: Theme.space.xxs
+            spacing: BarTheme.space.xxs
 
             PrivDot {
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -146,9 +146,9 @@ BarModule {
 
         Rectangle {
             id: tipBg
-            implicitWidth: Math.min(tipCol.implicitWidth, Theme.components.dp(300)) + Theme.space.md * 2
-            implicitHeight: tipCol.implicitHeight + Theme.space.md * 2
-            radius: Theme.settings.nothing ? Theme.shape.sm : Theme.shape.md
+            implicitWidth: Math.min(tipCol.implicitWidth, BarTheme.components.dp(300)) + BarTheme.space.md * 2
+            implicitHeight: tipCol.implicitHeight + BarTheme.space.md * 2
+            radius: Theme.settings.nothing ? BarTheme.shape.sm : BarTheme.shape.md
             color: Theme.settings.nothing
                 ? Theme.color.surfaceContainerHigh
                 : Theme.color.inverseSurface
@@ -158,36 +158,36 @@ BarModule {
             Column {
                 id: tipCol
                 anchors.centerIn: parent
-                spacing: Theme.space.sm
+                spacing: BarTheme.space.sm
 
                 Repeater {
                     model: root.rows
 
                     Column {
-                        spacing: Theme.space.xxs
+                        spacing: BarTheme.space.xxs
 
                         Row {
-                            spacing: Theme.space.xs
+                            spacing: BarTheme.space.xs
 
                             Rectangle {
                                 anchors.verticalCenter: parent.verticalCenter
-                                width: Theme.components.dp(5)
+                                width: BarTheme.components.dp(5)
                                 height: width
                                 radius: Theme.linear ? 0 : width / 2
                                 color: root.tipAccent
                             }
                             ThemedText {
                                 text: modelData.label
-                                style: Theme.type.labelSmall
+                                style: BarTheme.type.labelSmall
                                 color: root.tipMuted
                             }
                         }
                         ThemedText {
                             // імена застосунків; ширина обмежена, довгі назви переносяться
                             text: modelData.names
-                            style: Theme.type.bodyMedium
+                            style: BarTheme.type.bodyMedium
                             color: root.tipFg
-                            width: Math.min(implicitWidth, Theme.components.dp(260))
+                            width: Math.min(implicitWidth, BarTheme.components.dp(260))
                             wrapMode: Text.WordWrap
                         }
                     }

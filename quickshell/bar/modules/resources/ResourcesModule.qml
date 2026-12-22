@@ -11,7 +11,7 @@ BarModule {
 
     animate: true
 
-    readonly property real ringSize: Math.max(Theme.components.dp(20), cross - Theme.space.sm)
+    readonly property real ringSize: Math.max(BarTheme.components.dp(20), cross - BarTheme.space.sm)
     readonly property real cpu: PerformanceService.cpuPercent
     readonly property real ram: PerformanceService.ramPercent
 
@@ -25,8 +25,8 @@ BarModule {
     Component.onCompleted: _syncSub()
     Component.onDestruction: if (_sub) PerformanceService.unsubscribe()
 
-    contentW: grid.implicitWidth + Theme.space.md * 2
-    contentH: grid.implicitHeight + Theme.space.xs * 2
+    contentW: grid.implicitWidth + BarTheme.space.md * 2
+    contentH: grid.implicitHeight + BarTheme.space.xs * 2
 
     BarButton {
         anchors.fill: parent
@@ -36,7 +36,7 @@ BarModule {
             id: grid
             anchors.centerIn: parent
             columns: root.vertical ? 1 : 2
-            spacing: root.vertical ? Theme.space.xs : Theme.space.md
+            spacing: root.vertical ? BarTheme.space.xs : BarTheme.space.md
             verticalItemAlignment: Grid.AlignVCenter
 
             BarRingStat {

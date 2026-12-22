@@ -148,7 +148,7 @@ Item {
     // авто-розміри
     readonly property real _cw: compactWidth > 0 ? compactWidth : compactSlot.childrenRect.width + padding * 2
     readonly property real _ch: compactHeight > 0 ? compactHeight
-                                : Math.max(Theme.components.islandCompact, compactSlot.childrenRect.height + Theme.space.sm * 2)
+                                : Math.max(BarTheme.components.islandCompact, compactSlot.childrenRect.height + BarTheme.space.sm * 2)
     readonly property real _hw: hoverWidth > 0 ? hoverWidth : _cw
     readonly property real _hh: hoverHeight > 0 ? hoverHeight : _ch
     readonly property real _ew: expandedWidth > 0 ? expandedWidth : Math.max(_cw, expandedSlot.childrenRect.width + padding * 2)
@@ -177,7 +177,7 @@ Item {
         const cap = Math.min(_tw, _th) / 2
         const r = (_st === "expanded") ? Theme.shape.islandExpanded
                 : (_st === "dialog") ? Theme.shape.islandDialog
-                : Theme.shape.island
+                : BarTheme.shape.island
         return Math.min(r, cap)
     }
     readonly property real _elevation: _st === "closed" ? 0 : _st === "compact" ? 1 : _st === "expanded" ? 3 : 5

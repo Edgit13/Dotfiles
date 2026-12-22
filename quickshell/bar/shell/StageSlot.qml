@@ -30,7 +30,7 @@ Item {
         flow: slot.vertical ? GridLayout.TopToBottom : GridLayout.LeftToRight
         columns: slot.vertical ? 1 : 64
         rows: slot.vertical ? 64 : 1
-        rowSpacing: Theme.space.sm
-        columnSpacing: Theme.space.sm
+        rowSpacing: BarTheme.space.sm
+        columnSpacing: BarTheme.space.sm
     }
 }

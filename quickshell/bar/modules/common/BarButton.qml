@@ -34,8 +34,8 @@ Item {
     Rectangle {
         id: shape
         anchors.fill: parent
-        radius: Theme.linear ? Theme.shape.radius("xs", height)
-              : root.pressed ? Theme.shape.radius("md", height) : Theme.shape.radius("full", height)
+        radius: Theme.linear ? BarTheme.shape.radius("xs", height)
+              : root.pressed ? BarTheme.shape.radius("md", height) : BarTheme.shape.radius("full", height)
         color: root.fillColor
         border.width: Theme.linear && root.hovered ? 1 : 0
         border.color: ThemeLinear.rule
@@ -47,8 +47,8 @@ Item {
             radius: parent.radius
             color: Theme.linear ? ThemeLinear.ghost : root.stateColor
             opacity: !root.stateLayer ? 0
-                   : root.pressed ? Theme.components.statePressed
-                   : root.hovered ? (Theme.linear ? 1 : Theme.components.stateHover) : 0
+                   : root.pressed ? BarTheme.components.statePressed
+                   : root.hovered ? (Theme.linear ? 1 : BarTheme.components.stateHover) : 0
             Behavior on opacity { MotionAnimation { role: "hover" } }
         }
 

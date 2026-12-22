@@ -67,6 +67,7 @@ Singleton {
             fields: {
                 position:    { type: "enum", options: ["top","bottom","left","right"], default: "top", label: "Position" },
                 style:       { type: "enum", options: ["full","pill","islands"], default: "full", label: "Style", desc: "full = one strip · pill = compact island · islands = three floating capsules" },
+                scale:       { type: "num", min: 0.5, max: 2.0, step: 0.05, default: 1.0, label: "Bar size", suffix: "×", desc: "Scales the bar thickness, modules, icons and spacing independently from the global UI scale." },
                 openMode:    { type: "enum", options: ["morph","window","spotlight","drawer"], default: "morph", label: "Open mode", desc: "How modules open. Morph grows out of the bar — works on every style (full strip grows from the clicked module, pill from itself, each island capsule separately)." },
                 mode:        { type: "enum", options: ["compact","expanded","morphing"], default: "compact", label: "Mode" },
                 elevation:   { type: "num", min: 0, max: 5, step: 1, default: 1, label: "Elevation" },

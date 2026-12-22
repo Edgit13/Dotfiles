@@ -21,8 +21,8 @@ BarModule {
 
     shown: activeOnThisScreen
     animate: true
-    contentW: Math.min(Theme.components.dp(280), col.implicitWidth + Theme.space.md * 2)
-    contentH: Math.min(Theme.components.dp(100), vcol.implicitHeight + Theme.space.sm * 2)
+    contentW: Math.min(BarTheme.components.dp(280), col.implicitWidth + BarTheme.space.md * 2)
+    contentH: Math.min(BarTheme.components.dp(100), vcol.implicitHeight + BarTheme.space.sm * 2)
 
     BarButton {
         anchors.fill: parent
@@ -36,22 +36,22 @@ BarModule {
             id: col
             visible: !root.vertical
             anchors.verticalCenter: parent.verticalCenter
-            x: Theme.space.md
+            x: BarTheme.space.md
             spacing: 0
             ThemedText {
                 text: root.appName + (root.client && root.client.floating ? "  ·  float" : "")
-                style: Theme.type.labelSmall
+                style: BarTheme.type.labelSmall
                 color: Theme.color.fgSurfaceVariant
                 elide: Text.ElideRight
-                width: Math.min(implicitWidth, Theme.components.dp(250))
+                width: Math.min(implicitWidth, BarTheme.components.dp(250))
             }
             ThemedText {
                 text: root.displayTitle
-                style: Theme.type.labelMedium
+                style: BarTheme.type.labelMedium
                 emphasized: true
                 color: Theme.color.fgSurface
                 elide: Text.ElideRight
-                width: Math.min(implicitWidth, Theme.components.dp(250))
+                width: Math.min(implicitWidth, BarTheme.components.dp(250))
             }
         }
 
@@ -62,7 +62,7 @@ BarModule {
             ThemedText {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: root.appName.slice(0, 2).toUpperCase()
-                style: Theme.type.labelSmall
+                style: BarTheme.type.labelSmall
                 emphasized: true
             }
         }

@@ -11,7 +11,7 @@ Grid {
     property bool vertical: false
     property real value: 0
     property string glyph: ""
-    property real ringSize: Math.max(Theme.components.dp(20), Theme.components.islandCompact - Theme.space.sm)
+    property real ringSize: Math.max(BarTheme.components.dp(20), BarTheme.components.islandCompact - BarTheme.space.sm)
     property color ringColor: Theme.color.primary
     property color iconColor: ringColor
 
@@ -22,7 +22,7 @@ Grid {
     property real maxTextWidth: -1            // >0 → обрізати з «…»
 
     columns: Theme.linear ? 1 : (vertical ? 1 : 2)
-    spacing: vertical ? 2 : Theme.space.xs
+    spacing: vertical ? 2 : BarTheme.space.xs
     horizontalItemAlignment: Grid.AlignHCenter
     verticalItemAlignment: Grid.AlignVCenter
 
@@ -39,27 +39,27 @@ Grid {
     // Linear: іконка + відсоток + сегментована шкала замість кільця
     Column {
         visible: Theme.linear
-        spacing: Math.round(2 * Theme.settings.uiScale)
+        spacing: Math.round(2 * BarTheme.k)
         Row {
             anchors.horizontalCenter: parent.horizontalCenter
-            spacing: Math.round(4 * Theme.settings.uiScale)
+            spacing: Math.round(4 * BarTheme.k)
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.glyph
                 color: root.iconColor
-                font { family: Theme.type.icons; pixelSize: Math.round(13 * Theme.settings.uiScale) }
+                font { family: BarTheme.type.icons; pixelSize: Math.round(13 * BarTheme.k) }
             }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: Math.round(root.value * 100) + "%"
                 color: root.ringColor
-                font.family: Theme.type.data.family
-                font.pixelSize: Math.round(10 * Theme.settings.uiScale)
+                font.family: BarTheme.type.data.family
+                font.pixelSize: Math.round(10 * BarTheme.k)
                 font.weight: 600
             }
         }
         LinearMeter {
-            width: Math.round(30 * Theme.settings.uiScale)
+            width: Math.round(30 * BarTheme.k)
             height: 3
             segments: 10
             gap: 1
@@ -72,7 +72,7 @@ Grid {
         visible: !Theme.linear
         readonly property string shownText: root.vertical ? root.verticalText : root.text
         text: shownText
-        style: root.vertical ? Theme.type.labelSmall : Theme.type.labelMedium
+        style: root.vertical ? BarTheme.type.labelSmall : BarTheme.type.labelMedium
         color: root.vertical ? root.verticalTextColor : root.textColor
         elide: Text.ElideRight
         width: root.maxTextWidth > 0 ? Math.min(implicitWidth, root.maxTextWidth) : implicitWidth

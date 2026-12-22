@@ -12,7 +12,7 @@ BarModule {
 
     shown: active
     animate: true
-    contentW: row.implicitWidth + Theme.space.md * 2
+    contentW: row.implicitWidth + BarTheme.space.md * 2
 
     BarButton {
         anchors.fill: parent
@@ -24,7 +24,7 @@ BarModule {
         Row {
             id: row
             anchors.centerIn: parent
-            spacing: Theme.space.xs
+            spacing: BarTheme.space.xs
             BarIcon {
                 anchors.verticalCenter: parent.verticalCenter
                 text: "\uea28"                                   // sports_esports
@@ -34,7 +34,7 @@ BarModule {
                 visible: !root.vertical
                 anchors.verticalCenter: parent.verticalCenter
                 text: Lang.t("ui.game.label")
-                style: Theme.type.labelMedium
+                style: BarTheme.type.labelMedium
                 emphasized: true
                 color: Theme.color.fgTertiaryContainer
             }

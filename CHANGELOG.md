@@ -10,6 +10,13 @@ Releases are tagged `vX.Y.Z`. Run `./tools/release.sh X.Y.Z` to cut one.
 
 ### Added
 
+- **Bar size** is now a separate setting (*Settings → Bar → Bar size*,
+  `bar.scale` in `bar.json`, 0.5–2.0×, default 1.0×, adjustable live over IPC
+  with `bar.setScale`). It scales the bar thickness, modules, icons, spacing and
+  bar-plugin entries independently from the global **UI scale**, so a compact
+  bar can stay compact on a larger UI or grow without enlarging panels and
+  surfaces. The config generator starts it at the display-derived scale while
+  keeping it independently editable.
 - Desktop widgets now live directly on the wallpaper and can be arranged:
   left-drag to move, a corner handle to resize (50–250 %), right-click for a
   per-widget menu (Move / Lock / Reset size / Reset position / Hide / Widget

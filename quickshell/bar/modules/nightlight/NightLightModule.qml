@@ -10,8 +10,8 @@ BarModule {
     readonly property bool active: NightLightService.enabled
 
     animate: true
-    contentW: Theme.components.islandCompact
-    contentH: Theme.components.islandCompact
+    contentW: BarTheme.components.islandCompact
+    contentH: BarTheme.components.islandCompact
 
     BarButton {
         anchors.fill: parent

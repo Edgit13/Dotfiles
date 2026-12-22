@@ -13,7 +13,7 @@ BarModule {
     readonly property bool isPresent: battery !== null && battery.isPresent && (battery.type === UPowerDeviceType.Battery || battery.percentage > 0)
     readonly property bool charging: battery?.state === UPowerDeviceState.Charging
     readonly property int level: Math.round((battery?.percentage ?? 0) * 100)
-    readonly property real ringSize: Math.max(Theme.components.dp(20), cross - Theme.space.sm)
+    readonly property real ringSize: Math.max(BarTheme.components.dp(20), cross - BarTheme.space.sm)
 
     readonly property string iconGlyph: {
         if (charging) return "\ue1a3"
@@ -30,8 +30,8 @@ BarModule {
     }
 
     shown: isPresent
-    contentW: stat.implicitWidth + Theme.space.md * 2
-    contentH: stat.implicitHeight + Theme.space.xs * 2
+    contentW: stat.implicitWidth + BarTheme.space.md * 2
+    contentH: stat.implicitHeight + BarTheme.space.xs * 2
 
     BarButton {
         anchors.fill: parent

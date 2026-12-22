@@ -18,6 +18,7 @@ Scope {
         function setStyle(style: string): void { BarConfig.set("style", style) }   // full | pill
         function setOpenMode(mode: string): void { BarConfig.set("openMode", mode) }   // morph | window | spotlight | drawer
         function setElevation(level: int): void { BarConfig.set("elevation", level) }
+        function setScale(scale: real): void { BarConfig.set("scale", scale) }   // bar size, independent from global UI scale
         // monitor = імена з monitors(); position = top|bottom|left|right, "" → скинути override
         function setMonitorPosition(monitor: string, position: string): void { BarConfig.setMonitor(monitor, "position", position) }
         function setMonitorMode(monitor: string, mode: string): void { BarConfig.setMonitor(monitor, "mode", mode) }

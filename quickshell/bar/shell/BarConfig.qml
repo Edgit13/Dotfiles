@@ -32,6 +32,7 @@ Singleton {
     function canMorph(name) {
         return morphPanels.indexOf(name) >= 0 || String(name || "").indexOf("plugin:") === 0
     }
+    readonly property real scale:     ThemeSettings.barScale
     readonly property int elevation:   Math.max(0, Math.min(5, Math.round(Settings.get("bar", "elevation"))))
     readonly property bool pillHover:         Settings.get("bar", "pillHover") !== false
     readonly property int pillEdgeGap:        Math.max(0, Math.min(32, Math.round(Settings.get("bar", "pillEdgeGap") ?? 8)))
@@ -55,7 +56,7 @@ Singleton {
     function modeFor(name)     { return _valid(_mon(name).mode, modes, mode) }
 
     function thicknessFor(name) {
-        return modeFor(name) === "expanded" ? Theme.components.islandExpressive : Theme.components.islandCompact
+        return modeFor(name) === "expanded" ? BarTheme.components.islandExpressive : BarTheme.components.islandCompact
     }
 
     // Тепер модулі слухаються перемикачів у Settings

@@ -113,7 +113,7 @@ PanelWindow {
     readonly property bool drawerLeft: bar === "right"          // шторка з протилежного від бару боку
     readonly property bool vertical: bar === "left" || bar === "right"
     readonly property real pad: Theme.components.dp(16)                       // запас під тінь і зсув
-    readonly property real reserve: BarConfig.thicknessFor(monitorName) + Theme.space.md * 2
+    readonly property real reserve: BarConfig.thicknessFor(monitorName) + BarTheme.space.md * 2
     readonly property real edgeM: Math.max(0, reserve - pad)                  // від краю екрана до картки = reserve
     readonly property real sideM: Math.max(0, Theme.space.lg - pad)
     readonly property real startM: Math.max(0, Theme.space.md - pad)

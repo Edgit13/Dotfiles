@@ -31,8 +31,8 @@ BarModule {
     readonly property string timeStrVertical: Qt.formatDateTime(shown, ClockSettings.hour12 ? "h\nmm" : "HH\nmm")
     readonly property string dateStr: Qt.formatDateTime(shown, ClockSettings.dateFormat)
 
-    contentW: contentRow.implicitWidth + Theme.space.md * 2
-    contentH: contentCol.implicitHeight + Theme.space.xs * 2
+    contentW: contentRow.implicitWidth + BarTheme.space.md * 2
+    contentH: contentCol.implicitHeight + BarTheme.space.xs * 2
 
     BarButton {
         anchors.fill: parent
@@ -42,7 +42,7 @@ BarModule {
             id: contentRow
             visible: !root.vertical
             anchors.centerIn: parent
-            spacing: Theme.space.xs
+            spacing: BarTheme.space.xs
             TextMetrics {
                 id: timeMetrics
                 font: timeText.font
@@ -54,7 +54,7 @@ BarModule {
                 width: Math.ceil(timeMetrics.width)
                 horizontalAlignment: Text.AlignHCenter
                 text: root.timeStr
-                style: Theme.type.clockBar
+                style: BarTheme.type.clockBar
                 emphasized: !Theme.settings.nothing && !Theme.punktum
                 color: Theme.linear ? ThemeLinear.ink : Theme.color.fgSurface
                 font.letterSpacing: Theme.linear ? 0.7 : 0
@@ -81,7 +81,7 @@ BarModule {
             ThemedText {
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.dateStr
-                style: Theme.linear ? Theme.type.micro : Theme.type.labelMedium
+                style: Theme.linear ? BarTheme.type.micro : BarTheme.type.labelMedium
                 color: Theme.linear ? ThemeLinear.muted : Theme.color.fgSurfaceVariant
                 font.capitalization: Theme.linear ? Font.AllUppercase : Font.MixedCase
             }
@@ -94,7 +94,7 @@ BarModule {
             ThemedText {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: root.timeStrVertical
-                style: Theme.type.monoSmall
+                style: BarTheme.type.monoSmall
                 emphasized: true
                 horizontalAlignment: Text.AlignHCenter
             }

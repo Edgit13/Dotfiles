@@ -32,13 +32,13 @@ BarModule {
 
     function esc(t) { return String(t || "").replace(/<[^>]*>/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;") }
 
-    readonly property real bellW: bellRow.implicitWidth + Theme.space.sm * 2
-    readonly property real liveW: Math.min(Theme.components.dp(360), liveRow.implicitWidth + Theme.space.md * 2)
+    readonly property real bellW: bellRow.implicitWidth + BarTheme.space.sm * 2
+    readonly property real liveW: Math.min(BarTheme.components.dp(360), liveRow.implicitWidth + BarTheme.space.md * 2)
 
     animate: true
     widthRole: expanded ? "expand" : "collapse"
     contentW: expanded ? liveW : bellW
-    contentH: (root.count > 0 || live) ? (contentCol.implicitHeight + Theme.space.xs * 2) : cross
+    contentH: (root.count > 0 || live) ? (contentCol.implicitHeight + BarTheme.space.xs * 2) : cross
 
     // колір вмісту залежить від стану плашки (є непрочитані / критичне / DND)
     readonly property bool tinted: (expanded && critical) || dnd
@@ -75,7 +75,7 @@ BarModule {
             id: bellRow
             visible: !root.vertical
             anchors.centerIn: parent
-            spacing: Theme.space.xs
+            spacing: BarTheme.space.xs
             opacity: root.expanded ? 0 : 1
             Behavior on opacity { MotionAnimation { role: "fade" } }
 
@@ -92,8 +92,8 @@ BarModule {
             Rectangle {
                 visible: root.unread > 0 || scale > 0.01
                 anchors.verticalCenter: parent.verticalCenter
-                implicitWidth: Math.max(Theme.components.dp(15), badgeTxt.implicitWidth + Theme.space.xs)
-                implicitHeight: Theme.components.dp(15)
+                implicitWidth: Math.max(BarTheme.components.dp(15), badgeTxt.implicitWidth + BarTheme.space.xs)
+                implicitHeight: BarTheme.components.dp(15)
                 radius: Theme.linear ? 0 : height / 2
                 color: root.badgeColor
                 border.width: Theme.settings.nothing ? 1 : 0
@@ -107,7 +107,7 @@ BarModule {
                     id: badgeTxt
                     anchors.centerIn: parent
                     text: root.badgeText
-                    style: Theme.type.labelSmall
+                    style: BarTheme.type.labelSmall
                     emphasized: true
                     color: Theme.color.fgPrimary
                 }
@@ -117,7 +117,7 @@ BarModule {
             Rectangle {
                 visible: root.quietDot || scale > 0.01
                 anchors.verticalCenter: parent.verticalCenter
-                implicitWidth: Theme.components.dp(5)
+                implicitWidth: BarTheme.components.dp(5)
                 implicitHeight: implicitWidth
                 radius: Theme.linear ? 0 : width / 2
                 color: root.fg
@@ -132,8 +132,8 @@ BarModule {
             id: liveRow
             visible: !root.vertical && opacity > 0.01
             anchors.verticalCenter: parent.verticalCenter
-            x: Theme.space.sm
-            spacing: Theme.space.sm
+            x: BarTheme.space.sm
+            spacing: BarTheme.space.sm
             opacity: root.expanded ? 1 : 0
             Behavior on opacity { MotionAnimation { role: root.expanded ? "enter" : "fade" } }
 
@@ -143,7 +143,7 @@ BarModule {
                 sourceComponent: NotifIcon {
                     notif: root.shownItem
                     critical: root.critical
-                    width: root.cross - Theme.space.sm
+                    width: root.cross - BarTheme.space.sm
                     height: width
                 }
             }
@@ -151,7 +151,7 @@ BarModule {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: root.unreadLive
                 text: "\u2022"
-                style: Theme.type.labelLarge
+                style: BarTheme.type.labelLarge
                 color: root.badgeColor
             }
             ThemedText {
@@ -162,18 +162,18 @@ BarModule {
                       ? ("<b>" + root.esc(root.shownItem.summary) + "</b>"
                          + (root.shownItem.body ? "&nbsp;&nbsp;" + root.esc(root.shownItem.body) : ""))
                       : ""
-                style: Theme.type.labelMedium
+                style: BarTheme.type.labelMedium
                 color: root.fg
                 elide: Text.ElideRight
                 maximumLineCount: 1
-                width: Math.min(implicitWidth, Theme.components.dp(360) - root.cross - Theme.space.md * 3)
+                width: Math.min(implicitWidth, BarTheme.components.dp(360) - root.cross - BarTheme.space.md * 3)
             }
             // закріплене сповіщення
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: root.pinned
                 text: "\ue840"
-                font { family: Theme.type.icons; pixelSize: Theme.type.iconXS }
+                font { family: BarTheme.type.icons; pixelSize: BarTheme.type.iconXS }
                 color: root.fg
                 opacity: 0.85
             }
@@ -182,7 +182,7 @@ BarModule {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: root.unread > 1
                 text: "+" + (root.unread - 1)
-                style: Theme.type.labelSmall
+                style: BarTheme.type.labelSmall
                 color: root.fg
                 opacity: 0.75
             }
@@ -202,7 +202,7 @@ BarModule {
                 sourceComponent: NotifIcon {
                     notif: root.live
                     critical: root.live && root.live.urgency === 2
-                    width: root.cross - Theme.space.sm
+                    width: root.cross - BarTheme.space.sm
                     height: width
                 }
             }
@@ -217,8 +217,8 @@ BarModule {
             Rectangle {
                 visible: root.unread > 0 || scale > 0.01
                 anchors.horizontalCenter: parent.horizontalCenter
-                implicitWidth: Math.max(Theme.components.dp(14), badgeV.implicitWidth + Theme.space.xs)
-                implicitHeight: Theme.components.dp(14)
+                implicitWidth: Math.max(BarTheme.components.dp(14), badgeV.implicitWidth + BarTheme.space.xs)
+                implicitHeight: BarTheme.components.dp(14)
                 radius: Theme.linear ? 0 : height / 2
                 color: root.badgeColor
                 scale: root.unread > 0 ? 1 : 0
@@ -229,7 +229,7 @@ BarModule {
                     id: badgeV
                     anchors.centerIn: parent
                     text: root.badgeText
-                    style: Theme.type.labelSmall
+                    style: BarTheme.type.labelSmall
                     emphasized: true
                     color: Theme.color.fgPrimary
                 }
@@ -248,7 +248,7 @@ BarModule {
                 visible: root.pinned
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: "\ue840"
-                font { family: Theme.type.icons; pixelSize: Theme.type.iconXS }
+                font { family: BarTheme.type.icons; pixelSize: BarTheme.type.iconXS }
                 color: root.fg
             }
         }
@@ -257,9 +257,9 @@ BarModule {
         Rectangle {
             visible: root.expanded && !!root.shownItem && root.shownItem.totalMs > 0
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: Theme.components.dp(3)
+            anchors.bottomMargin: BarTheme.components.dp(3)
             x: btn.cornerRadius * 0.6
-            height: Theme.components.dp(2)
+            height: BarTheme.components.dp(2)
             radius: Theme.linear ? 0 : height / 2
             width: root.shownItem && root.shownItem.totalMs > 0
                    ? (btn.width - btn.cornerRadius * 1.2) * Math.max(0, root.shownItem.remainingMs / root.shownItem.totalMs) : 0

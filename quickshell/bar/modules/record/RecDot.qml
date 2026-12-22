@@ -8,9 +8,9 @@ Rectangle {
     property bool hovered: false
     property bool pulsing: false
 
-    implicitWidth: Theme.components.dp(10)
+    implicitWidth: BarTheme.components.dp(10)
     implicitHeight: implicitWidth
-    radius: Theme.linear ? 0 : hovered ? Theme.components.dp(2) : width / 2
+    radius: Theme.linear ? 0 : hovered ? BarTheme.components.dp(2) : width / 2
     color: Theme.color.error
     Behavior on radius { MotionAnimation { role: "morph" } }
 

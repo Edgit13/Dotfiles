@@ -122,10 +122,10 @@ PanelWindow {
 
     // ігровий режим + «плоский бар»: без заокруглень, зовнішніх відступів і тіні (лише повний бар)
     readonly property bool flat: !pill && !islands && GameModeState.active && GameModeState.optFlatBar
-    readonly property int gap: (pill || islands) ? BarConfig.pillEdgeGap : (flat ? 0 : Theme.space.screenMargin)
+    readonly property int gap: (pill || islands) ? BarConfig.pillEdgeGap : (flat ? 0 : BarTheme.space.screenMargin)
     readonly property int reserve: (pill || islands) ? thickness + gap : thickness + gap * 2
-    readonly property int cross: thickness - Theme.space.xs * 2
-    readonly property int inner: cross - Theme.space.xxs * 2
+    readonly property int cross: thickness - BarTheme.space.xs * 2
+    readonly property int inner: cross - BarTheme.space.xxs * 2
 
     readonly property var morphModules: [dashboardSurface, pillSurface]
         .concat(fullMorph ? [barMorph] : [])
@@ -297,13 +297,13 @@ PanelWindow {
         hostMonitor: win.monitorName
         revealDirection: win.position
 
-        readonly property real stripEnd: win.gap + win.thickness + Theme.space.sm
+        readonly property real stripEnd: win.gap + win.thickness + BarTheme.space.sm
         readonly property real targetWidth: win.vertical ? Math.min(800, win.width - stripEnd - win.gap * 2)
                                                          : Math.min(920, win.width - win.gap * 4)
 
         maxHeight: {
             const sh = win.screen ? win.screen.height : 1080
-            const se = win.gap + win.thickness + Theme.space.sm
+            const se = win.gap + win.thickness + BarTheme.space.sm
             return win.vertical ? sh - win.gap * 2 : sh - se - win.gap
         }
 
@@ -340,7 +340,7 @@ PanelWindow {
             anchors.fill: parent
             visible: !win.islands
             level: win.flat ? 0 : 0.5
-            radius: win.flat ? 0 : Theme.shape.radius("full", win.thickness)
+            radius: win.flat ? 0 : BarTheme.shape.radius("full", win.thickness)
             color: Theme.linear ? ThemeLinear.panel
                  : Theme.settings.nothing ? Theme.color.surface : Theme.color.surfaceContainer
         }
@@ -351,7 +351,7 @@ PanelWindow {
             visible: Theme.linear && !win.islands && !win.pill
             anchors.fill: parent
             color: ThemeLinear.accentLine
-            length: Math.max(4, Math.round(6 * Theme.settings.uiScale))
+            length: Math.max(4, Math.round(6 * BarTheme.k))
             inset: -1
         }
         Rectangle {
@@ -366,14 +366,14 @@ PanelWindow {
             visible: Theme.linear && !win.islands && !win.pill
             anchors.fill: parent
             color: "transparent"
-            radius: win.flat ? 0 : Theme.shape.radius("full", win.thickness)
+            radius: win.flat ? 0 : BarTheme.shape.radius("full", win.thickness)
             border.width: ThemeLinear.hairline
             border.color: ThemeLinear.line
         }
 
         // ---- floating capsules (style: islands) ----
         // Три окремі капсули за групами BarLayout: leading / center / trailing.
-        readonly property real islandPadX: Theme.space.xs
+        readonly property real islandPadX: BarTheme.space.xs
         readonly property color islandFill: Theme.linear ? ThemeLinear.panel
             : Theme.settings.nothing ? Theme.color.surface : Theme.color.surfaceContainer
         // капсула живе, поки її група має вміст або ще доанімовується прозорість
@@ -391,7 +391,7 @@ PanelWindow {
             width: layout.leadingWidth + surface.islandPadX * 2
             height: surface.height
             level: 0.6
-            radius: Theme.shape.radius("full", height)
+            radius: BarTheme.shape.radius("full", height)
             color: surface.islandFill
             Rectangle {
                 anchors.fill: parent
@@ -411,7 +411,7 @@ PanelWindow {
             width: layout.centerWidth + surface.islandPadX * 2
             height: surface.height
             level: 0.6
-            radius: Theme.shape.radius("full", height)
+            radius: BarTheme.shape.radius("full", height)
             color: surface.islandFill
             Rectangle {
                 anchors.fill: parent
@@ -431,7 +431,7 @@ PanelWindow {
             width: layout.trailingWidth + surface.islandPadX * 2
             height: surface.height
             level: 0.6
-            radius: Theme.shape.radius("full", height)
+            radius: BarTheme.shape.radius("full", height)
             color: surface.islandFill
             Rectangle {
                 anchors.fill: parent
@@ -445,7 +445,7 @@ PanelWindow {
         BarLayout {
             id: layout
             anchors.fill: parent
-            anchors.margins: Theme.space.xs
+            anchors.margins: BarTheme.space.xs
             vertical: win.vertical
 
             leading: [
@@ -684,7 +684,7 @@ PanelWindow {
         closeOnEscape: BarConfig.pillCloseOnEscape
         property string activePanel: ""
 
-        readonly property real padX: Theme.space.xs
+        readonly property real padX: BarTheme.space.xs
         x: surface.x + layout.x + layout.leadingX - padX
         y: win.position === "bottom" ? surface.y + surface.height : surface.y
         originX: 0
@@ -781,7 +781,7 @@ PanelWindow {
         closeOnEscape: BarConfig.pillCloseOnEscape
         property string activePanel: ""
 
-        readonly property real padX: Theme.space.xs
+        readonly property real padX: BarTheme.space.xs
         x: surface.x + layout.x + layout.trailingX + layout.trailingWidth + padX
         y: win.position === "bottom" ? surface.y + surface.height : surface.y
         originX: 1
@@ -857,12 +857,12 @@ PanelWindow {
         closeOnEscape: BarConfig.pillCloseOnEscape
         baseColor: Theme.settings.nothing ? Theme.color.surface : Theme.color.surfaceContainer
 
-        compactWidth: compactRow.implicitWidth + Theme.space.lg * 2
+        compactWidth: compactRow.implicitWidth + BarTheme.space.lg * 2
         compactHeight: win.thickness
 
         // на вузькому екрані hover-рядок не вміщається — лишаємо компактну пігулку,
         // інакше капсулу обрізало б по краях екрана
-        readonly property real _hoverW: hoverRow.implicitWidth + Theme.space.lg * 2
+        readonly property real _hoverW: hoverRow.implicitWidth + BarTheme.space.lg * 2
         readonly property real _rawInset: hoverExtraLeft.implicitWidth + hoverRow.spacing
         // де буде пілл у compact (ядро стоїть на місці) — перевіряємо, що розгорнутий не вилізе за екран
         readonly property real _pillX: win._pillAnchor ? win._pillAnchorX : Math.round((win.width - compactWidth) / 2)
@@ -892,7 +892,7 @@ PanelWindow {
             if (activePanel === "dashboard") return Math.min(920, screen.width - win.gap * 4)
             const s = win.pillPanelSize[activePanel]
             if (s) return Math.min(s[0], screen.width - win.gap * 4)
-            return hoverRow.implicitWidth + Theme.space.lg * 2
+            return hoverRow.implicitWidth + BarTheme.space.lg * 2
         }
         expandedHeight: {
             if (activePanel === "dashboard") return Math.min(760, screen.height - win.thickness - win.gap * 4)
@@ -908,7 +908,7 @@ PanelWindow {
             RowLayout {
                 id: compactRow
                 anchors.centerIn: parent
-                spacing: Theme.space.md
+                spacing: BarTheme.space.md
 
                 WorkspaceStrip {
                     Layout.alignment: Qt.AlignVCenter
@@ -952,7 +952,7 @@ PanelWindow {
             RowLayout {
                 id: hoverRow
                 anchors.centerIn: parent
-                spacing: Theme.space.sm
+                spacing: BarTheme.space.sm
 
                 // ── додаткові модулі ліворуч ──
                 RowLayout {
@@ -960,7 +960,7 @@ PanelWindow {
                     opacity: pillSurface.hoverActive ? 1 : 0
                     Behavior on opacity { MotionAnimation { role: pillSurface.hoverActive ? "contentIn" : "contentOut" } }
                     Layout.alignment: Qt.AlignVCenter
-                    spacing: Theme.space.sm
+                    spacing: BarTheme.space.sm
 
                     LauncherModule {
                         Layout.alignment: Qt.AlignVCenter
@@ -992,7 +992,7 @@ PanelWindow {
                 RowLayout {
                     id: hoverCore
                     Layout.alignment: Qt.AlignVCenter
-                    spacing: Theme.space.md
+                    spacing: BarTheme.space.md
 
                     WorkspaceStrip {
                         Layout.alignment: Qt.AlignVCenter
@@ -1036,7 +1036,7 @@ PanelWindow {
                     opacity: pillSurface.hoverActive ? 1 : 0
                     Behavior on opacity { MotionAnimation { role: pillSurface.hoverActive ? "contentIn" : "contentOut" } }
                     Layout.alignment: Qt.AlignVCenter
-                    spacing: Theme.space.sm
+                    spacing: BarTheme.space.sm
 
                     VolumeModule {
                         Layout.alignment: Qt.AlignVCenter

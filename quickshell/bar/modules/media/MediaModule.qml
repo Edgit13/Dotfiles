@@ -18,12 +18,12 @@ BarModule {
     readonly property string displayTrack: MediaService.artist.length > 0
         ? (MediaService.artist + " — " + MediaService.title)
         : (MediaService.title || Lang.t("ui.media.title"))
-    readonly property real ringSize: Math.max(Theme.components.dp(20), cross - Theme.space.md)
+    readonly property real ringSize: Math.max(BarTheme.components.dp(20), cross - BarTheme.space.md)
 
     shown: hasMedia
     animate: true
-    contentW: Math.min(Theme.components.dp(240), stat.implicitWidth + Theme.space.sm * 2)
-    contentH: ringSize + Theme.space.xs * 2 + Theme.space.sm
+    contentW: Math.min(BarTheme.components.dp(240), stat.implicitWidth + BarTheme.space.sm * 2)
+    contentH: ringSize + BarTheme.space.xs * 2 + BarTheme.space.sm
 
     // позиція в MPRIS сама не оновлюється
     Timer {
@@ -55,7 +55,7 @@ BarModule {
             value: MediaService.fraction
             glyph: MediaService.playing ? "\ue034" : "\ue037"
             text: root.hasMedia ? root.displayTrack : ""
-            maxTextWidth: Theme.components.dp(160)
+            maxTextWidth: BarTheme.components.dp(160)
         }
     }
 }

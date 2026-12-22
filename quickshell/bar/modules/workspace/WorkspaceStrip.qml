@@ -14,7 +14,7 @@ Item {
     readonly property int count: MangoService.tagCount(monitor)
     readonly property int activeIdx: MangoService.activeIndex(monitor)
     readonly property real cell: itemSize
-    readonly property real gap: Theme.space.xxs
+    readonly property real gap: BarTheme.space.xxs
 
     readonly property color urgentBg: Theme.settings.nothing ? Theme.color.error : Theme.color.errorContainer
 
@@ -33,7 +33,7 @@ Item {
         id: compactRow
         visible: root.compact && !root.vertical
         anchors.centerIn: parent
-        spacing: Theme.space.xs
+        spacing: BarTheme.space.xs
 
         Repeater {
             model: root.count
@@ -63,7 +63,7 @@ Item {
         id: compactCol
         visible: root.compact && root.vertical
         anchors.centerIn: parent
-        spacing: Theme.space.xs
+        spacing: BarTheme.space.xs
 
         Repeater {
             model: root.count
@@ -131,7 +131,7 @@ Item {
             readonly property bool hasPrev: root.filled(n - 1)
             readonly property bool hasNext: root.filled(n + 1)
             readonly property real big: Math.min(width, height) / 2
-            readonly property real small: Theme.shape.xs
+            readonly property real small: BarTheme.shape.xs
             readonly property real rStart: hasPrev ? small : big
             readonly property real rEnd: hasNext ? small : big
 
@@ -168,7 +168,7 @@ Item {
         height: root.vertical ? len : root.cell - root.gap
 
         readonly property real big: (root.cell - root.gap) / 2
-        readonly property real small: Theme.shape.xs
+        readonly property real small: BarTheme.shape.xs
         readonly property real rStart: root.filled(root.activeIdx - 1) ? small : big
         readonly property real rEnd: root.filled(root.activeIdx + 1) ? small : big
         topLeftRadius: rStart
@@ -208,7 +208,7 @@ Item {
                 height: width
                 radius: width / 2
                 color: Theme.color.fgSurface
-                opacity: lab.hovered && !lab.isFilled ? Theme.components.stateHover : 0
+                opacity: lab.hovered && !lab.isFilled ? BarTheme.components.stateHover : 0
                 Behavior on opacity { MotionAnimation { role: "hover" } }
             }
             Rectangle {
@@ -223,7 +223,7 @@ Item {
             ThemedText {
                 anchors.centerIn: parent
                 text: lab.n
-                style: Theme.type.labelMedium
+                style: BarTheme.type.labelMedium
                 emphasized: lab.isActive
                 opacity: (lab.isFilled || lab.hovered) ? 1 : 0
                 color: lab.isActive ? Theme.color.fgPrimary

@@ -27,8 +27,8 @@ PanelWindow {
 
     readonly property real edge: 8
     readonly property real gap: 6
-    readonly property int cell: Theme.type.iconS + Theme.space.xs * 2 + Theme.space.xs
-    readonly property int spacing: Theme.space.xxs
+    readonly property int cell: BarTheme.type.iconS + BarTheme.space.xs * 2 + BarTheme.space.xs
+    readonly property int spacing: BarTheme.space.xxs
     readonly property int cols: Math.max(1, Math.min(items.length, 6))
     readonly property int rows: Math.max(1, Math.ceil(items.length / cols))
 
@@ -90,9 +90,9 @@ PanelWindow {
 
         ElevationShadow {
             id: card
-            width: root.cols * root.cell + (root.cols - 1) * root.spacing + Theme.space.sm * 2
-            height: root.rows * root.cell + (root.rows - 1) * root.spacing + Theme.space.sm * 2
-            radius: Theme.shape.menu
+            width: root.cols * root.cell + (root.cols - 1) * root.spacing + BarTheme.space.sm * 2
+            height: root.rows * root.cell + (root.rows - 1) * root.spacing + BarTheme.space.sm * 2
+            radius: BarTheme.shape.menu
             level: 3
 
             opacity: root.shown ? 1 : 0
@@ -129,7 +129,7 @@ PanelWindow {
 
             Flow {
                 anchors.fill: parent
-                anchors.margins: Theme.space.sm
+                anchors.margins: BarTheme.space.sm
                 spacing: root.spacing
 
                 Repeater {

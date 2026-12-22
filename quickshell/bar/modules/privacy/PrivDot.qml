@@ -7,7 +7,7 @@ import QtQuick
 Item {
     id: root
 
-    property real dotSize: Theme.components.dp(9)
+    property real dotSize: BarTheme.components.dp(9)
     property color dotColor: Theme.color.success
     property color haloColor: Theme.color.success
     property bool pulsing: true

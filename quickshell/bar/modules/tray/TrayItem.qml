@@ -21,8 +21,8 @@ BarButton {
     signal hideToggled()                    // Ctrl+клік або пункт меню «Сховати / Показувати в барі»
     signal interacted()                     // після activate()/secondaryActivate() — overflow-панель закривається
 
-    readonly property int glyphSize: Theme.type.iconS
-    readonly property int cell: glyphSize + Theme.space.xs * 2
+    readonly property int glyphSize: BarTheme.type.iconS
+    readonly property int cell: glyphSize + BarTheme.space.xs * 2
     readonly property bool needsAttention: item.status === Status.NeedsAttention
     readonly property string tipTitle: item.tooltipTitle || item.title || ""
     readonly property string tipDesc: item.tooltipDescription || ""
@@ -165,9 +165,9 @@ BarButton {
 
         Rectangle {
             id: tipBg
-            implicitWidth: tipCol.implicitWidth + Theme.space.md * 2
-            implicitHeight: tipCol.implicitHeight + Theme.space.sm * 2
-            radius: Theme.settings.nothing ? Theme.shape.sm : Theme.shape.md
+            implicitWidth: tipCol.implicitWidth + BarTheme.space.md * 2
+            implicitHeight: tipCol.implicitHeight + BarTheme.space.sm * 2
+            radius: Theme.settings.nothing ? BarTheme.shape.sm : BarTheme.shape.md
             color: Theme.settings.nothing
                 ? Theme.color.surfaceContainerHigh
                 : Theme.color.inverseSurface
@@ -182,19 +182,19 @@ BarButton {
                 ThemedText {
                     visible: root.tipTitle.length > 0
                     text: root.tipTitle
-                    style: Theme.type.bodyMedium
+                    style: BarTheme.type.bodyMedium
                     color: Theme.settings.nothing
                         ? Theme.color.fgSurface : Theme.color.inverseOnSurface
-                    width: Math.min(implicitWidth, Theme.components.dp(240))
+                    width: Math.min(implicitWidth, BarTheme.components.dp(240))
                     wrapMode: Text.WordWrap
                 }
                 ThemedText {
                     visible: root.tipDesc.length > 0
                     text: root.tipDesc
-                    style: Theme.type.labelSmall
+                    style: BarTheme.type.labelSmall
                     color: Theme.settings.nothing
                         ? Theme.color.fgSurfaceVariant : Theme.color.inverseOnSurface
-                    width: Math.min(implicitWidth, Theme.components.dp(240))
+                    width: Math.min(implicitWidth, BarTheme.components.dp(240))
                     wrapMode: Text.WordWrap
                 }
             }

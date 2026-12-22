@@ -117,6 +117,7 @@ class SchemaTests(unittest.TestCase):
         }
         self.assertTrue(expected.issubset(set(defaults)))
         self.assertEqual(defaults["theme.json"]["uiScale"], 1.0)
+        self.assertEqual(defaults["bar.json"]["scale"], 1.0)
         self.assertIs(defaults["bar.json"]["modules"]["battery"], True)
         self.assertIs(defaults["lockscreen.json"]["clock24h"], True)
         self.assertEqual(defaults["bar.json"]["layout"]["active"], "dwindle")
@@ -209,12 +210,15 @@ class DisplayAndLocaleTests(unittest.TestCase):
     def test_ui_scale_tracks_logical_density(self):
         configs, _ = build(disp=display(1920, 1080, physical=(530, 300)))
         self.assertEqual(configs["theme.json"]["uiScale"], 0.90)
+        self.assertEqual(configs["bar.json"]["scale"], 0.90)
 
         laptop, _ = build(disp=display(1920, 1080, physical=(310, 170)))
         self.assertEqual(laptop["theme.json"]["uiScale"], 1.15)
+        self.assertEqual(laptop["bar.json"]["scale"], 1.15)
 
         forced, _ = build(scale=1.3)
         self.assertEqual(forced["theme.json"]["uiScale"], 1.30)
+        self.assertEqual(forced["bar.json"]["scale"], 1.30)
 
     def test_portrait_display_gets_a_vertical_bar(self):
         configs, _ = build(disp=display(1080, 1920, physical=(300, 530)))

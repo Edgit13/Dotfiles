@@ -10,12 +10,12 @@ Item {
     id: root
 
     property bool vertical: false
-    property real cross: Theme.components.dp(32)
+    property real cross: BarTheme.components.dp(32)
 
-    readonly property real size: Math.max(Theme.components.dp(20), cross)
+    readonly property real size: Math.max(BarTheme.components.dp(20), cross)
     readonly property color fg: mouse.containsMouse ? Theme.color.primary : Theme.color.fgSurface
 
-    implicitWidth: vertical ? size : row.implicitWidth + Theme.space.sm * 2
+    implicitWidth: vertical ? size : row.implicitWidth + BarTheme.space.sm * 2
     implicitHeight: vertical ? size : size
 
     SystemClock {
@@ -26,17 +26,17 @@ Item {
     RowLayout {
         id: row
         anchors.centerIn: parent
-        spacing: Theme.space.xs
+        spacing: BarTheme.space.xs
         visible: !root.vertical
 
         Text {
             text: "public"
             color: root.fg
-            font { family: Theme.type.icons; pixelSize: Math.round(root.size * 0.52) }
+            font { family: BarTheme.type.icons; pixelSize: Math.round(root.size * 0.52) }
         }
         ThemedText {
             text: Qt.formatDateTime(clock.date, "HH:mm")
-            style: Theme.type.labelLarge
+            style: BarTheme.type.labelLarge
             color: root.fg
         }
     }
@@ -45,7 +45,7 @@ Item {
         anchors.centerIn: parent
         visible: root.vertical
         text: Qt.formatDateTime(clock.date, "HH:mm")
-        style: Theme.type.labelMedium
+        style: BarTheme.type.labelMedium
         color: root.fg
     }
 

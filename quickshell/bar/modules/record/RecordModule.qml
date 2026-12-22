@@ -13,8 +13,8 @@ BarModule {
 
     shown: active
     animate: true
-    contentW: row.implicitWidth + Theme.space.md * 2
-    contentH: col.implicitHeight + Theme.space.sm * 2
+    contentW: row.implicitWidth + BarTheme.space.md * 2
+    contentH: col.implicitHeight + BarTheme.space.sm * 2
 
     BarButton {
         id: btn
@@ -28,12 +28,12 @@ BarModule {
             id: row
             visible: !root.vertical
             anchors.centerIn: parent
-            spacing: Theme.space.sm
+            spacing: BarTheme.space.sm
             RecDot { anchors.verticalCenter: parent.verticalCenter; hovered: btn.hovered; pulsing: root.active && !btn.hovered }
             ThemedText {
                 anchors.verticalCenter: parent.verticalCenter
                 text: RecordService.elapsedText
-                style: Theme.type.monoMedium
+                style: BarTheme.type.monoMedium
                 emphasized: true
                 color: Theme.color.fgErrorContainer
             }
@@ -43,12 +43,12 @@ BarModule {
             id: col
             visible: root.vertical
             anchors.centerIn: parent
-            spacing: Theme.space.xxs
+            spacing: BarTheme.space.xxs
             RecDot { anchors.horizontalCenter: parent.horizontalCenter; hovered: btn.hovered; pulsing: root.active && !btn.hovered }
             ThemedText {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: RecordService.elapsedText.split(":").slice(-2).join("\n")
-                style: Theme.type.labelSmall
+                style: BarTheme.type.labelSmall
                 color: Theme.color.fgErrorContainer
                 horizontalAlignment: Text.AlignHCenter
             }

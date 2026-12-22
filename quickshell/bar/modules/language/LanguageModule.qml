@@ -13,8 +13,8 @@ BarModule {
     readonly property string active: KeyboardService.activeCode
 
     animate: true
-    contentW: row.implicitWidth + Theme.space.md * 2
-    contentH: col.implicitHeight + Theme.space.xs * 2
+    contentW: row.implicitWidth + BarTheme.space.md * 2
+    contentH: col.implicitHeight + BarTheme.space.xs * 2
 
     BarButton {
         anchors.fill: parent
@@ -25,7 +25,7 @@ BarModule {
             id: row
             visible: !root.vertical
             anchors.centerIn: parent
-            spacing: Theme.space.xs
+            spacing: BarTheme.space.xs
             Repeater {
                 model: root.layouts
                 delegate: Row {
@@ -33,7 +33,7 @@ BarModule {
                     required property int index
                     required property string modelData
                     readonly property bool isActive: modelData === root.active
-                    spacing: Theme.space.xs
+                    spacing: BarTheme.space.xs
                     anchors.verticalCenter: parent.verticalCenter
                     Rectangle {
                         visible: item.index > 0
@@ -44,7 +44,7 @@ BarModule {
                     ThemedText {
                         anchors.verticalCenter: parent.verticalCenter
                         text: item.modelData.toUpperCase()
-                        style: Theme.type.labelLarge
+                        style: BarTheme.type.labelLarge
                         emphasized: item.isActive
                         color: item.isActive ? Theme.color.fgSurface : Theme.color.fgSurfaceVariant
                         opacity: item.isActive ? 1 : 0.6
@@ -66,7 +66,7 @@ BarModule {
             ThemedText {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: (root.active || "??").toUpperCase()
-                style: Theme.type.monoSmall
+                style: BarTheme.type.monoSmall
                 emphasized: true
                 horizontalAlignment: Text.AlignHCenter
             }

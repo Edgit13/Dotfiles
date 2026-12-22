@@ -142,9 +142,9 @@ PanelWindow {
 
         ElevationShadow {
             id: card
-            width: Theme.components.dp(236)
-            height: Math.min(column.implicitHeight + Theme.space.sm * 2, root._sh - root.edge * 2)
-            radius: Theme.shape.menu
+            width: BarTheme.components.dp(236)
+            height: Math.min(column.implicitHeight + BarTheme.space.sm * 2, root._sh - root.edge * 2)
+            radius: BarTheme.shape.menu
             level: 3
 
             // вхід/вихід: fade + «виростання» від боку, з якого відкрито меню
@@ -183,7 +183,7 @@ PanelWindow {
             Flickable {
                 id: flick
                 anchors.fill: parent
-                anchors.margins: Theme.space.sm
+                anchors.margins: BarTheme.space.sm
                 contentWidth: width
                 contentHeight: column.implicitHeight
                 boundsBehavior: Flickable.StopAtBounds
@@ -198,10 +198,10 @@ PanelWindow {
                     // ── «назад» у підменю ────────────────────────────────
                     Rectangle {
                         width: column.width
-                        height: root._stack.length > 0 ? Theme.components.dp(36) : 0
+                        height: root._stack.length > 0 ? BarTheme.components.dp(36) : 0
                         visible: height > 0.5
                         opacity: root._stack.length > 0 ? 1 : 0
-                        radius: Theme.shape.listItem
+                        radius: BarTheme.shape.listItem
                         color: "transparent"
                         Behavior on height  { MotionAnimation { role: "move" } }
                         Behavior on opacity { MotionAnimation { role: "fade" } }
@@ -210,7 +210,7 @@ PanelWindow {
                             anchors.fill: parent
                             radius: parent.radius
                             color: Theme.stateLayer(Theme.color.surfaceContainerHigh, Theme.color.fgSurface,
-                                                    Theme.components.stateHover)
+                                                    BarTheme.components.stateHover)
                             opacity: backMa.containsMouse ? 1 : 0
                             Behavior on opacity { MotionAnimation { role: "hover" } }
                         }
@@ -218,20 +218,20 @@ PanelWindow {
                         BarIcon {
                             id: backIcon
                             anchors.left: parent.left
-                            anchors.leftMargin: Theme.space.sm
+                            anchors.leftMargin: BarTheme.space.sm
                             anchors.verticalCenter: parent.verticalCenter
                             text: "\ue5c4"          // arrow_back
-                            size: Theme.components.dp(18)
+                            size: BarTheme.components.dp(18)
                             color: Theme.color.fgSurfaceVariant
                         }
                         ThemedText {
                             anchors.left: backIcon.right
-                            anchors.leftMargin: Theme.space.sm
+                            anchors.leftMargin: BarTheme.space.sm
                             anchors.right: parent.right
-                            anchors.rightMargin: Theme.space.sm
+                            anchors.rightMargin: BarTheme.space.sm
                             anchors.verticalCenter: parent.verticalCenter
                             text: root.headerTitle
-                            style: Theme.type.bodyMedium
+                            style: BarTheme.type.bodyMedium
                             color: Theme.color.fgSurface
                             elide: Text.ElideRight
                         }
@@ -261,8 +261,8 @@ PanelWindow {
                                 && entry.buttonType !== QsMenuButtonType.None
 
                             width: column.width
-                            height: separator ? Theme.components.dp(9) : Theme.components.dp(36)
-                            radius: separator ? 0 : Theme.shape.listItem
+                            height: separator ? BarTheme.components.dp(9) : BarTheme.components.dp(36)
+                            radius: separator ? 0 : BarTheme.shape.listItem
                             color: "transparent"
                             readonly property bool show: revealed && root.shown
                             readonly property int stagger: root.shown ? Math.min(index, 10) * 22 : 0
@@ -279,7 +279,7 @@ PanelWindow {
                                 radius: parent.radius
                                 visible: !row.separator && row.entry.enabled
                                 color: Theme.stateLayer(Theme.color.surfaceContainerHigh, Theme.color.fgSurface,
-                                                        Theme.components.stateHover)
+                                                        BarTheme.components.stateHover)
                                 opacity: rowMa.containsMouse ? 1 : 0
                                 Behavior on opacity { MotionAnimation { role: "hover" } }
                             }
@@ -290,8 +290,8 @@ PanelWindow {
                                 anchors.verticalCenter: parent.verticalCenter
                                 anchors.left: parent.left
                                 anchors.right: parent.right
-                                anchors.leftMargin: Theme.space.xs
-                                anchors.rightMargin: Theme.space.xs
+                                anchors.leftMargin: BarTheme.space.xs
+                                anchors.rightMargin: BarTheme.space.xs
                                 height: 1
                                 color: Theme.color.outlineVariant
                             }
@@ -301,12 +301,12 @@ PanelWindow {
                                 id: entryIcon
                                 visible: row.hasIcon
                                 source: row.hasIcon ? row.entry.icon : ""
-                                sourceSize.width: Theme.components.dp(18)
-                                sourceSize.height: Theme.components.dp(18)
-                                width: Theme.components.dp(18)
-                                height: Theme.components.dp(18)
+                                sourceSize.width: BarTheme.components.dp(18)
+                                sourceSize.height: BarTheme.components.dp(18)
+                                width: BarTheme.components.dp(18)
+                                height: BarTheme.components.dp(18)
                                 anchors.left: parent.left
-                                anchors.leftMargin: Theme.space.sm
+                                anchors.leftMargin: BarTheme.space.sm
                                 anchors.verticalCenter: parent.verticalCenter
                                 fillMode: Image.PreserveAspectFit
                                 smooth: true
@@ -317,9 +317,9 @@ PanelWindow {
                                 id: checkIcon
                                 visible: row.hasCheck
                                 anchors.left: parent.left
-                                anchors.leftMargin: Theme.space.sm
+                                anchors.leftMargin: BarTheme.space.sm
                                 anchors.verticalCenter: parent.verticalCenter
-                                size: Theme.components.dp(18)
+                                size: BarTheme.components.dp(18)
                                 color: row.entry.checkState === Qt.Checked
                                     ? Theme.color.primary : Theme.color.fgSurfaceVariant
                                 text: {
@@ -334,12 +334,12 @@ PanelWindow {
                                 anchors.left: row.hasCheck ? checkIcon.right
                                             : row.hasIcon ? entryIcon.right
                                             : parent.left
-                                anchors.leftMargin: Theme.space.sm
+                                anchors.leftMargin: BarTheme.space.sm
                                 anchors.right: chevron.visible ? chevron.left : parent.right
-                                anchors.rightMargin: Theme.space.sm
+                                anchors.rightMargin: BarTheme.space.sm
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: row.separator ? "" : row.entry.text
-                                style: Theme.type.bodyMedium
+                                style: BarTheme.type.bodyMedium
                                 color: Theme.color.fgSurface
                                 elide: Text.ElideRight
                             }
@@ -348,10 +348,10 @@ PanelWindow {
                                 id: chevron
                                 visible: !row.separator && row.entry.hasChildren
                                 anchors.right: parent.right
-                                anchors.rightMargin: Theme.space.sm
+                                anchors.rightMargin: BarTheme.space.sm
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: "\ue5cc"          // chevron_right
-                                size: Theme.components.dp(18)
+                                size: BarTheme.components.dp(18)
                                 color: Theme.color.fgSurfaceVariant
                             }
 
@@ -375,50 +375,50 @@ PanelWindow {
                     // ── «Сховати з бару» / «Показувати в барі» ───────────
                     Item {
                         width: column.width
-                        height: root.pinLabel !== "" ? Theme.components.dp(9) : 0
+                        height: root.pinLabel !== "" ? BarTheme.components.dp(9) : 0
                         visible: height > 0
                         Rectangle {
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.left: parent.left
                             anchors.right: parent.right
-                            anchors.leftMargin: Theme.space.xs
-                            anchors.rightMargin: Theme.space.xs
+                            anchors.leftMargin: BarTheme.space.xs
+                            anchors.rightMargin: BarTheme.space.xs
                             height: 1
                             color: Theme.color.outlineVariant
                         }
                     }
                     Rectangle {
                         width: column.width
-                        height: root.pinLabel !== "" ? Theme.components.dp(36) : 0
+                        height: root.pinLabel !== "" ? BarTheme.components.dp(36) : 0
                         visible: height > 0
-                        radius: Theme.shape.listItem
+                        radius: BarTheme.shape.listItem
                         color: "transparent"
 
                         Rectangle {
                             anchors.fill: parent
                             radius: parent.radius
                             color: Theme.stateLayer(Theme.color.surfaceContainerHigh, Theme.color.fgSurface,
-                                                    Theme.components.stateHover)
+                                                    BarTheme.components.stateHover)
                             opacity: pinMa.containsMouse ? 1 : 0
                             Behavior on opacity { MotionAnimation { role: "hover" } }
                         }
                         BarIcon {
                             id: pinGlyph
                             anchors.left: parent.left
-                            anchors.leftMargin: Theme.space.sm
+                            anchors.leftMargin: BarTheme.space.sm
                             anchors.verticalCenter: parent.verticalCenter
                             text: root.pinIcon
-                            size: Theme.components.dp(18)
+                            size: BarTheme.components.dp(18)
                             color: Theme.color.fgSurfaceVariant
                         }
                         ThemedText {
                             anchors.left: pinGlyph.right
-                            anchors.leftMargin: Theme.space.sm
+                            anchors.leftMargin: BarTheme.space.sm
                             anchors.right: parent.right
-                            anchors.rightMargin: Theme.space.sm
+                            anchors.rightMargin: BarTheme.space.sm
                             anchors.verticalCenter: parent.verticalCenter
                             text: root.pinLabel
-                            style: Theme.type.bodyMedium
+                            style: BarTheme.type.bodyMedium
                             color: Theme.color.fgSurface
                             elide: Text.ElideRight
                         }
@@ -434,10 +434,10 @@ PanelWindow {
                     // порожнє меню (буває в деяких апів) — показуємо лише коли пункти точно не прийшли
                     ThemedText {
                         width: column.width
-                        height: (opener.children.values.length === 0 && root._settled) ? Theme.components.dp(36) : 0
+                        height: (opener.children.values.length === 0 && root._settled) ? BarTheme.components.dp(36) : 0
                         visible: height > 0
                         text: Lang.t("tray.menu.empty")
-                        style: Theme.type.bodyMedium
+                        style: BarTheme.type.bodyMedium
                         color: Theme.color.fgSurfaceVariant
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter

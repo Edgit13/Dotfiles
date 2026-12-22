@@ -81,7 +81,7 @@ BarModule {
 
     shown: kind !== ""
     animate: true
-    contentW: chipRow.implicitWidth + Theme.space.md * 2
+    contentW: chipRow.implicitWidth + BarTheme.space.md * 2
     contentH: cross
 
     // еквалайзер: одна анімована фаза, висоти кульок виводяться з неї
@@ -106,12 +106,12 @@ BarModule {
         Row {
             id: chipRow
             anchors.centerIn: parent
-            spacing: Theme.space.sm
+            spacing: BarTheme.space.sm
 
             // ── іконка / еквалайзер ──
             Item {
                 anchors.verticalCenter: parent.verticalCenter
-                width: Theme.components.dp(20)
+                width: BarTheme.components.dp(20)
                 height: width
 
                 NotifIcon {
@@ -126,16 +126,16 @@ BarModule {
                     visible: root.kind === "media"
                     Row {
                         anchors.centerIn: parent
-                        spacing: Theme.components.dp(2)
+                        spacing: BarTheme.components.dp(2)
                         Repeater {
                             model: 3
                             Rectangle {
                                 required property int index
-                                width: Theme.components.dp(3)
+                                width: BarTheme.components.dp(3)
                                 height: root.motion
-                                    ? Theme.components.dp(3) + Theme.components.dp(10)
+                                    ? BarTheme.components.dp(3) + BarTheme.components.dp(10)
                                       * (0.5 + 0.5 * Math.sin(root.eqPulse * 2 * Math.PI + index * 1.9))
-                                    : Theme.components.dp(9)
+                                    : BarTheme.components.dp(9)
                                 radius: width / 2
                                 anchors.verticalCenter: parent.verticalCenter
                                 color: root.nothing ? ThemeNothing.red : root.chipFg
@@ -149,16 +149,16 @@ BarModule {
                     visible: root.kind === "timer"
                     text: "timer"
                     color: root.chipFg
-                    font { family: Theme.type.icons; pixelSize: Theme.components.dp(19) }
+                    font { family: BarTheme.type.icons; pixelSize: BarTheme.components.dp(19) }
                 }
             }
 
             // ── текст ──
             ThemedText {
                 anchors.verticalCenter: parent.verticalCenter
-                width: Math.min(implicitWidth, Theme.components.dp(root.kind === "timer" ? 64 : 190))
+                width: Math.min(implicitWidth, BarTheme.components.dp(root.kind === "timer" ? 64 : 190))
                 text: root.glyph
-                style: root.kind === "timer" ? Theme.type.monoMedium : Theme.type.labelLarge
+                style: root.kind === "timer" ? BarTheme.type.monoMedium : BarTheme.type.labelLarge
                 emphasized: !root.nothing
                 color: root.chipFg
                 elide: Text.ElideRight
@@ -168,7 +168,7 @@ BarModule {
             Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: root.critical
-                width: Theme.components.dp(6); height: width; radius: width / 2
+                width: BarTheme.components.dp(6); height: width; radius: width / 2
                 color: root.nothing ? ThemeNothing.red : Theme.color.error
             }
         }

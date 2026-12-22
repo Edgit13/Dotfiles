@@ -8,7 +8,7 @@ them from the detected hardware.
 ~/.config/quickshell/config/
 ├── general.json      language, terminal, file manager, browser
 ├── theme.json        design, UI scale, motion, shadows, New Year trim
-├── bar.json          bar style, modules, OSD, notifications, game mode
+├── bar.json          bar style, size, modules, OSD, notifications, game mode
 ├── clock.json        locale/time format
 ├── monitor.json      process watchdog for the shell
 ├── widgets.json      desktop widgets (off on laptops and small screens)

@@ -6,7 +6,7 @@ Item {
     id: root
 
     property bool vertical: false
-    property real spacing: Theme.space.sm
+    property real spacing: BarTheme.space.sm
     property alias leading: leadingGrid.data
     property alias center: centerGrid.data
     property alias trailing: trailingGrid.data

@@ -38,7 +38,7 @@ Item {
         anchors.centerIn: parent
         width: root.dot + (parent.width - root.dot) * root.fill
         height: root.dot + (parent.height - root.dot) * root.fill
-        radius: root.active ? Theme.shape.radius("md", Math.min(width, height)) : Math.min(width, height) / 2
+        radius: root.active ? BarTheme.shape.radius("md", Math.min(width, height)) : Math.min(width, height) / 2
         scale: ma.pressed ? 0.9 : 1
         color: root.urgent ? (Theme.settings.nothing ? Theme.color.error : Theme.color.errorContainer)
              : root.active ? Theme.color.primary
@@ -56,7 +56,7 @@ Item {
             visible: opacity > 0.01
             opacity: (root.occupied || root.active || root.urgent) ? 1 : 0
             text: root.tagIndex
-            style: Theme.type.labelMedium
+            style: BarTheme.type.labelMedium
             emphasized: root.active
             color: root.urgent ? Theme.color.fgErrorContainer
                  : root.active ? Theme.color.fgPrimary
@@ -88,8 +88,8 @@ Item {
                  : root.active ? ThemeLinear.accent
                  : root.occupied ? ThemeLinear.ink
                  : ThemeLinear.faint
-            font.family: Theme.type.data.family
-            font.pixelSize: Math.round(10 * Theme.settings.uiScale)
+            font.family: BarTheme.type.data.family
+            font.pixelSize: Math.round(10 * BarTheme.k)
             font.weight: root.active ? 700 : 500
         }
 

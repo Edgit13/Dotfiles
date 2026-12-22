@@ -769,6 +769,8 @@ def build_configs(hw=None, display=None, loc=None, apps=None, features=None,
     setp("bar.json", "pillEdgeGap", 8, "default island gap")
     setp("bar.json", "pillCloseOnEscape", True, "Escape closes surfaces")
     setp("bar.json", "live", True, "live capsule")
+    setp("bar.json", "scale", ui,
+         f"starts at the display-derived scale ({ui:g}×); change it independently in Settings → Bar")
     setp("bar.json", "perMonitor", {}, "one layout for every output")
     setp("bar.json", "trayHidden", [], "start with the whole tray visible")
 

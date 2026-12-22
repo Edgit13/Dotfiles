@@ -75,7 +75,7 @@ stay inside the plugin folder and be plain `.qml` files (max 1.5 MB).
 Plugin files are loaded from their own folder but can import the shell modules:
 
 ```qml
-import qs.theme          // Theme singleton and ThemedText
+import qs.theme          // Theme, BarTheme (bar sizing) and ThemedText
 import qs.services       // PluginService, DisplayService, …
 import qs.shell          // ShellState
 import qs.modules.common // BarButton, BarIcon, …
@@ -101,7 +101,9 @@ Item {
 
 The host sets `vertical` and `cross` when it loads the module. Set both with
 defaults so the file also works when previewed alone. `implicitWidth` and
-`implicitHeight` decide the module's space in the bar.
+`implicitHeight` decide the module's space in the bar. Use `BarTheme.space`,
+`BarTheme.components`, `BarTheme.type` and `BarTheme.shape` for bar modules so
+they follow the separate **Bar size** setting instead of the global UI scale.
 
 Clicking a bar module can open its own surface:
 

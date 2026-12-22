@@ -25,8 +25,8 @@ BarModule {
     readonly property var overflowItems: allItems.filter(it => hiddenKeys.indexOf(keyOf(it)) >= 0)
 
     readonly property int count: allItems.length
-    readonly property int glyphSize: Theme.type.iconS
-    readonly property int cell: glyphSize + Theme.space.xs * 2
+    readonly property int glyphSize: BarTheme.type.iconS
+    readonly property int cell: glyphSize + BarTheme.space.xs * 2
 
     shown: barItems.length + (overflowItems.length > 0 ? 1 : 0) > 0
     animate: true
@@ -37,7 +37,7 @@ BarModule {
         id: flow
         anchors.centerIn: parent
         flow: root.vertical ? Flow.TopToBottom : Flow.LeftToRight
-        spacing: Theme.space.xxs
+        spacing: BarTheme.space.xxs
 
         Repeater {
             model: root.barItems
