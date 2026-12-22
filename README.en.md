@@ -62,7 +62,7 @@ wallpaper repaints the bar, GTK, terminals, Firefox, rofi and KDE.
 | ⬆️ **Update centre** | Non-locking repo/AUR/Flatpak check; updates run in a terminal. |
 | 🔒 **Lock screen** | Quickshell + PAM, ken burns, parallax, power menu, lock-before-suspend, optional Face ID. |
 | 🌙 **Idle & session** | Lock, display-off and suspend timers written live to `swayidle`. |
-| 🧱 **Plugins** | Drop in a folder with `plugin.json` for a panel, a bar module, or both. |
+| 🧱 **Plugins** | Drop in a folder with `plugin.json` for a panel, a bar module, or both. Bundled **Mini Games** adds Hearts, Snake and 2048 with saved best scores. |
 | 🎄 **New Year trim** | From 1 December to 7 January the clock separator becomes a snowflake ❄ in the active design's accent colour. Layout never changes; switch it off in *Settings → Appearance → New Year trim*. |
 | 📦 **Edots Installer** | A standalone Rust/egui app for pacman, AUR, Flatpak, Edots products and Edots apps, themed like the shell. [Source](https://github.com/Edgit13/edots-installer). |
 | 🗂 **Edots Files** | A native Rust/egui file manager with tabs, thumbnails and a live shell palette — no GTK or Qt. [Source](https://github.com/Edgit13/edots-fm). |

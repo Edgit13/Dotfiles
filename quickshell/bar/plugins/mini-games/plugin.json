@@ -1,0 +1,21 @@
+{
+  "id": "mini-games",
+  "name": "Mini Games",
+  "description": "Three small built-in games for the bar: hearts, Snake and 2048. Keyboard and mouse friendly, with saved best scores.",
+  "version": "1.0.0",
+  "author": "Edots",
+  "icon": "sports_esports",
+  "defaultEnabled": true,
+  "surface": {
+    "qml": "MiniGames.qml",
+    "width": 760,
+    "height": 640,
+    "end": true,
+    "typing": true
+  },
+  "bar": {
+    "qml": "MiniGamesBar.qml",
+    "position": "trailing",
+    "order": 90
+  }
+}

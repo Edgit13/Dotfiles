@@ -2,14 +2,22 @@
 
 A plugin is a folder with a `plugin.json` manifest. It can add a **surface**
 panel (opened from the bar, Settings, a keybind or IPC) and/or a module in the
-**bar**. The bundled `world-clock` example shows both.
+**bar**. The bundled `world-clock` and `mini-games` plugins show both.
 
 ```
 plugins/
-└── world-clock/
+├── world-clock/
+│   ├── plugin.json
+│   ├── WorldClock.qml       # optional surface
+│   └── WorldClockBar.qml    # optional bar module
+└── mini-games/
     ├── plugin.json
-    ├── WorldClock.qml       # optional surface
-    └── WorldClockBar.qml    # optional bar module
+    ├── MiniGames.qml        # surface with three games
+    ├── MiniGamesBar.qml     # compact "Play" bar entry
+    ├── GameButton.qml
+    ├── HeartsGame.qml
+    ├── SnakeGame.qml
+    └── Puzzle2048.qml
 ```
 
 ## Where plugins live
@@ -20,8 +28,8 @@ plugins/
 | Bundled examples | `quickshell/bar/plugins/<id>/` (installed as `~/.config/quickshell/bar/plugins/`) |
 
 A user plugin with the same `id` as a bundled plugin overrides it. Enable state
-is stored in `~/.config/quickshell/plugins.json`; it is separate from the
-plugin folders, so updating dotfiles never loses your choices.
+is stored in `~/.config/quickshell/config/plugins.json`; it is separate from
+the plugin folders, so updating dotfiles never loses your choices.
 
 Open the folder from Settings → **Plugins** → **Plugins folder**, or run
 `edots plugin folder`.
@@ -62,13 +70,29 @@ Open the folder from Settings → **Plugins** → **Plugins folder**, or run
 | `surface.qml` | yes* | QML file inside the plugin folder |
 | `surface.width` / `height` | no | Panel size in dp; defaults to 560 × 480 |
 | `surface.end` | no | Anchor the panel to the end of the bar instead of its start |
-| `surface.typing` | no | Request keyboard focus for text input |
+| `surface.typing` | no | Request exclusive keyboard focus for the surface |
 | `bar.qml` | yes* | QML file inside the plugin folder |
 | `bar.position` | no | `leading`, `center` or `trailing`; defaults to `trailing` |
 | `bar.order` | no | Sort order inside the group; defaults to 100 |
 
 \* A plugin must provide at least one of `surface` or `bar`. Entry paths must
 stay inside the plugin folder and be plain `.qml` files (max 1.5 MB).
+
+## Bundled examples
+
+- **World Clock** (`world-clock`) adds a 520 × 460 surface with local time and
+  four cities, plus a trailing `HH:mm` bar module. It is off by default; enable
+  it from Settings → Plugins or `edots plugin enable world-clock`.
+- **Mini Games** (`mini-games`) is enabled by default and adds a compact
+  **Play** bar entry plus a 760 × 640 surface with three games. Switch games
+  with the tabs, `1`–`3` or `Tab`, restart with `R`, and close with `Esc`:
+  - **Hearts** — click hearts as the outer ring reaches them, or aim with
+    arrows/WASD and press `Space`.
+  - **Snake** — steer with arrows/WASD; `Space` restarts after game over.
+  - **2048** — merge with arrows/WASD or drag; `Space` restarts after game over.
+
+  Best scores persist in `~/.local/state/edots/mini-games.json`. All games use
+  shared `Theme` tokens and follow Material, Nothing and Linear.
 
 ## Writing QML
 
@@ -128,6 +152,7 @@ edots plugin path            # print the folder
 edots plugin json            # raw JSON (used by the shell)
 
 qs ipc call plugins open world-clock
+qs ipc call plugins open mini-games
 qs ipc call plugins setEnabled world-clock true
 qs ipc call plugins reload
 ```

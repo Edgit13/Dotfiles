@@ -127,7 +127,7 @@
     "edots-plugins": {
       "name": "Edots Plugins",
       "tagline": "Extend the shell with a folder and a manifest.",
-      "summary": "The plugin SDK and the bundled world-clock example. A plugin can add a surface, a bar module or both, with no recompilation and no fork of the shell.",
+      "summary": "The plugin SDK and two bundled examples: World Clock and Mini Games. A plugin can add a surface, a bar module or both, with no recompilation and no fork of the shell.",
       "version": "1.0.0",
       "license": "MIT",
       "licenseFile": "quickshell/bar/plugins/LICENSE",
@@ -145,9 +145,13 @@
       "install": {
         "type": "copy",
         "items": [
-          {"source": "quickshell/bar/plugins/world-clock", "target": "~/.config/edots/plugins/world-clock"}
+          {"source": "quickshell/bar/plugins/world-clock", "target": "~/.config/edots/plugins/world-clock"},
+          {"source": "quickshell/bar/plugins/mini-games", "target": "~/.config/edots/plugins/mini-games"}
         ],
-        "verify": ["~/.config/edots/plugins/world-clock/plugin.json"]
+        "verify": [
+          "~/.config/edots/plugins/world-clock/plugin.json",
+          "~/.config/edots/plugins/mini-games/plugin.json"
+        ]
       },
       "site": {
         "icon": "assets/img/products/plugins.svg",
@@ -157,7 +161,7 @@
         "features": [
           {"title": "Manifest first", "text": "plugin.json declares the id, the surface, the bar module and its position. Everything else is plain QML."},
           {"title": "Safe to update", "text": "User plugins live in ~/.config/edots/plugins and override bundled ones, so dotfiles updates never lose your work."},
-          {"title": "One bundled example", "text": "world-clock adds a surface and a compact bar module — install it to see both entry points."}
+          {"title": "Two bundled examples", "text": "world-clock shows a surface and compact bar module; mini-games adds Hearts, Snake and 2048 with saved best scores."}
         ]
       }
     }

@@ -100,7 +100,7 @@ Switch in **Settings → Appearance**, with `edots theme toggleDesign`, or over 
 | **Night light** | `gammastep` with a manual temperature or a sunrise/sunset schedule, from the bar, Settings or `edots nightlight`. |
 | **Update centre** | Non-locking checks for repo, AUR and Flatpak updates. “Update all” opens a terminal running `upkg update`; nothing installs silently. |
 | **Default applications** | Pick the browser, mail client, terminal, file manager, archive tool, editor and viewers once. The choice rewrites MIME defaults, `environment.d` and fish, and drives `edots open`, `edots term`, `edots browse` and `edots files`. |
-| **Plugins** | Drop a folder with `plugin.json` into `~/.config/edots/plugins` to add a surface panel, a bar module, or both. Enable and reload from *Settings → Plugins* or `edots plugin`. The World Clock is a complete example. |
+| **Plugins** | Drop a folder with `plugin.json` into `~/.config/edots/plugins` to add a surface panel, a bar module, or both. Enable and reload from *Settings → Plugins* or `edots plugin`. Bundled examples: World Clock and **Mini Games** (Hearts, Snake and 2048 with keyboard/mouse controls and saved best scores; enabled by default as the **Play** bar entry). |
 | **Languages** | English and Ukrainian are complete; Polish, German and Spanish ship as partial packs with English fallback. |
 | **`edots` CLI** | One command for every surface and system action. `edots doctor` checks packages, fonts, links and services. |
 
@@ -322,7 +322,7 @@ catalog is [edots/products.json](edots/products.json); installed state lives in
 | **Edots Desktop** | shell, dashboard, lock screen, portal and palette engine | MIT |
 | **Nook Wallpapers** | wallpaper collection and the colour index | CC BY 4.0 |
 | **Nook Toolbox** | `upkg`, `utimer` and the task manager | MIT |
-| **Edots Plugins** | plugin SDK with the World Clock example | MIT |
+| **Edots Plugins** | plugin SDK with the World Clock and Mini Games examples | MIT |
 
 ```sh
 edots pkg list                 # ● installed  ◐ broken  ○ not installed

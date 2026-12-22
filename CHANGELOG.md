@@ -25,6 +25,13 @@ Releases are tagged `vX.Y.Z`. Run `./tools/release.sh X.Y.Z` to cut one.
   bar can stay compact on a larger UI or grow without enlarging panels and
   surfaces. The config generator starts it at the display-derived scale while
   keeping it independently editable.
+- Bundled **Mini Games** plugin: a compact **Play** bar entry and a floating
+  surface with three small games — osu!-style **Hearts** (click hearts on the
+  beat, or aim with arrows/WASD and press Space), **Snake** (arrows/WASD) and
+  **2048** (arrows/WASD or drag). Switch games with the tabs, `1`–`3` or `Tab`,
+  restart with `R` or the Restart button, and close with `Esc`. Best scores are
+  saved in `~/.local/state/edots/mini-games.json`. The plugin is enabled by
+  default and follows the Material, Nothing and Linear theme tokens.
 - Desktop widgets now live directly on the wallpaper and can be arranged:
   left-drag to move, a corner handle to resize (50–250 %), right-click for a
   per-widget menu (Move / Lock / Reset size / Reset position / Hide / Widget

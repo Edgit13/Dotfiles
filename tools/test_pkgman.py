@@ -202,14 +202,22 @@ class InstallTests(Sandbox):
     def test_copy_install_and_trash_on_remove(self):
         code, out = run(["install", "--skip-requirements", "edots-plugins"])
         self.assertEqual(code, 0)
-        plugin = self.home / ".config" / "edots" / "plugins" / "world-clock" / "plugin.json"
-        self.assertTrue(plugin.is_file())
+        plugins_root = self.home / ".config" / "edots" / "plugins"
+        world_clock = plugins_root / "world-clock" / "plugin.json"
+        mini_games = plugins_root / "mini-games" / "plugin.json"
+        self.assertTrue(world_clock.is_file())
+        self.assertTrue(mini_games.is_file())
+        self.assertTrue((plugins_root / "mini-games" / "MiniGames.qml").is_file())
+
+        code, out = run(["verify", "edots-plugins"])
+        self.assertEqual(code, 0)
 
         code, _ = run(["remove", "edots-plugins"])
         self.assertEqual(code, 0)
-        self.assertFalse(plugin.exists())
+        self.assertFalse(world_clock.exists())
+        self.assertFalse(mini_games.exists())
         trashed = list((self.state / "removed").rglob("plugin.json"))
-        self.assertEqual(len(trashed), 1)
+        self.assertEqual(len(trashed), 2)
 
     def test_missing_product_dependency_blocks(self):
         code, out = run(["install", "edots-plugins"])
