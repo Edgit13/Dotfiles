@@ -62,7 +62,7 @@ Item {
             ev.accepted = true
     }
     Component.onCompleted: {
-        if (scene.preview) { scene.intro = 1; return }
+        if (scene.preview || ThemePunktum.lite) { scene.intro = 1; if (!scene.preview) scene.focusInput(); return }
         scene.focusInput()
         introAnim.start()
     }
@@ -77,7 +77,9 @@ Item {
         Image {
             id: wpImg
             anchors.fill: parent
-            source: scene.ctl.wallpaperUrl
+            // light: шпалери не вантажимо взагалі; balanced: зменшені, щоб не їсти пам'ять
+            source: ThemePunktum.lite ? "" : scene.ctl.wallpaperUrl
+            sourceSize: ThemePunktum.mid ? Qt.size(1280, 720) : Qt.size(0, 0)
             fillMode: scene.fillMode === "fit" ? Image.PreserveAspectFit
                     : scene.fillMode === "stretch" ? Image.Stretch : Image.PreserveAspectCrop
             asynchronous: true
@@ -88,7 +90,7 @@ Item {
             anchors.fill: parent
             source: wpImg
             visible: wpImg.status === Image.Ready
-            blurEnabled: !ReliefState.effects && scene.blurStrength > 0
+            blurEnabled: ThemePunktum.blur && !ReliefState.effects && scene.blurStrength > 0
             blur: scene.blurStrength
             blurMax: scene.blurRadius
             saturation: ThemePunktum.extended ? -0.15 : -0.85
@@ -98,21 +100,29 @@ Item {
     Rectangle {
         anchors.fill: parent
         color: Theme.color.surface
-        opacity: wpFx.visible ? Math.max(scene.scrimOpacity, 0.6) : 1.0
+        opacity: wpFx.visible ? Math.max(scene.scrimOpacity, ThemePunktum.blur ? 0.6 : 0.78) : 1.0
         Behavior on opacity { NumberAnimation { duration: ThemePunktum.ms("fade") } }
     }
 
-    // напіврастрове поле: крапки ростуть за курсором
-    DotField {
+    // напіврастрове поле. Малюється один раз; за курсором його «пік» тягне лише ГПУ-зсув
+    // (DotField на локскріні перемальовував би Canvas на CPU при кожному русі миші — це й гальмувало)
+    DotParallax {
+        id: dots
         anchors.fill: parent
-        opacity: 0.5 * scene.intro
-        track: !scene.preview
-        auto: scene.preview
+        opacity: 0.36 * scene.intro
         cell: Math.max(8, Math.round(18 * scene.k))
-        density: 0.55
+        density: 0.42
         colorA: scene.ink
         colorB: ThemePunktum.extended ? scene.accent : Theme.color.outline
         alphaB: 0.8
+    }
+    MouseArea {
+        anchors.fill: parent
+        enabled: !scene.preview && !scene.editable
+        hoverEnabled: true
+        onPositionChanged: m => { if (ThemePunktum.animated) dots.point(m.x, m.y) }
+        onExited: dots.release()
+        onClicked: scene.focusInput()
     }
 
     LockDevBadge {
@@ -149,7 +159,7 @@ Item {
 
         // 60 крапок-секунд зі згасаючим хвостом
         Item {
-            visible: scene.showSeconds
+            visible: scene.showSeconds && !ThemePunktum.lite
             anchors.horizontalCenter: parent.horizontalCenter
             readonly property real pitch: Math.max(6, Math.round(11 * scene.k))
             width: 60 * pitch

@@ -925,6 +925,13 @@ Singleton {
 
             "f.theme.mode.label":              "Режим кольорів",
             "f.theme.mode.desc":               "Як у системі або примусово темний / світлий.",
+            "f.theme.punktumProgressive.label": "Поступові крапки",
+            "f.theme.punktumProgressive.desc":  "Punktum малює крапки потроху, за кілька кадрів і від центра до країв, тож шелл не підвисає, поки малюється поле чи фактура. Вимкни, щоб малювати все одразу.",
+            "f.theme.punktumPower.label":      "Сила Punktum",
+            "f.theme.punktumPower.desc":       "Скільки малює Punktum. Повна — усе. Збалансована — спокійніший растр, без розмиття шпалер на локскріні. Легка — статичні крапки, без розмиття, тіней і анімацій: для слабких ПК.",
+            "o.theme.punktumPower.full":       "Повна",
+            "o.theme.punktumPower.balanced":   "Збалансована",
+            "o.theme.punktumPower.light":      "Легка",
             "f.theme.design.label":            "Дизайн",
             "f.theme.design.desc":             "Material (стандартний), Nothing (монохром, dot-matrix, червоний акцент), Punktum (усе з крапок: чорний, графіт, світло-сірий), Punktum (extended) (те саме, але кольори зі шпалер) або Legacy · Linear (тонкі лінії, моно-підписи).",
             "f.theme.paletteScheme.label":     "Характер палітри",
@@ -1391,6 +1398,9 @@ Singleton {
         },
 
         en: {
+            "o.theme.punktumPower.full":       "Full",
+            "o.theme.punktumPower.balanced":   "Balanced",
+            "o.theme.punktumPower.light":      "Light",
             "o.theme.design.punktum":          "Punktum",
             "o.theme.design.punktum-extended": "Punktum (extended)",
             "o.theme.design.linear":           "Legacy · Linear",

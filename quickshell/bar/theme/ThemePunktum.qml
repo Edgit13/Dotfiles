@@ -1,5 +1,6 @@
 pragma Singleton
 import "root:/theme"
+import "root:/states"
 import QtQuick
 import Quickshell
 
@@ -24,6 +25,25 @@ Singleton {
     readonly property bool extended: ThemeSettings.punktumExtended
     readonly property bool dark: ThemeSettings.resolvedDark
     readonly property real k: ThemeSettings.uiScale
+
+    // ---- «сила дизайну»: full / balanced / light (theme.punktumPower) ----
+    // Для слабких ПК. Режим розвантаження шелла (ReliefState) завжди штовхає в light.
+    //   full      — усе: розмиття шпалер, два шари растру, живе поле, фактури, анімації
+    //   balanced  — крупніший растр, один шар, ~20 к/с, на локскріні шпалери зменшені й без розмиття
+    //   light     — статичні крапки, без розмиття, тіней, фактур та анімацій; на локскріні без шпалер
+    readonly property string power: ReliefState.effects ? "light" : ThemeSettings.punktumPower
+    readonly property bool lite: power === "light"
+    readonly property bool mid: power === "balanced"
+    readonly property bool blur: power === "full"
+    readonly property bool textures: !lite
+    readonly property bool animated: !lite
+    readonly property bool twoLayers: power === "full"
+    // Поступове малювання: крапки з'являються потроху (від центра до країв) за кілька кадрів,
+    // щоб GUI-потік не стояв, поки малюється поле чи фактура. Бюджет — мс на кадр.
+    readonly property bool progressive: ThemeSettings.punktumProgressive
+    readonly property real dotBudgetMs: !progressive ? 1000000 : lite ? 2.5 : mid ? 4 : 6
+    readonly property int fieldInterval: mid ? 50 : 33
+    readonly property real fieldCellScale: lite ? 1.8 : mid ? 1.4 : 1.0
 
     // ---- шрифти (перший наявний у системі) ----
     function _pick(list) {
@@ -54,7 +74,7 @@ Singleton {
     // ---- рух (мс): спокійний ----
     readonly property var _ms: ({ press: 100, hover: 160, state: 220, enter: 320, exit: 180, morph: 280, fade: 300, loader: 1100 })
     function ms(role) {
-        if (!ThemeSettings.animations) return 0
+        if (!ThemeSettings.animations || lite) return 0
         const base = _ms[role] !== undefined ? _ms[role] : 200
         return Math.max(0, Math.round(base / ThemeSettings.animationSpeed))
     }

@@ -444,14 +444,10 @@ Item {
             root.virtualRecent = false
             root.currentDir = String(data.path || root.currentDir)
             if (root.pendingHistory.length > 0) {
-                // Only fresh navigation extends/truncates history; Back, Forward
-                // and reloads keep the forward stack intact.
-                if (root.pendingRemember) {
-                    const h = root.history.slice(0, root.historyIndex + 1)
-                    if (h.length === 0 || h[h.length - 1] !== root.currentDir) h.push(root.currentDir)
-                    root.history = h
-                    root.historyIndex = h.length - 1
-                }
+                const h = root.history.slice(0, root.historyIndex + 1)
+                if (h.length === 0 || h[h.length - 1] !== root.currentDir) h.push(root.currentDir)
+                root.history = h
+                root.historyIndex = h.length - 1
                 root.pendingHistory = ""
             }
         }
@@ -550,7 +546,7 @@ Item {
     function activate(entry) {
         if (!entry) return
         if (entry.dir) {
-            // Folders always navigate, including in save mode.
+            if (root.saveMode) { root.saveName = entry.name; return }
             root.navigate(entry.path, true)
             return
         }
@@ -819,8 +815,6 @@ Item {
             onActivated: Qt.callLater(() => { if (searchInput) searchInput.forceActiveFocus() })
         }
         Shortcut { sequence: "Ctrl+H"; onActivated: root.toggleHidden() }
-        Shortcut { sequence: "Alt+Left"; onActivated: root.goBack() }
-        Shortcut { sequence: "Alt+Right"; onActivated: root.goForward() }
 
         Rectangle {
             anchors.fill: parent

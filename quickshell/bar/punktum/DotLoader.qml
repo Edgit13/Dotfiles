@@ -14,7 +14,7 @@ Item {
     property int mode: -1
     property int stepMs: 1100
     property int cycle: 0
-    readonly property int stage: mode >= 0 ? mode : cycle
+    readonly property int stage: mode >= 0 ? mode : (ThemePunktum.lite && cycle === 0 ? 1 : cycle)
     property real phase: 0
 
     implicitWidth: size

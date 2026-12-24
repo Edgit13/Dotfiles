@@ -396,6 +396,16 @@ ShellRoot {
             Theme.set("design", order[(i + 1) % order.length])
         }
         function setMode(mode: string): void { Theme.set("mode", mode) }
+        // «сила» Punktum для слабких ПК: full | balanced | light
+        function setProgressive(on: bool): void { Settings.set("theme", "punktumProgressive", on) }
+        function setPower(name: string): void {
+            if (["full", "balanced", "light"].indexOf(name) < 0) return
+            Settings.set("theme", "punktumPower", name)
+        }
+        function togglePower(): void {
+            const order = ["full", "balanced", "light"]
+            Settings.set("theme", "punktumPower", order[(order.indexOf(ThemeSettings.punktumPower) + 1) % order.length])
+        }
         function toggleMode(): void { Theme.set("mode", ThemeSettings.wantedMode === "light" ? "dark" : "light") }
         function setTransition(style: string): void { Theme.set("transition", style) }
     }

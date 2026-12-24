@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import "root:/theme"
 import "root:/services"
 import "root:/widgets/desktop"
+import "."
 import "material"
 import QtQuick
 import QtQuick.Layouts

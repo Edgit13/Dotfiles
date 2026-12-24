@@ -20,7 +20,7 @@ Item {
     property color color: ThemeElevation.surfaceFor(level)
     readonly property real shadowOpacity: ThemeElevation.opacity(level)
     property bool shadowVisible: level > 0.05 && shadowOpacity > 0.001
-                                  && !ReliefState.effects && Settings.get("theme", "shadows")
+                                  && !ReliefState.effects && !(ThemeSettings.punktum && ThemePunktum.lite) && Settings.get("theme", "shadows")
     property alias content: caster   // фон-прямокутник (для border тощо)
 
     // SDF-тінь позаду caster. Один шейдерний прохід, без layer/MultiEffect.
