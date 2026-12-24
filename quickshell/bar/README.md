@@ -20,15 +20,15 @@
 
 | | |
 |---|---|
-| 🎨 **Три дизайни** | Material 3 Expressive, Nothing (монохром, dot-matrix, один червоний акцент) і Linear (тонкі лінії, моно-підписи). Світла й темна теми; перемикання наживо в *Settings → Appearance* або `edots theme toggleDesign`. |
-| 🧩 **Три стилі бару** | Суцільна смужка, компактний пілл або три плаваючі капсули («острівці») — на будь-якому краї екрана й окремо для кожного монітора. |
+| 🎨 **П'ять дизайнів** | Material 3 Expressive, Nothing (монохром, dot-matrix, один червоний акцент), Punktum (крапки й пігулки, монохром), Punktum extended (крапки, підфарбовані зі шпалер) і Linear (тонкі лінії, моно-підписи). Світла й темна теми; перемикання наживо в *Settings → Appearance* або `edots theme toggleDesign`. |
+| 🧩 **Три стилі бару** | Суцільна смужка, компактний пілл або три плаваючі капсули («острівці») — на будь-якому краї екрана й окремо для кожного монітора. **Розмір бару** масштабує товщину, модулі, іконки та відступи незалежно від глобального масштабу інтерфейсу. |
 | 🪄 **Морф** | Панелі (лаунчер, шпалери, буфер обміну, мікшер, Wi-Fi, медіа, живлення…) ростуть прямо з бару: зі смужки — з натиснутого модуля, з пілла — із себе, кожна капсула — окремо. |
 | 🫧 **Жива капсула** | Нове сповіщення, таймер до 30 хвилин або трек, що грає, виїжджають у пілл маленьким чипом і самі зникають. |
 | 📊 **Дашборд** | Огляд, медіа, продуктивність, робочі простори, планувальник. Погода з Open-Meteo без API-ключа. |
 | 🔔 **Власний демон сповіщень** | Спливні сповіщення, центр сповіщень, DND, пошук, закріплення, відкладання, правила для застосунків. `swaync` не потрібен. |
-| 🔒 **Лок-скрін** | `ext-session-lock-v1` + PAM, необов'язковий Face ID. Окремі сцени для Material, Nothing і Linear. |
-| ⚙️ **Settings** | Окреме вікно з пошуком по всіх опціях і ↺-скиданням біля кожного контролу, пресети. |
-| 🧱 **Плагіни** | Папка з `plugin.json` додає панель і/або модуль бару. |
+| 🔒 **Лок-скрін** | `ext-session-lock-v1` + PAM, необов'язковий Face ID. Окремі сцени для Material, Nothing, Linear і Punktum. |
+| ⚙️ **Settings** | Окреме вікно в режимах **overlay**, **window** або **fullscreen**, з пошуком по всіх опціях і ↺-скиданням біля кожного контролу, пресети. Порядок сторінок і приховування зайвих — у *Settings → General → Page settings*. |
+| 🧱 **Плагіни** | Папка з `plugin.json` додає панель і/або модуль бару. Вбудовані World Clock і Mini Games. |
 | 🎄 **Новорічний трим** | Див. нижче. |
 
 ## Новорічний трим
@@ -44,8 +44,9 @@
 
 ```
 quickshell/bar/
-├── shell.qml  ShellNext.qml  files.qml    # точки входу
-├── theme/            # токени: колір, типографіка, рух, форми — Material, Nothing, Linear
+├── shell.qml  ShellNext.qml              # точки входу
+├── theme/            # токени: колір, типографіка, рух, форми — Material, Nothing, Linear, Punktum
+├── punktum/          # примітиви Punktum: поле крапок, завантажувач, метр, фон, паралакс…
 ├── linear/           # примітиви Linear: рамка, лінійка, сітка, кнопка, слайдер, метр…
 ├── shell/            # BarWindow, MorphSurface, SurfaceOverlay, ShellState
 ├── modules/          # модулі бару (годинник, гучність, мережа, медіа, …) + common/
@@ -55,12 +56,12 @@ quickshell/bar/
 ├── media/  osd/      # медіа-компоненти, OSD гучності й яскравості
 ├── dock/             # док (див. ../dock/README.md)
 ├── screentool/       # скриншот, OCR, Lens, запис екрана
-├── lockscreen/       # LockM3, LockNothing, LockLinear, PAM-хелпер
+├── lockscreen/       # LockM3, LockNothing, LockLinear, LockPunktum, PAM-хелпер
 ├── services/         # Mango, аудіо, мережа, медіа, погода, плагіни, сповіщення…
 ├── settings/         # вікно Settings: сторінки, контроли, схема, переклади
 ├── states/           # ігровий режим, режим пілла, новорічний сезон…
 ├── plugins/          # вбудовані приклади плагінів
-├── widgets/          # десктоп-віджети
+├── widgets/          # десктоп-віджети + вбудована бібліотека (widgets/library/)
 ├── windows/          # Convert ring, Polkit, диспетчер завдань
 ├── portal/           # xdg-desktop-portal: FileChooser + ScreenCast picker
 ├── scripts/          # допоміжні Python/shell-скрипти
@@ -85,7 +86,7 @@ edots doctor                                  # перевірка пакеті�
 edots launcher | wall | clipboard | wifi | mixer | media | power | binds
 edots settings
 edots dashboard
-edots theme toggleDesign        # Material → Nothing → Linear
+edots theme toggleDesign        # Material → Nothing → Punktum → Punktum extended → Linear
 ```
 
 Сирий IPC: `qs -p ~/.config/quickshell/bar/shell.qml ipc call <target> <function>` — цілі `pill`, `dashboard`, `tasks`, `settingsapp`, `screentool`, `notifications`, `osd`, `theme`, `plugins`, `dock`, `ilock`, `filepicker`, `picker`, `portal` та інші.
@@ -95,7 +96,7 @@ edots theme toggleDesign        # Material → Nothing → Linear
 `xdg-desktop-portal` віддає діалоги застосунків системним бекендам. Edots додає власний:
 
 - **FileChooser** — нативний вибір файлів у стилі бару (`portal/PortalFilePicker.qml`):
-  місця й диски, breadcrumbs, історія, пошук, фільтри порталу, приховані файли,
+  місця й диски, breadcrumbs, історія папок з <kbd>Alt</kbd>+<kbd>←</kbd>/<kbd>→</kbd> і <kbd>Alt</kbd>+<kbd>↑</kbd>, пошук, фільтри порталу, приховані файли,
   сортування, множинний вибір, режими збереження / кількох файлів / папки,
   підтвердження перезапису. Бекенд — `portal/edots-portal` (Python + Gio,
   D-Bus `org.freedesktop.impl.portal.desktop.edots`).
@@ -157,6 +158,8 @@ qs -p ~/.config/quickshell/bar/shell.qml ipc call screentool circle
 Віджети лежать просто на шпалерах. `qs -c bar ipc call widgets edit` (або перемикач **Режим редагування** в налаштуваннях) вмикає розкладку: тягніть віджет лівою кнопкою, тягніть за кутовий маркер, щоб змінити розмір (50–250 %), правий клік відкриває меню — **Перемістити / Замкнути / Скинути розмір / Скинути позицію / Сховати / Налаштування віджетів**. Замкнений віджет не рухається й не масштабується, але меню працює; позиції, розміри й замки зберігаються одразу.
 
 Окрім годинника, погоди, медіа та ресурсів, доступні **Календар** (місяць із підсвіченим сьогоднішнім днем і крапками справ/таймерів), **Справи** (активні задачі з `TodoService`; клік по рядку позначає виконаною) і **Таймери** (найближчий таймер `utimer`). Нові віджети типово вимкнені — увімкніть їх у режимі редагування або в *Settings → Widgets*.
+
+**Бібліотека віджетів** у `widgets/library/` (dot-clock, year-dots, battery, system-dots, note, toggles, volume, ticker, countdown, moon, dot-field) використовує публічний реєстр віджетів: покладіть папку з `widget.json` і QML у `~/.config/edots/widgets/<id>/` та увімкніть у *Settings → Widgets → Widget library*. Деталі — [widgets/README.md](widgets/README.md).
 
 <br>
 

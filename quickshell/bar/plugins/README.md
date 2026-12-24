@@ -92,7 +92,7 @@ stay inside the plugin folder and be plain `.qml` files (max 1.5 MB).
   - **2048** — merge with arrows/WASD or drag; `Space` restarts after game over.
 
   Best scores persist in `~/.local/state/edots/mini-games.json`. All games use
-  shared `Theme` tokens and follow Material, Nothing and Linear.
+  shared `Theme` tokens and follow Material, Nothing, Punktum and Linear.
 
 ## Writing QML
 

@@ -20,15 +20,15 @@
 
 | | |
 |---|---|
-| 🎨 **Three designs** | Material 3 Expressive, Nothing (monochrome, dot-matrix, one red accent) and Linear (hairlines, mono labels). Light and dark; switch live in *Settings → Appearance* or with `edots theme toggleDesign`. |
-| 🧩 **Three bar styles** | One full strip, a compact pill or three floating capsules (“islands”) — on any screen edge and per monitor. |
+| 🎨 **Five designs** | Material 3 Expressive, Nothing (monochrome, dot-matrix, one red accent), Punktum (dots and pills, monochrome), Punktum extended (dots tinted from the wallpaper) and Linear (hairlines, mono labels). Light and dark; switch live in *Settings → Appearance* or with `edots theme toggleDesign`. |
+| 🧩 **Three bar styles** | One full strip, a compact pill or three floating capsules (“islands”) — on any screen edge and per monitor. **Bar size** scales thickness, modules, icons and spacing independently from the global UI scale. |
 | 🪄 **Morph** | Panels (launcher, wallpapers, clipboard, mixer, Wi-Fi, media, power…) grow straight out of the bar: from the clicked module on the strip, from itself on the pill, each capsule on its own. |
 | 🫧 **Live capsule** | A new notification, a timer under 30 minutes or the playing track slides into the pill as a small chip and clears itself. |
 | 📊 **Dashboard** | Overview, Media, Performance, Workspaces and Planner. Weather from Open-Meteo, no API key. |
 | 🔔 **Own notification daemon** | Popups, a notification center, DND, search, pin, snooze and per-app rules. `swaync` is not needed. |
-| 🔒 **Lock screen** | `ext-session-lock-v1` + PAM, optional Face ID. Separate scenes for Material, Nothing and Linear. |
-| ⚙️ **Settings** | A separate window with search across every option, a ↺ reset on each control and presets. |
-| 🧱 **Plugins** | A folder with `plugin.json` adds a panel and/or a bar module. |
+| 🔒 **Lock screen** | `ext-session-lock-v1` + PAM, optional Face ID. Separate scenes for Material, Nothing, Linear and Punktum. |
+| ⚙️ **Settings** | A separate window in **overlay**, **window** or **fullscreen** mode, with search across every option, a ↺ reset on each control and presets. Reorder pages and hide unused ones in *Settings → General → Page settings*. |
+| 🧱 **Plugins** | A folder with `plugin.json` adds a panel and/or a bar module. Bundled World Clock and Mini Games. |
 | 🎄 **New Year trim** | See below. |
 
 ## New Year trim
@@ -44,8 +44,9 @@ Code: `states/HolidayState.qml` (season and accent), `modules/clock/ClockModule.
 
 ```
 quickshell/bar/
-├── shell.qml  ShellNext.qml  files.qml    # entry points
-├── theme/            # tokens: colour, type, motion, shape — Material, Nothing, Linear
+├── shell.qml  ShellNext.qml              # entry points
+├── theme/            # tokens: colour, type, motion, shape — Material, Nothing, Linear, Punktum
+├── punktum/          # Punktum primitives: dot field, loader, meter, backdrop, parallax…
 ├── linear/           # Linear primitives: frame, rule, grid, button, slider, meter…
 ├── shell/            # BarWindow, MorphSurface, SurfaceOverlay, ShellState
 ├── modules/          # bar modules (clock, volume, network, media, …) + common/
@@ -55,12 +56,12 @@ quickshell/bar/
 ├── media/  osd/      # media components, volume and brightness OSD
 ├── dock/             # the dock (see ../dock/README.md)
 ├── screentool/       # screenshot, OCR, Lens, screen recording
-├── lockscreen/       # LockM3, LockNothing, LockLinear, PAM helper
+├── lockscreen/       # LockM3, LockNothing, LockLinear, LockPunktum, PAM helper
 ├── services/         # Mango, audio, network, media, weather, plugins, notifications…
 ├── settings/         # the Settings window: pages, controls, schema, translations
 ├── states/           # game mode, pill design, the New Year season…
 ├── plugins/          # bundled plugin examples
-├── widgets/          # desktop widgets
+├── widgets/          # desktop widgets + bundled library (widgets/library/)
 ├── windows/          # Convert ring, Polkit, task manager
 ├── portal/           # xdg-desktop-portal: FileChooser + ScreenCast picker
 ├── scripts/          # helper Python/shell scripts
@@ -85,7 +86,7 @@ Installing the whole system is covered in the [main README](../../README.md) (In
 edots launcher | wall | clipboard | wifi | mixer | media | power | binds
 edots settings
 edots dashboard
-edots theme toggleDesign        # Material → Nothing → Linear
+edots theme toggleDesign        # Material → Nothing → Punktum → Punktum extended → Linear
 ```
 
 Raw IPC: `qs -p ~/.config/quickshell/bar/shell.qml ipc call <target> <function>` — targets include `pill`, `dashboard`, `tasks`, `settingsapp`, `screentool`, `notifications`, `osd`, `theme`, `plugins`, `dock`, `ilock`, `filepicker`, `picker`, `portal` and more.
@@ -95,8 +96,8 @@ Raw IPC: `qs -p ~/.config/quickshell/bar/shell.qml ipc call <target> <function>`
 `xdg-desktop-portal` routes application dialogs to system backends. Edots ships its own:
 
 - **FileChooser** — a native file picker in the bar's visual language
-  (`portal/PortalFilePicker.qml`): places and devices, breadcrumbs, history,
-  search, portal filters, hidden files, sorting, multi-select,
+  (`portal/PortalFilePicker.qml`): places and devices, breadcrumbs, folder
+  history with <kbd>Alt</kbd>+<kbd>←</kbd>/<kbd>→</kbd> and <kbd>Alt</kbd>+<kbd>↑</kbd>, search, portal filters, hidden files, sorting, multi-select,
   save / save-files / folder modes and overwrite confirmation. The backend is
   `portal/edots-portal` (Python + Gio, D-Bus
   `org.freedesktop.impl.portal.desktop.edots`).
@@ -158,6 +159,8 @@ Needs `grim`, `magick` and `wl-clipboard`. Turn off search-on-release in *Settin
 Widgets sit directly on the wallpaper. `qs -c bar ipc call widgets edit` (or the **Edit mode** switch in Settings) turns on arranging: drag a widget with the left button, drag its corner handle to resize (50–250 %), right-click for the widget menu — **Move / Lock / Reset size / Reset position / Hide / Widget settings**. A locked widget cannot be moved or resized but still has its menu; positions, sizes and locks are saved immediately.
 
 Besides clock, weather, media and resources there are **Calendar** (month grid with today highlighted and dots for tasks/timers), **Tasks** (active `TodoService` items; click a row to complete it) and **Timers** (next `utimer` countdown). The new widgets are off by default — enable them in edit mode or *Settings → Widgets*.
+
+The **widget library** in `widgets/library/` (dot clock, year dots, battery, system dots, note, toggles, volume, ticker, countdown, moon, dot field) uses the public widget registry: drop a folder with `widget.json` and QML into `~/.config/edots/widgets/<id>/`, then enable it in *Settings → Widgets → Widget library*. See [widgets/README.md](widgets/README.md).
 
 <br>
 

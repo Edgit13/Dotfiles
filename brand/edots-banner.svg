@@ -49,24 +49,34 @@
   <text x="200" y="164" font-family="Google Sans Flex" font-size="126" font-weight="700" letter-spacing="-4" fill="url(#fade)">Edots</text>
   <circle cx="536" cy="147" r="13" fill="#74E7C8"/>
 
-  <text x="202" y="208" font-family="JetBrainsMono Nerd Font" font-size="12.5" letter-spacing="2.2" fill="#a09a8d">ONE SHELL · THREE DESIGNS · EVERY PIXEL FROM YOUR WALLPAPER</text>
+  <text x="202" y="208" font-family="JetBrainsMono Nerd Font" font-size="12.5" letter-spacing="2.2" fill="#a09a8d">ONE SHELL · FIVE DESIGNS · EVERY PIXEL FROM YOUR WALLPAPER</text>
 
   <!-- design chips -->
-  <g font-family="JetBrainsMono Nerd Font" font-size="12.5" letter-spacing="2">
+  <g font-family="JetBrainsMono Nerd Font" font-size="9.5" letter-spacing="1.1">
     <g transform="translate(202,240)">
-      <rect width="202" height="42" rx="21" fill="#ffffff" fill-opacity=".045" stroke="#ffffff" stroke-opacity=".12"/>
-      <circle cx="24" cy="21" r="5" fill="#CDBFF0"/>
-      <text x="40" y="26" fill="#ded9ce">MATERIAL 3</text>
+      <rect width="158" height="42" rx="21" fill="#ffffff" fill-opacity=".045" stroke="#ffffff" stroke-opacity=".12"/>
+      <circle cx="18" cy="21" r="4.5" fill="#CDBFF0"/>
+      <text x="31" y="25" fill="#ded9ce">MATERIAL 3</text>
     </g>
-    <g transform="translate(418,240)">
-      <rect width="176" height="42" rx="21" fill="#ffffff" fill-opacity=".045" stroke="#ffffff" stroke-opacity=".12"/>
-      <circle cx="24" cy="21" r="5" fill="#E01B24"/>
-      <text x="40" y="26" fill="#ded9ce">NOTHING</text>
+    <g transform="translate(367,240)">
+      <rect width="122" height="42" rx="21" fill="#ffffff" fill-opacity=".045" stroke="#ffffff" stroke-opacity=".12"/>
+      <circle cx="18" cy="21" r="4.5" fill="#E01B24"/>
+      <text x="31" y="25" fill="#ded9ce">NOTHING</text>
     </g>
-    <g transform="translate(608,240)">
-      <rect width="162" height="42" rx="21" fill="#ffffff" fill-opacity=".045" stroke="#ffffff" stroke-opacity=".12"/>
-      <circle cx="24" cy="21" r="5" fill="#74E7C8"/>
-      <text x="40" y="26" fill="#ded9ce">LINEAR</text>
+    <g transform="translate(496,240)">
+      <rect width="136" height="42" rx="21" fill="#ffffff" fill-opacity=".045" stroke="#ffffff" stroke-opacity=".12"/>
+      <circle cx="18" cy="21" r="4.5" fill="#F4F1EA"/>
+      <text x="31" y="25" fill="#ded9ce">PUNKTUM</text>
+    </g>
+    <g transform="translate(639,240)">
+      <rect width="198" height="42" rx="21" fill="#ffffff" fill-opacity=".045" stroke="#ffffff" stroke-opacity=".12"/>
+      <circle cx="18" cy="21" r="4.5" fill="#E8C9A0"/>
+      <text x="31" y="25" fill="#ded9ce">PUNKTUM EXTENDED</text>
+    </g>
+    <g transform="translate(844,240)">
+      <rect width="100" height="42" rx="21" fill="#ffffff" fill-opacity=".045" stroke="#ffffff" stroke-opacity=".12"/>
+      <circle cx="18" cy="21" r="4.5" fill="#74E7C8"/>
+      <text x="31" y="25" fill="#ded9ce">LINEAR</text>
     </g>
   </g>
 
@@ -74,54 +84,82 @@
   <text x="202" y="404" font-family="JetBrainsMono Nerd Font" font-size="11.5" letter-spacing="1.6" fill="#4e4b45">the desktop, the apps and the portal dialogs share one palette engine</text>
 
   <!-- design stack -->
-  <g transform="translate(960,58)">
+  <g transform="translate(960,20)">
     <!-- material card -->
     <g transform="translate(0,0)">
-      <rect width="566" height="104" rx="18" fill="#0e0f12" stroke="#ffffff" stroke-opacity=".10"/>
-      <rect x="0" y="18" width="5" height="68" rx="2.5" fill="#CDBFF0"/>
-      <text x="26" y="34" font-family="JetBrainsMono Nerd Font" font-size="11.5" letter-spacing="2.2" fill="#CDBFF0">01 · MATERIAL 3</text>
-      <text x="26" y="63" font-family="Google Sans Flex" font-size="21" font-weight="600" fill="#F4F1EA">Soft, tonal, expressive</text>
-      <text x="26" y="86" font-family="JetBrainsMono Nerd Font" font-size="10.5" letter-spacing=".8" fill="#8b877e">tonal surfaces · dynamic colour · round shapes</text>
-      <g transform="translate(410,34)">
-        <rect width="46" height="16" rx="8" fill="#CDBFF0" opacity=".9"/>
-        <rect x="56" width="72" height="16" rx="8" fill="#CDBFF0" opacity=".52"/>
-        <rect x="138" width="18" height="16" rx="8" fill="#CDBFF0" opacity=".28"/>
-        <circle cx="26" cy="38" r="12" fill="#CDBFF0" opacity=".90"/>
-        <circle cx="60" cy="38" r="6" fill="#CDBFF0" opacity=".45"/>
-        <circle cx="82" cy="38" r="6" fill="#CDBFF0" opacity=".30"/>
+      <rect width="566" height="68" rx="16" fill="#0e0f12" stroke="#ffffff" stroke-opacity=".10"/>
+      <rect x="0" y="12" width="5" height="44" rx="2.5" fill="#CDBFF0"/>
+      <text x="26" y="21" font-family="JetBrainsMono Nerd Font" font-size="9.5" letter-spacing="2.2" fill="#CDBFF0">01 · MATERIAL 3</text>
+      <text x="26" y="43" font-family="Google Sans Flex" font-size="17" font-weight="600" fill="#F4F1EA">Soft, tonal, expressive</text>
+      <text x="26" y="59" font-family="JetBrainsMono Nerd Font" font-size="9.5" letter-spacing=".8" fill="#8b877e">tonal surfaces · dynamic colour · round shapes</text>
+      <g transform="translate(424,20)">
+        <rect width="42" height="13" rx="6.5" fill="#CDBFF0" opacity=".9"/>
+        <rect x="50" width="62" height="13" rx="6.5" fill="#CDBFF0" opacity=".52"/>
+        <rect x="120" width="16" height="13" rx="6.5" fill="#CDBFF0" opacity=".28"/>
+        <circle cx="22" cy="33" r="10" fill="#CDBFF0" opacity=".90"/>
+        <circle cx="52" cy="33" r="5" fill="#CDBFF0" opacity=".45"/>
+        <circle cx="70" cy="33" r="5" fill="#CDBFF0" opacity=".30"/>
       </g>
     </g>
 
     <!-- nothing card -->
-    <g transform="translate(0,120)">
-      <rect width="566" height="104" rx="6" fill="#0b0b0b" stroke="#ffffff" stroke-opacity=".16"/>
-      <rect x="0" y="18" width="5" height="68" fill="#E01B24"/>
-      <text x="26" y="34" font-family="JetBrainsMono Nerd Font" font-size="11.5" letter-spacing="2.2" fill="#F4F1EA">02 · NOTHING</text>
-      <text x="26" y="63" font-family="JetBrainsMono Nerd Font" font-size="19" font-weight="600" fill="#F4F1EA">MONOCHROME, DOT MATRIX.</text>
-      <text x="26" y="86" font-family="JetBrainsMono Nerd Font" font-size="10.5" letter-spacing=".8" fill="#8b877e">one red accent · glyph rings · strict grid</text>
-      <g transform="translate(410,24)" stroke="#F4F1EA" fill="none">
-        <circle cx="42" cy="26" r="21" stroke-width="2.4" stroke-dasharray="4 4" opacity=".8"/>
-        <circle cx="42" cy="26" r="12" stroke-width="2" opacity=".45"/>
-        <circle cx="42" cy="26" r="3.5" fill="#E01B24" stroke="none"/>
-        <circle cx="108" cy="18" r="3" fill="#F4F1EA" stroke="none" opacity=".45"/>
-        <circle cx="120" cy="18" r="3" fill="#F4F1EA" stroke="none" opacity=".25"/>
-        <circle cx="132" cy="18" r="3" fill="#F4F1EA" stroke="none" opacity=".12"/>
+    <g transform="translate(0,78)">
+      <rect width="566" height="68" rx="6" fill="#0b0b0b" stroke="#ffffff" stroke-opacity=".16"/>
+      <rect x="0" y="12" width="5" height="44" fill="#E01B24"/>
+      <text x="26" y="21" font-family="JetBrainsMono Nerd Font" font-size="9.5" letter-spacing="2.2" fill="#F4F1EA">02 · NOTHING</text>
+      <text x="26" y="43" font-family="JetBrainsMono Nerd Font" font-size="15" font-weight="600" fill="#F4F1EA">MONOCHROME, DOT MATRIX.</text>
+      <text x="26" y="59" font-family="JetBrainsMono Nerd Font" font-size="9.5" letter-spacing=".8" fill="#8b877e">one red accent · glyph rings · strict grid</text>
+      <g transform="translate(430,12)" stroke="#F4F1EA" fill="none">
+        <circle cx="34" cy="20" r="16" stroke-width="2.2" stroke-dasharray="4 4" opacity=".8"/>
+        <circle cx="34" cy="20" r="9" stroke-width="1.8" opacity=".45"/>
+        <circle cx="34" cy="20" r="3" fill="#E01B24" stroke="none"/>
+        <circle cx="86" cy="14" r="2.5" fill="#F4F1EA" stroke="none" opacity=".45"/>
+        <circle cx="96" cy="14" r="2.5" fill="#F4F1EA" stroke="none" opacity=".25"/>
+        <circle cx="106" cy="14" r="2.5" fill="#F4F1EA" stroke="none" opacity=".12"/>
+      </g>
+    </g>
+
+    <!-- punktum card -->
+    <g transform="translate(0,156)">
+      <rect width="566" height="68" rx="34" fill="#0e0e10" stroke="#ffffff" stroke-opacity=".12"/>
+      <rect x="0" y="12" width="5" height="44" rx="2.5" fill="#F4F1EA"/>
+      <text x="26" y="21" font-family="JetBrainsMono Nerd Font" font-size="9.5" letter-spacing="2.2" fill="#F4F1EA">03 · PUNKTUM</text>
+      <text x="26" y="43" font-family="Google Sans Flex" font-size="17" font-weight="600" fill="#F4F1EA">Everything is made of dots.</text>
+      <text x="26" y="59" font-family="JetBrainsMono Nerd Font" font-size="9.5" letter-spacing=".8" fill="#8b877e">pills · Doto digits · calm motion · monochrome</text>
+      <g transform="translate(426,14)" fill="#F4F1EA">
+        <circle cx="10" cy="10" r="2.2" opacity=".9"/><circle cx="24" cy="10" r="2.2" opacity=".65"/><circle cx="38" cy="10" r="2.2" opacity=".45"/><circle cx="52" cy="10" r="2.2" opacity=".28"/><circle cx="66" cy="10" r="2.2" opacity=".15"/>
+        <circle cx="10" cy="23" r="2.2" opacity=".55"/><circle cx="24" cy="23" r="2.2" opacity=".9"/><circle cx="38" cy="23" r="2.2" opacity=".7"/><circle cx="52" cy="23" r="2.2" opacity=".4"/><circle cx="66" cy="23" r="2.2" opacity=".2"/>
+        <circle cx="10" cy="36" r="2.2" opacity=".25"/><circle cx="24" cy="36" r="2.2" opacity=".5"/><circle cx="38" cy="36" r="2.2" opacity=".85"/><circle cx="52" cy="36" r="2.2" opacity=".55"/><circle cx="66" cy="36" r="2.2" opacity=".3"/>
+      </g>
+    </g>
+
+    <!-- punktum extended card -->
+    <g transform="translate(0,234)">
+      <rect width="566" height="68" rx="34" fill="#111012" stroke="#ffffff" stroke-opacity=".12"/>
+      <rect x="0" y="12" width="5" height="44" rx="2.5" fill="#E8C9A0"/>
+      <text x="26" y="21" font-family="JetBrainsMono Nerd Font" font-size="9.5" letter-spacing="2.2" fill="#E8C9A0">04 · PUNKTUM EXTENDED</text>
+      <text x="26" y="43" font-family="Google Sans Flex" font-size="17" font-weight="600" fill="#F4F1EA">The same dots, in your colours.</text>
+      <text x="26" y="59" font-family="JetBrainsMono Nerd Font" font-size="9.5" letter-spacing=".8" fill="#8b877e">tinted neutrals · wallpaper accents · same shapes</text>
+      <g transform="translate(426,14)">
+        <circle cx="10" cy="10" r="2.2" fill="#CDBFF0" opacity=".9"/><circle cx="24" cy="10" r="2.2" fill="#CDBFF0" opacity=".65"/><circle cx="38" cy="10" r="2.2" fill="#74E7C8" opacity=".5"/><circle cx="52" cy="10" r="2.2" fill="#E8C9A0" opacity=".4"/><circle cx="66" cy="10" r="2.2" fill="#E8C9A0" opacity=".2"/>
+        <circle cx="10" cy="23" r="2.2" fill="#74E7C8" opacity=".55"/><circle cx="24" cy="23" r="2.2" fill="#CDBFF0" opacity=".9"/><circle cx="38" cy="23" r="2.2" fill="#E8C9A0" opacity=".7"/><circle cx="52" cy="23" r="2.2" fill="#74E7C8" opacity=".45"/><circle cx="66" cy="23" r="2.2" fill="#CDBFF0" opacity=".25"/>
+        <circle cx="10" cy="36" r="2.2" fill="#E8C9A0" opacity=".3"/><circle cx="24" cy="36" r="2.2" fill="#74E7C8" opacity=".5"/><circle cx="38" cy="36" r="2.2" fill="#CDBFF0" opacity=".85"/><circle cx="52" cy="36" r="2.2" fill="#E8C9A0" opacity=".55"/><circle cx="66" cy="36" r="2.2" fill="#74E7C8" opacity=".3"/>
       </g>
     </g>
 
     <!-- linear card -->
-    <g transform="translate(0,240)">
-      <rect width="566" height="104" rx="4" fill="#0a0b0c" stroke="#ffffff" stroke-opacity=".14"/>
-      <rect x="0" y="18" width="5" height="68" fill="#74E7C8"/>
-      <text x="26" y="34" font-family="JetBrainsMono Nerd Font" font-size="11.5" letter-spacing="2.2" fill="#74E7C8">03 · LINEAR</text>
-      <text x="26" y="63" font-family="JetBrainsMono Nerd Font" font-size="19" font-weight="600" fill="#F4F1EA">BLUEPRINT, HAIRLINE, MONO.</text>
-      <text x="26" y="86" font-family="JetBrainsMono Nerd Font" font-size="10.5" letter-spacing=".8" fill="#8b877e">native LCh palette · corner ticks · 1 px rules</text>
-      <g transform="translate(408,20)" stroke="#74E7C8" stroke-width="1.2" opacity=".85">
-        <path d="M0 0h150v60H0z" fill="none" stroke-opacity=".25"/>
-        <path d="M0 0v10M0 0h10M150 0v10M150 0h-10M0 60v-10M0 60h10M150 60v-10M150 60h-10" fill="none"/>
-        <path d="M18 14h44M18 22h70M18 30h30M18 44h96" stroke-opacity=".55"/>
-        <circle cx="134" cy="30" r="8" fill="none" stroke="#74E7C8" stroke-opacity=".7"/>
-        <circle cx="134" cy="30" r="2.5" fill="#74E7C8" stroke="none"/>
+    <g transform="translate(0,312)">
+      <rect width="566" height="68" rx="4" fill="#0a0b0c" stroke="#ffffff" stroke-opacity=".14"/>
+      <rect x="0" y="12" width="5" height="44" fill="#74E7C8"/>
+      <text x="26" y="21" font-family="JetBrainsMono Nerd Font" font-size="9.5" letter-spacing="2.2" fill="#74E7C8">05 · LINEAR</text>
+      <text x="26" y="43" font-family="JetBrainsMono Nerd Font" font-size="15" font-weight="600" fill="#F4F1EA">BLUEPRINT, HAIRLINE, MONO.</text>
+      <text x="26" y="59" font-family="JetBrainsMono Nerd Font" font-size="9.5" letter-spacing=".8" fill="#8b877e">native LCh palette · corner ticks · 1 px rules</text>
+      <g transform="translate(430,14)" stroke="#74E7C8" stroke-width="1.2" opacity=".85">
+        <path d="M0 0h104v40H0z" fill="none" stroke-opacity=".25"/>
+        <path d="M0 0v8M0 0h8M104 0v8M104 0h-8M0 40v-8M0 40h8M104 40v-8M104 40h-8" fill="none"/>
+        <path d="M12 10h30M12 16h48M12 22h22M12 30h66" stroke-opacity=".55"/>
+        <circle cx="88" cy="22" r="6" fill="none" stroke="#74E7C8" stroke-opacity=".7"/>
+        <circle cx="88" cy="22" r="2" fill="#74E7C8" stroke="none"/>
       </g>
     </g>
   </g>

@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Themes — Edots</title>
-<meta name="description" content="Material 3 Expressive, Nothing and Linear themes, wallpaper palettes, transitions and app sync in Edots.">
+<meta name="description" content="Material 3 Expressive, Nothing, Punktum and Linear themes, wallpaper palettes, transitions and app sync in Edots.">
 <link rel="canonical" href="https://ekhub.pp.ua/themes.html">
 <meta name="theme-color" content="#0d0d0f">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Edots">
 <meta property="og:title" content="Themes — Edots">
-<meta property="og:description" content="Material 3 Expressive, Nothing and Linear: three design languages over one wallpaper palette.">
+<meta property="og:description" content="Material 3 Expressive, Nothing, Punktum and Linear: five design languages over one wallpaper palette.">
 <meta property="og:url" content="https://ekhub.pp.ua/themes.html">
 <meta property="og:image" content="https://ekhub.pp.ua/assets/img/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Themes — Edots">
-<meta name="twitter:description" content="Material 3 Expressive, Nothing and Linear: three design languages over one wallpaper palette.">
+<meta name="twitter:description" content="Material 3 Expressive, Nothing, Punktum and Linear: five design languages over one wallpaper palette.">
 <meta name="twitter:image" content="https://ekhub.pp.ua/assets/img/og.png">
 <link rel="icon" href="assets/img/icon.png">
 <script src="assets/prefs.js"></script>
@@ -46,11 +46,12 @@
 
   <div class="hero wrap" style="padding-bottom:24px">
     <span class="eyebrow"><span class="dot"></span> Themes</span>
-    <h1 style="font-size:clamp(38px,6vw,64px)">One palette,<br>three languages</h1>
+    <h1 style="font-size:clamp(38px,6vw,64px)">One palette,<br>five designs</h1>
     <p class="lede">The palette comes from your wallpaper. The <strong>design</strong> decides how it
-      is allowed to look: Material 3 tonal surfaces, Nothing monochrome with a single red accent, or
-      Linear with 1 px outlines, corner ticks, a blueprint grid and mono labels. Widgets, keybinds and layout
-      stay the same — the language changes.</p>
+      is allowed to look: Material 3 tonal surfaces, Nothing monochrome with a single red accent,
+      Punktum built from dots and pills (plain or wallpaper-tinted), or Linear with 1 px outlines,
+      corner ticks, a blueprint grid and mono labels. Widgets, keybinds and layout stay the same —
+      the language changes.</p>
   </div>
 
   <section>
@@ -71,9 +72,58 @@
 
       <div class="note">
         The lock screen follows the design too: <code>LockM3.qml</code>,
-        <code>LockNothing.qml</code> and <code>LockLinear.qml</code> share the same state,
-        settings and Face ID. Linear draws its own scene — a blueprint sheet with a
-        monospaced clock, a seconds scale and a command-line password field.
+        <code>LockNothing.qml</code>, <code>LockLinear.qml</code> and <code>LockPunktum.qml</code>
+        share the same state, settings and Face ID. Linear draws its own scene — a blueprint sheet
+        with a monospaced clock, a seconds scale and a command-line password field — while Punktum
+        uses a halftone dot field.
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <span class="kicker">Punktum</span>
+      <h2>Everything is made of dots.</h2>
+      <div class="split" style="align-items:start;margin-top:26px">
+        <div class="prose">
+          <p>Punktum is built from a halftone dot field, pill-shaped buttons and cards, Doto
+             digits and calm motion without overshoot. It comes in two variants: the plain
+             <code>punktum</code> is monochrome (black, graphite and light grey, never any
+             colour), while <code>punktum-extended</code> tints the neutrals and takes accents
+             from the wallpaper through <code>colors.json</code> and
+             <code>colors-linear.json</code>.</p>
+          <p>Its primitives live in <code>quickshell/bar/punktum/</code> — dot field, loader,
+             meter, backdrop and parallax — and <code>ThemePunktum.qml</code> supplies the
+             tokens and LCh scheme. Fonts: Unbounded for display, Onest for text, IBM Plex Mono
+             for labels and Doto for dot-matrix digits.</p>
+          <ul>
+            <li><strong>Shape</strong> — no borders, full pills, radii from 8 to 48 px.</li>
+            <li><strong>Depth</strong> — tonal surfaces with a very quiet shadow.</li>
+            <li><strong>Motion</strong> — slow and calm: no overshoot.</li>
+            <li><strong>Colour</strong> — monochrome in Punktum; wallpaper seeds in Punktum extended.</li>
+          </ul>
+          <div class="note" style="margin-top:18px">
+            <strong>Try it:</strong> choose <em>Punktum</em> or <em>Punktum (extended)</em> in
+            <strong>Settings → Appearance → Design</strong>, or cycle all five designs with
+            <code>edots theme toggleDesign</code>.
+          </div>
+        </div>
+        <article class="design-card design-punktum">
+          <span class="tag lav">Punktum</span>
+          <h3>Anatomy</h3>
+          <p>Pill surfaces, a dot field and dot-matrix digits. Two variants: monochrome or
+             wallpaper-tinted neutrals and accents.</p>
+          <div class="mini-ui" aria-hidden="true">
+            <div class="bar"><i></i><i></i><i></i><i></i></div>
+            <div class="surface"></div>
+          </div>
+          <div class="pill-row">
+            <span class="pill">dots</span>
+            <span class="pill">pills</span>
+            <span class="pill">Doto digits</span>
+            <span class="pill">calm motion</span>
+          </div>
+        </article>
       </div>
     </div>
   </section>
@@ -103,7 +153,7 @@
           </ul>
           <div class="note" style="margin-top:18px">
             <strong>Try it:</strong> <code>edots theme toggleDesign</code> cycles
-            Material → Nothing → Linear. The change animates instead of rebuilding the bar.
+            Material → Nothing → Punktum → Punktum extended → Linear. The change animates instead of rebuilding the bar.
           </div>
         </div>
         <article class="design-card design-linear">
@@ -130,7 +180,7 @@
 
   <section>
     <div class="wrap">
-      <h2>Edots Files speaks all three</h2>
+      <h2>Edots Files speaks all five</h2>
       <div class="prose">
         <p>The standalone file manager is written in Rust and reads the same
           <code>theme.json</code>, <code>colors.json</code> and
@@ -140,6 +190,7 @@
           <li><strong>Material 3</strong> — tonal cards, pill toolbars, a 12 px card radius, soft shadows and a calm sans hierarchy.</li>
           <li><strong>Linear</strong> — 1 px outlines, corner ticks, a faint blueprint grid, sharp rows and uppercase mono metadata.</li>
           <li><strong>Nothing</strong> — black surfaces, a subtle dot matrix, dotted rules, monospaced caps and a single red accent.</li>
+          <li><strong>Punktum</strong> — dots, pills and Doto digits, monochrome or tinted from the wallpaper.</li>
         </ul>
         <p>Settings (<kbd>Ctrl</kbd>+<kbd>,</kbd>) → <strong>Design</strong> previews any
           language inside the file manager, and <code>theme.source</code> can be set to
@@ -154,7 +205,7 @@
       <h2>Switch and tune</h2>
       <div class="prose">
         <pre><code>edots theme                  # design, mode, accent and applied palette
-edots theme toggleDesign     # Material → Nothing → Linear
+edots theme toggleDesign     # Material → Nothing → Punktum → Punktum extended → Linear
 edots theme setMode dark     # dark | light | toggleMode
 edots theme setTransition dots   # off | fade | dots | scan
 edots theme sync             # repaint GTK, terminals, Firefox, rofi and KDE</code></pre>
@@ -165,7 +216,7 @@ edots theme sync             # repaint GTK, terminals, Firefox, rofi and KDE</co
         <h3>Shared theme fields</h3>
         <table>
           <tr><th>Field</th><th>Values</th></tr>
-          <tr><td><code>design</code></td><td><code>material</code>, <code>nothing</code>, <code>linear</code></td></tr>
+          <tr><td><code>design</code></td><td><code>material</code>, <code>nothing</code>, <code>punktum</code>, <code>punktum-extended</code>, <code>linear</code></td></tr>
           <tr><td><code>paletteScheme</code></td><td><code>tonal</code>, <code>vibrant</code>, <code>expressive</code>, <code>fidelity</code> (Linear)</td></tr>
           <tr><td><code>mode</code></td><td><code>dark</code>, <code>light</code>, <code>system</code></td></tr>
           <tr><td><code>transition</code></td><td><code>off</code>, <code>fade</code>, <code>dots</code>, <code>scan</code></td></tr>
@@ -189,7 +240,8 @@ edots theme sync             # repaint GTK, terminals, Firefox, rofi and KDE</co
           path.</strong> The native <code>mango/scripts/palette.py</code> samples the wallpaper
           itself, builds the same semantic roles in LCh/HCT-like space and writes
           <code>colors-linear.json</code>. It needs no matugen and runs everywhere Python and PIL
-          (or ImageMagick) are available.</p>
+          (or ImageMagick) are available. <strong>Punktum</strong> is monochrome in its plain
+          variant; its extended variant reuses the wallpaper seeds.</p>
         <p>Every accent is labelled with an association — <em>Jade · cool · calm</em>,
           <em>Ember · warm · urgent</em> — and the character can be
           <code>tonal</code>, <code>vibrant</code>, <code>expressive</code> or
@@ -264,7 +316,7 @@ edots nightlight off</code></pre>
     <div class="foot-grid">
       <div class="foot-brand">
         <a class="brand" href="index.html"><img src="assets/img/logo.svg" alt=""><span>Edots<span class="brand-dot">.</span></span></a>
-        <p>A Wayland desktop by Nook. One Quickshell process, three design languages, and a
+        <p>A Wayland desktop by Nook. One Quickshell process, five design languages, and a
            palette that starts with your wallpaper.</p>
       </div>
       <div class="foot-col">

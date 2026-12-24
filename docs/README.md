@@ -8,7 +8,7 @@ docs/
 ├─ index.html      overview, product carousel, design languages, palette lab
 ├─ install.html    requirements, installer, products, updates, NixOS
 ├─ keybinds.html   every bind, launcher prefixes, CLI/IPC
-├─ themes.html     Material / Nothing / Linear, palettes, night light
+├─ themes.html     Material / Nothing / Punktum / Linear, palettes, night light
 ├─ plugins.html    manifest, folders, CLI
 ├─ products/       one page per product (desktop, wallpapers, toolbox, plugins)
 │  ├─ edots-installer.html   standalone app page

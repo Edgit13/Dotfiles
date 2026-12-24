@@ -9,7 +9,7 @@
 # Edots
 
 **Nook's MangoWM + Quickshell rice.**
-Material 3 Expressive, Nothing and Linear — three designs, one wallpaper palette.
+Material 3 Expressive, Nothing, Punktum (and Punktum extended) and Linear — five designs, one wallpaper palette.
 
 [![Wayland](https://img.shields.io/badge/Wayland-MangoWM-6B4EBA?style=flat-square&logo=wayland&logoColor=F4F1EA)](https://github.com/DreamMaoMao/mangowc)
 [![Quickshell](https://img.shields.io/badge/Shell-Quickshell-E01B24?style=flat-square)](https://quickshell.org)
@@ -26,6 +26,21 @@ Material 3 Expressive, Nothing and Linear — three designs, one wallpaper palet
 
 <img src="screenshots/Bar-Nothing.png" alt="Edots bar — Nothing" width="100%">
 <sub><b>Nothing</b> — monochrome, dot-matrix rings, one red accent</sub>
+
+<br><br>
+
+<img src="screenshots/Bar-Punktum.png" alt="Edots bar — Punktum" width="100%">
+<sub><b>Punktum</b> — dots, pills and calm motion, monochrome</sub>
+
+<br><br>
+
+<img src="screenshots/Bar-Punktum-Extended.png" alt="Edots bar — Punktum extended" width="100%">
+<sub><b>Punktum (extended)</b> — the same dots tinted from the wallpaper</sub>
+
+<br><br>
+
+<img src="screenshots/Bar-Linear.png" alt="Edots bar — Linear" width="100%">
+<sub><b>Linear</b> — blueprint grid, hairlines, mono labels</sub>
 
 <br><br>
 
@@ -47,12 +62,14 @@ wallpaper repaints the bar, GTK, terminals, Firefox, rofi and KDE.
 
 | | |
 |---|---|
-| 🎨 **Three designs** | Material 3 Expressive, Nothing and Linear, light and dark, switchable live. |
-| 🧩 **Modular bar** | Full strip, compact pill or three floating islands, on any edge and per monitor. In Morph mode the panel grows out of the bar — from the clicked module, the pill itself, or each island capsule independently. |
+| 🎨 **Five designs** | Material 3 Expressive, Nothing, Punktum (monochrome), Punktum extended (wallpaper-tinted) and Linear, light and dark, switchable live. |
+| 🧩 **Modular bar** | Full strip, compact pill or three floating islands, on any edge and per monitor. Bar size scales independently from the global UI scale. In Morph mode the panel grows out of the bar — from the clicked module, the pill itself, or each island capsule independently. |
 | 🔔 **Notifications** | Own daemon: popups, center, unread state, pin, snooze, per-app mute, search, filters, copy, clear-read and Do Not Disturb. |
 | 🪄 **Surfaces** | Launcher, wallpapers, clipboard, mixer, audio, display, Wi-Fi, media, power, updates, keybinds. |
+| ⚙️ **Settings** | Overlay, window or fullscreen presentation, custom page order and hidden pages, searchable and live. |
 | 🔎 **Advanced launcher** | Apps, files, calculator, emoji and shell commands in one field. |
 | 📊 **Dashboard** | Weather, resources, media, workspaces and a planner. |
+| 🧱 **Widgets** | Desktop widget library with bundled and user-authored widgets. |
 | 🎚 **Audio studio** | 10-band EQ, presets, bypass and RNNoise mic cleanup via EasyEffects. |
 | 🔀 **Per-app audio** | Per-app volume, mute and pinned output devices. |
 | 🖥 **Display centre** | Resolution, refresh, scale, rotation and layout with an 18-second safety rollback. |

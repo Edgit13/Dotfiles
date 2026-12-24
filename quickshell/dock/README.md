@@ -73,5 +73,5 @@ change need to be there. The dock writes `enabled`, `autohide` and the pinned li
 ## Colours
 
 The dock shares the bar's `Theme`. `DockTheme.qml` is only a compatibility shim that keeps the
-old Material 3 role names, so the dock follows the active design (Material, Nothing or Linear)
+old Material 3 role names, so the dock follows the active design (Material, Nothing, Punktum or Linear)
 and repaints live whenever `wallcolors.py` rewrites `colors.json`.

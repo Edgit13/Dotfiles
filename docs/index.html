@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Edots — a linear, wallpaper-native Wayland desktop</title>
-<meta name="description" content="Edots is one Quickshell desktop for MangoWM: three design languages, a palette distilled from your wallpaper, four installable products, three standalone apps and the Edots Picker.">
+<meta name="description" content="Edots is one Quickshell desktop for MangoWM: five design languages, a palette distilled from your wallpaper, four installable products, three standalone apps and the Edots Picker.">
 <link rel="canonical" href="https://ekhub.pp.ua/">
 <meta name="theme-color" content="#0d0d0f">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Edots">
 <meta property="og:title" content="Edots — a linear, wallpaper-native Wayland desktop">
-<meta property="og:description" content="One Quickshell desktop for MangoWM. Three design languages, a wallpaper palette, four products and the Edots Picker.">
+<meta property="og:description" content="One Quickshell desktop for MangoWM. Five design languages, a wallpaper palette, four products and the Edots Picker.">
 <meta property="og:url" content="https://ekhub.pp.ua/">
 <meta property="og:image" content="https://ekhub.pp.ua/assets/img/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Edots — a linear, wallpaper-native Wayland desktop">
-<meta name="twitter:description" content="One Quickshell desktop for MangoWM. Three design languages, a wallpaper palette, four products and the Edots Picker.">
+<meta name="twitter:description" content="One Quickshell desktop for MangoWM. Five design languages, a wallpaper palette, four products and the Edots Picker.">
 <meta name="twitter:image" content="https://ekhub.pp.ua/assets/img/og.png">
 <link rel="icon" href="assets/img/icon.png">
 <script src="assets/prefs.js"></script>
@@ -49,7 +49,7 @@
         <span class="eyebrow" data-i18n="hero.eyebrow" data-i18n-html><span class="dot"></span> Nook · MangoWM + Quickshell</span>
         <h1 data-i18n="hero.title" data-i18n-html>A desktop that looks like a <span class="grad">system</span>.</h1>
         <p class="lede" data-i18n="hero.lede" data-i18n-html>
-          One Quickshell process, three design languages and a palette distilled from your
+          One Quickshell process, five design languages and a palette distilled from your
           wallpaper. <strong>Edots</strong> replaces the usual waybar + mako + fuzzel + swaylock
           stack with a single, coherent shell.
         </p>
@@ -59,7 +59,7 @@
           <a class="btn btn-ghost" href="https://github.com/Edgit13/Dotfiles" data-i18n="hero.source">Source ↗</a>
         </div>
         <div class="stats">
-          <div class="stat"><b>03</b><span data-i18n="stat.designs">design languages</span></div>
+          <div class="stat"><b>05</b><span data-i18n="stat.designs">design languages</span></div>
           <div class="stat"><b>04</b><span data-i18n="stat.products">products</span></div>
           <div class="stat"><b>03</b><span data-i18n="stat.apps">native apps</span></div>
           <div class="stat"><b>MIT</b><span data-i18n="stat.licence">code licence</span></div>
@@ -104,14 +104,14 @@
     <div class="ticker" aria-hidden="true">
       <div class="ticker-track">
         <div class="ticker-group">
-          <span>Material 3</span><i></i><span>Nothing</span><i></i><span>Linear</span><i></i>
+          <span>Material 3</span><i></i><span>Nothing</span><i></i><span>Punktum</span><i></i><span>Punktum extended</span><i></i><span>Linear</span><i></i>
           <span>Morph</span><i></i><span>Islands</span><i></i><span>Tray</span><i></i>
           <span>Face ID</span><i></i><span>OCR</span><i></i><span>Lens</span><i></i>
           <span>Night light</span><i></i><span>Updates</span><i></i><span>Plugins</span><i></i>
           <span>Per-app audio</span><i></i><span>Lock screen</span><i></i><span>Dashboard</span><i></i>
         </div>
         <div class="ticker-group">
-          <span>Material 3</span><i></i><span>Nothing</span><i></i><span>Linear</span><i></i>
+          <span>Material 3</span><i></i><span>Nothing</span><i></i><span>Punktum</span><i></i><span>Punktum extended</span><i></i><span>Linear</span><i></i>
           <span>Morph</span><i></i><span>Islands</span><i></i><span>Tray</span><i></i>
           <span>Face ID</span><i></i><span>OCR</span><i></i><span>Lens</span><i></i>
           <span>Night light</span><i></i><span>Updates</span><i></i><span>Plugins</span><i></i>
@@ -292,7 +292,7 @@
       <div class="section-head">
         <div>
           <span class="kicker" data-i18n="design.kicker">Design</span>
-          <h2 data-i18n="design.title" data-i18n-html>Three languages,<br>one set of widgets.</h2>
+          <h2 data-i18n="design.title" data-i18n-html>Five designs,<br>one set of widgets.</h2>
           <p class="sub" data-i18n="design.sub" data-i18n-html>Switch in Settings or with <code>edots theme toggleDesign</code>. The widgets,
             keybinds and colour pipeline stay identical; shapes, type and accents change.</p>
         </div>
@@ -322,10 +322,32 @@
         </article>
 
         <article class="design-card design-linear">
-          <span class="tag green">Linear · new</span>
+          <span class="tag green">Linear</span>
           <h3>Hairline geometry</h3>
           <p>Near-square corners, 1px outlines instead of shadows, flat surfaces and mono labels in
              upper case. Colour comes from the native palette engine.</p>
+          <div class="mini-ui" aria-hidden="true">
+            <div class="bar"><i></i><i></i><i></i><i></i></div>
+            <div class="surface"></div>
+          </div>
+        </article>
+
+        <article class="design-card design-punktum">
+          <span class="tag lav">Punktum</span>
+          <h3>Dots and pills</h3>
+          <p>Monochrome neutrals, halftone dot fields, full-pill surfaces, Doto digits and calm
+             motion without overshoot. Never any colour.</p>
+          <div class="mini-ui" aria-hidden="true">
+            <div class="bar"><i></i><i></i><i></i><i></i></div>
+            <div class="surface"></div>
+          </div>
+        </article>
+
+        <article class="design-card design-punktum">
+          <span class="tag lav">Punktum extended</span>
+          <h3>Same dots, your palette</h3>
+          <p>The same shape language, with neutrals tinted and accents taken from the wallpaper
+             through the Edots palette files.</p>
           <div class="mini-ui" aria-hidden="true">
             <div class="bar"><i></i><i></i><i></i><i></i></div>
             <div class="surface"></div>
@@ -417,6 +439,18 @@
         <figure class="frame" data-zoom>
           <img src="assets/img/bar-nothing.png" alt="Edots bar in Nothing style">
           <figcaption>Nothing — monochrome, dot-matrix, one red accent</figcaption>
+        </figure>
+        <figure class="frame" data-zoom>
+          <img src="assets/img/bar-punktum.png" alt="Edots bar in Punktum style">
+          <figcaption>Punktum — dots, pills and monochrome surfaces</figcaption>
+        </figure>
+        <figure class="frame" data-zoom>
+          <img src="assets/img/bar-punktum-extended.png" alt="Edots bar in Punktum extended style">
+          <figcaption>Punktum (extended) — the same dots tinted from the wallpaper</figcaption>
+        </figure>
+        <figure class="frame" data-zoom>
+          <img src="assets/img/bar-linear.png" alt="Edots bar in Linear style">
+          <figcaption>Linear — blueprint grid, hairlines, mono labels</figcaption>
         </figure>
         <figure class="frame" data-zoom>
           <img src="assets/img/bar-islands.png" alt="Edots islands bar">
@@ -511,7 +545,7 @@
       <h2 data-i18n="start.title">Start here</h2>
       <div class="grid" style="margin-top:24px">
         <a class="card" href="install.html"><h4>Install →</h4><p>Requirements, the installer, health check and updates.</p></a>
-        <a class="card" href="themes.html"><h4>Themes →</h4><p>Material, Nothing, Linear, transitions and palette sync.</p></a>
+        <a class="card" href="themes.html"><h4>Themes →</h4><p>Material, Nothing, Punktum, Linear, transitions and palette sync.</p></a>
         <a class="card" href="keybinds.html"><h4>Keybinds →</h4><p>Every surface, window action and launcher prefix.</p></a>
         <a class="card" href="plugins.html"><h4>Plugins →</h4><p>Manifest format, folders and CLI.</p></a>
       </div>
@@ -525,7 +559,7 @@
     <div class="foot-grid">
       <div class="foot-brand">
         <a class="brand" href="index.html"><img src="assets/img/logo.svg" alt=""><span>Edots<span class="brand-dot">.</span></span></a>
-        <p>A Wayland desktop by Nook. One Quickshell process, three design languages, and a
+        <p>A Wayland desktop by Nook. One Quickshell process, five design languages, and a
            palette that starts with your wallpaper.</p>
       </div>
       <div class="foot-col">

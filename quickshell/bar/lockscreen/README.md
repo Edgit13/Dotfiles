@@ -24,6 +24,7 @@ The scene follows the active theme design:
 | **Material 3** | `LockM3.qml` | Pixel-style: stacked single-tone clock, date · weather row, media card, round password pill with a “→” button, floating shapes. |
 | **Nothing** | `LockNothing.qml` | Dot-matrix clock (Doto) with a seconds strip, thin-outline chips, dot-grid veil over the wallpaper, red `#D71921` accent, travelling-dots hint. The password field honours *Settings → Password style* (`shapes` / `dots` / `text`). |
 | **Linear** | `LockLinear.qml` | A technical drawing on top of the wallpaper: 1 px frame, corner ticks, blueprint grid, mono clock with a seconds scale, a `>_` command-line password with square cells, power as a command table. |
+| **Punktum** | `LockPunktum.qml` | A halftone dot field over the wallpaper, pill surfaces, a dot-matrix Doto clock and calm motion — monochrome in Punktum, wallpaper-tinted in Punktum extended. |
 
 M3 and Nothing share the same structure and behaviour:
 
@@ -33,7 +34,7 @@ M3 and Nothing share the same structure and behaviour:
 
 In **Settings → Lock screen** you drag widgets directly in the preview; shape, colour and size are
 edited in the panel below it. Positions are stored per design in `lockscreen.json`
-(`widgets` for Material, `widgetsNothing` for Nothing), so the layouts never interfere.
+(`widgets` for Material, `widgetsNothing` for Nothing, plus their own keys for Linear and Punktum), so the layouts never interfere.
 The preview is available in Settings or full screen (the button under the preview).
 
 All motion goes through `ThemeMotion`, so Reduce Motion, Animation Speed and animations-off are respected.

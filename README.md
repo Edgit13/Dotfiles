@@ -1,49 +1,50 @@
 <div align="center">
 
-<img src="brand/edots-banner.png" alt="Edots — one shell, three design languages, every pixel from your wallpaper" width="100%">
+<img src="brand/edots-banner.png" alt="Edots — one shell, five designs, every pixel from your wallpaper" width="100%">
 
 <br>
 
-### One shell. Three design languages. Every pixel from your wallpaper.
+### One shell. Five designs. Every pixel from your wallpaper.
 
 **Edots is a complete Wayland desktop by [Nook](https://github.com/Edgit13)** — a Quickshell shell on
 MangoWM, a native portal, and a palette engine that repaints the whole system from a single image.
 
 [![Wayland](https://img.shields.io/badge/Wayland-MangoWM-6B4EBA?style=flat-square&logo=wayland&logoColor=F4F1EA)](https://github.com/DreamMaoMao/mangowc)
 [![Quickshell](https://img.shields.io/badge/Shell-Quickshell-E01B24?style=flat-square)](https://quickshell.org)
-[![Design](https://img.shields.io/badge/Design-Material%203%20%7C%20Nothing%20%7C%20Linear-CDBFF0?style=flat-square&labelColor=141210)](docs/themes.html)
+[![Design](https://img.shields.io/badge/Design-Material%203%20%7C%20Nothing%20%7C%20Linear%20%7C%20Punktum-CDBFF0?style=flat-square&labelColor=141210)](docs/themes.html)
 [![Portal](https://img.shields.io/badge/Portal-xdg--desktop--portal-74E7C8?style=flat-square&labelColor=141210)](quickshell/bar/portal)
 [![Release](https://img.shields.io/github/v/tag/Edgit13/Dotfiles?style=flat-square&color=74E7C8&label=release&labelColor=141210)](https://github.com/Edgit13/Dotfiles/tags)
 [![License](https://img.shields.io/badge/License-MIT-000000?style=flat-square)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/Edgit13/Dotfiles?style=flat-square&color=6B4EBA&label=stars)](https://github.com/Edgit13/Dotfiles/stargazers)
 [![Lint](https://github.com/Edgit13/Dotfiles/actions/workflows/lint.yml/badge.svg)](https://github.com/Edgit13/Dotfiles/actions/workflows/lint.yml)
 
-[**Designs**](#-three-designs-one-desktop) · [**Features**](#-whats-inside) · [**Portal**](#-portal--picker) ·
+[**Designs**](#-five-designs-one-desktop) · [**Features**](#-whats-inside) · [**Portal**](#-portal--picker) ·
 [**Apps**](#-apps) · [**Gallery**](#-gallery) · [**Install**](#-install) · [**Keybinds**](#-keybinds) ·
 [**CLI**](#-cli--ipc) · [**Palette**](#-the-palette-engine) · [**Docs**](https://ekhub.pp.ua/)
 
 <br>
 
-| **03** | **15+** | **04** | **05** | **00** |
+| **05** | **15+** | **04** | **05** | **00** |
 |:---:|:---:|:---:|:---:|:---:|
-| design languages | shell surfaces | apps | UI languages | GTK file dialogs |
+| designs | shell surfaces | apps | UI languages | GTK file dialogs |
 
 </div>
 
 <br>
 
-> **Recently added:** [Edots Picker](#-portal--picker) puts the shell behind `xdg-desktop-portal` — themed
-> file, folder and screen dialogs for OBS, browsers and flatpaks. Desktop widgets can now be dragged,
-> resized and locked on the wallpaper. Edots speaks English, Ukrainian, Polish, German and Spanish.
-> See [CHANGELOG.md](CHANGELOG.md) for the full list.
+> **Recently added:** the **Punktum** design language (monochrome and wallpaper-tinted variants) joins
+> Material, Nothing and Linear; settings gain window modes and custom page order, the bar scales
+> independently of the UI, and a **widget library** adds user-made desktop widgets. The Edots Picker
+> now keeps folder history and Alt shortcuts, and the **Mini Games** plugin ships Hearts, Snake and
+> 2048. See [CHANGELOG.md](CHANGELOG.md) for the full list.
 
 <br>
 
-## 🎨 Three designs, one desktop
+## 🎨 Five designs, one desktop
 
-The same session, the same widgets, the same wallpaper — three complete visual languages. Switching is
-instant and animated, and every surface follows: bar, launcher, dashboard, settings, lock screen, portal
-dialogs and the standalone apps.
+The same session, the same widgets, the same wallpaper — five complete designs. Switching is
+instant and animated, and every surface follows: bar, launcher, dashboard, settings, lock screen,
+portal dialogs and the standalone apps.
 
 <table>
   <tr>
@@ -63,13 +64,33 @@ dialogs and the standalone apps.
       <br><sub>blueprint grid · hairlines · mono labels</sub>
     </td>
   </tr>
+  <tr>
+    <td width="33.3%" align="center" valign="top">
+      <img src="screenshots/Design-punktum.jpg" alt="Edots in Punktum" width="100%">
+      <br><b>Punktum</b>
+      <br><sub>dots, pills and calm motion · monochrome neutrals</sub>
+    </td>
+    <td width="33.3%" align="center" valign="top">
+      <img src="screenshots/Design-punktum-extended.jpg" alt="Edots in Punktum extended" width="100%">
+      <br><b>Punktum (extended)</b>
+      <br><sub>same dots · neutrals tinted and accents from the wallpaper</sub>
+    </td>
+    <td width="33.3%" align="center" valign="top">
+      <img src="screenshots/Bar-Islands.png" alt="Edots islands bar" width="100%">
+      <br><b>Bar styles</b>
+      <br><sub>full strip · pill · islands — per monitor, any edge</sub>
+    </td>
+  </tr>
 </table>
 
 Material is soft and tonal, with colours pulled from the wallpaper. Nothing is strict monochrome with a
 single red accent and dot-matrix details. Linear is a technical drawing: 0–4 px corners, 1 px rules,
-corner ticks, a faint blueprint grid, monospaced uppercase labels and its own palette engine.
+corner ticks, a faint blueprint grid and its own palette engine. **Punktum** is built from dots —
+pill shapes, Doto digits, slow motion without overshoot — in a monochrome variant and an extended
+variant that tints neutrals and takes accents from the wallpaper.
 
-Switch in **Settings → Appearance**, with `edots theme toggleDesign`, or over IPC. The transition can be
+Switch in **Settings → Appearance**, with `edots theme toggleDesign`
+(Material → Nothing → Punktum → Punktum extended → Linear), or over IPC. The transition can be
 `fade`, `dots`, `scan` or off.
 
 <br>
@@ -80,11 +101,12 @@ Switch in **Settings → Appearance**, with `edots theme toggleDesign`, or over 
 
 | | |
 |---|---|
-| **Modular bar** | One full strip, a compact pill, or three floating **islands** — on any edge, per monitor. Modules can be toggled individually, and **Morph** grows every panel out of the bar instead of stacking windows. |
+| **Modular bar** | One full strip, a compact pill, or three floating **islands** — on any edge, per monitor. **Bar size** scales thickness, modules, icons and spacing independently from the global UI scale. Modules can be toggled individually, and **Morph** grows every panel out of the bar instead of stacking windows. |
 | **Live capsule** | The pill shows the newest critical notification, a timer under 30 minutes or the track that is playing — app icon, title, red dot, a tiny equalizer — then clears itself. A click opens the matching surface. |
 | **Surfaces** | Launcher, wallpapers, clipboard, mixer, audio studio, display centre, Wi-Fi, media, power, updates, keybind cheat-sheet, resources, notifications, dashboard, settings, tasks. They open on the monitor you are using. |
-| **Desktop widgets** | Clock, weather, media, resources, **calendar**, **tasks** and **timers** live on the wallpaper. Left-drag to move, the corner handle resizes from 50 % to 250 %, right-click offers Move / Lock / Reset size / Reset position / Hide / settings. Layout is saved in `widgets.json`. |
-| **Dock** | An optional dock with running apps, pinned entries and live indicators, themed in all three designs. <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd>. |
+| **Desktop widgets** | Clock, weather, media, resources, **calendar**, **tasks** and **timers** live on the wallpaper. Left-drag to move, the corner handle resizes from 50 % to 250 %, right-click offers Move / Lock / Reset size / Reset position / Hide / settings. Layout is saved in `widgets.json`. A **widget library** (bundled and user widgets in `~/.config/edots/widgets/`, with a `widget.json` manifest and QML content) adds dot clocks, system meters, notes and more, enabled from *Settings → Widgets → Widget library*. |
+| **Settings window** | Choose **overlay**, **window** or **fullscreen** presentation, reorder pages and hide the ones you never use from *Settings → General → Page settings*. |
+| **Dock** | An optional dock with running apps, pinned entries and live indicators, themed in all five designs. <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd>. |
 | **Advanced launcher** | One field for apps, files (`/report`), math (`2+2`), emoji (`:fire`) and shell commands (`>htop`). <kbd>Enter</kbd> opens, <kbd>Ctrl</kbd>+<kbd>Enter</kbd> runs a command in the terminal. |
 | **Dashboard** | Overview, Media, Performance, Workspaces and Planner tabs. Weather (Open-Meteo, no key), CPU / RAM / disk, brightness, volume, calendar and timed tasks. |
 | **Settings** | A separate window with live controls, search across every option and a ↺ reset on each one. Everything is persisted in `~/.config/quickshell/config/`. |
@@ -152,6 +174,7 @@ edots picker screen     # copy the monitor name for screen recording
 ```
 
 It also installs an application-menu entry, **Edots Picker**, with the same three actions.
+The launcher likewise opens files (`/report`), searches (`:fire`, `2+2`) and runs commands (`>htop`).
 Standalone screen selection copies the monitor name with `wl-copy` and shows a notification.
 
 **Portal routing** (`xdg-desktop-portal/portals.conf`, `xdg-desktop-portal-wlr/config`):
@@ -164,8 +187,10 @@ Standalone screen selection copies the monitor name with `wl-copy` and shows a n
 
 The file picker is one layer-shell surface, not a toolkit window: places sidebar, editable breadcrumb,
 back / forward / up, search, type filters, hidden files, sorting, multi-select, save and overwrite
-confirmation. <kbd>Ctrl</kbd>+<kbd>L</kbd> edits the path, <kbd>Ctrl</kbd>+<kbd>F</kbd> searches,
-<kbd>Ctrl</kbd>+<kbd>H</kbd> toggles hidden files, <kbd>Ctrl</kbd>+<kbd>Enter</kbd> confirms.
+confirmation. Folder **history** remembers where you were per location, and <kbd>Alt</kbd>+<kbd>←</kbd>/<kbd>→</kbd>
+jump through it; <kbd>Alt</kbd>+<kbd>↑</kbd> goes up. <kbd>Ctrl</kbd>+<kbd>L</kbd> edits the path,
+<kbd>Ctrl</kbd>+<kbd>F</kbd> searches, <kbd>Ctrl</kbd>+<kbd>H</kbd> toggles hidden files,
+<kbd>Ctrl</kbd>+<kbd>Enter</kbd> confirms.
 
 Keyboard-first screen picker: <kbd>↑</kbd>/<kbd>↓</kbd>, <kbd>Enter</kbd>, <kbd>Esc</kbd>. Each monitor is
 captured with `grim`, the focused one is highlighted, and the answer goes back to the compositor as
@@ -176,7 +201,8 @@ captured with `grim`, the focused one is highlighted, and the answer goes back t
 ## 🎨 The palette engine
 
 One wallpaper in, every application out. `wallcolors.py` combines matugen with custom HSL rules for
-Material and Nothing, and runs Edots' own perceptual **LCh** engine for Linear. Both light and dark
+Material and Nothing, runs Edots' own perceptual **LCh** engine for Linear, and supplies the tinted
+variant of **Punktum (extended)** (the plain Punktum variant is monochrome). Both light and dark
 palettes are generated once and cached, so switching modes is instant. Nothing keeps its own fixed
 monochrome scheme (light and dark) and ignores wallpaper colours; Linear always writes
 `colors-linear.json`, so switching designs never leaves stale colours behind.
@@ -219,7 +245,7 @@ python3 mango/scripts/palette.py --seed '#74e7c8' --swatches
 edots theme              # design, mode, accent and applied palette
 edots theme sync         # repaint externals from the current settings
 edots theme setMode light
-edots theme toggleDesign # Material → Nothing → Linear
+edots theme toggleDesign # Material → Nothing → Punktum → Punktum extended → Linear
 ```
 
 <br>
@@ -254,7 +280,7 @@ edots theme toggleDesign # Material → Nothing → Linear
 </table>
 
 The three Rust + egui apps are standalone repositories: they run without Edots, but read its
-`theme.json` and colour files, so Material, Nothing and Linear follow the shell live. Edots Picker ships
+`theme.json` and colour files, so Material, Nothing, Punktum and Linear follow the shell live. Edots Picker ships
 with the desktop itself and reuses the portal QML.
 
 ```sh
@@ -531,7 +557,7 @@ edots updates            # open|refresh|update
 edots diagnostics        # health report surface
 edots theme              # design, mode, accent and applied palette
 edots theme setMode dark
-edots theme toggleDesign # Material → Nothing → Linear
+edots theme toggleDesign # Material → Nothing → Punktum → Punktum extended → Linear
 edots session            # timers and session actions
 edots faceid             # status|setup|enroll|test|remove
 edots lock
@@ -568,15 +594,17 @@ qs -p ~/.config/quickshell/bar/shell.qml ipc call dashboard toggle
 quickshell/bar/                    # the shell
 ├── shell.qml  ShellNext.qml       # entry points + IPC
 ├── config/                        # defaults and settings backend
-├── theme/                         # tokens: Material, Nothing, Linear
+├── theme/                         # tokens: Material, Nothing, Linear, Punktum
+├── punktum/                       # Punktum primitives: dot field, loader, meter, backdrop
 ├── linear/                        # Linear primitives: rule, frame, grid, meter…
 ├── shell/                         # BarWindow, MorphSurface, SurfaceOverlay
 ├── modules/  surfaces/            # bar modules and floating panels
 ├── dashboard/                     # dashboard tabs and widgets
 ├── widgets/desktop/               # desktop widgets, edit toolbar, layout
+├── widgets/library/               # bundled widget library (dot-clock, system-dots, …)
 ├── notifications/  osd/  dock/    # notification centre, OSD, dock
 ├── screentool/                    # capture, OCR, Lens, recording
-├── lockscreen/                    # LockM3, LockNothing, LockLinear, PAM helper
+├── lockscreen/                    # LockM3, LockNothing, LockLinear, LockPunktum, PAM helper
 ├── portal/                        # Edots portal + picker (Python + QML)
 ├── services/                      # Mango, Wi-Fi, media, weather, plugins…
 ├── settings/                      # Settings app, pages, controls, i18n
