@@ -127,6 +127,11 @@ class SchemaTests(unittest.TestCase):
         self.assertIs(defaults["bar.json"]["modules"]["battery"], True)
         self.assertIs(defaults["lockscreen.json"]["clock24h"], True)
         self.assertEqual(defaults["bar.json"]["layout"]["active"], "dwindle")
+        self.assertEqual(defaults["bar.json"]["workspaces"], {
+            "tagCount": 9,
+            "tagGather": False,
+            "tagRules": {},
+        })
         self.assertEqual(defaults["bar.json"]["notif"]["width"], 380)
 
     def test_generated_configs_include_settings_defaults(self):

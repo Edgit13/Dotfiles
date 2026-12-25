@@ -10,6 +10,13 @@ Releases are tagged `vX.Y.Z`. Run `./tools/release.sh X.Y.Z` to cut one.
 
 ### Added
 
+- **Workspaces settings** (*Settings → Workspaces*): set the MangoWM tag count
+  (`workspaces.tagCount`, 1–31, default 9), gather occupied tags
+  (`workspaces.tagGather`), mark persistent tags that stay visible when empty
+  (`no_hide`), and choose a per-tag window layout override; tags without an
+  override follow *Settings → Windows → Window layout*. Written live to
+  `~/.config/mango/layout.conf` (`tag_num`, `tag_gather`, per-tag `tag_rule`)
+  and reloaded in MangoWM, with defaults `9`, `false` and `{}`.
 - **Settings window and page customization**: *Settings → Settings* switches the
   window type between a centered overlay (default), a movable desktop window and
   fullscreen; *Close when clicking outside* controls overlay backdrop clicks,

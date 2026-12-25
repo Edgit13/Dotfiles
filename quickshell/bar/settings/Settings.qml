@@ -200,6 +200,7 @@ Singleton {
         case "color": return (typeof v === "string" && /^#[0-9a-fA-F]{3,8}$/.test(v)) ? v : f.default
         case "arr":   return Array.isArray(v) ? v : f.default
         case "map":   return (v && typeof v === "object" && !Array.isArray(v)) ? v : f.default
+        case "workspaceRules": return (v && typeof v === "object" && !Array.isArray(v)) ? v : f.default
         }
         return v
     }

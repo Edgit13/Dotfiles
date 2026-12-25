@@ -261,9 +261,18 @@ Singleton {
             file: "bar.json",
             label: "section.layout",
             fields: {
-                active: { type: "layout", default: "dwindle", label: "Window layout", desc: "Applied to all tags. Needs source=~/.config/mango/layout.conf in config.conf.", path: "layout.active",
+                active: { type: "layout", default: "dwindle", label: "Window layout", desc: "Default for all tags. Per-tag layouts are on the Workspaces page. Needs source=~/.config/mango/layout.conf in config.conf.", path: "layout.active",
                           options: ["dwindle", "tile", "scroller", "monocle", "grid", "deck", "center_tile", "right_tile", "vertical_tile", "vertical_scroller", "vertical_grid", "vertical_deck", "fair", "vertical_fair"] },
                 cycle:  { type: "str", default: "dwindle,scroller,grid,monocle", label: "Layout cycle", desc: "Comma-separated list for switch_layout (SUPER+Tab).", path: "layout.cycle" }
+            }
+        },
+        workspaces: {
+            file: "bar.json",
+            label: "section.workspaces",
+            fields: {
+                tagCount:  { type: "num", min: 1, max: 31, step: 1, default: 9, label: "Tag count", desc: "How many workspaces (tags) MangoWM has: 1 to 31. Windows on tags above the limit move to the last tag.", path: "workspaces.tagCount" },
+                tagGather: { type: "bool", default: false, label: "Gather tags", desc: "Compact occupied tags from the first one: windows on tags 1, 3 and 9 move to 1, 2 and 3 without gaps.", path: "workspaces.tagGather" },
+                tagRules:  { type: "workspaceRules", default: {}, label: "Tags and layouts", desc: "Per tag: “Always visible” (keeps the tag shown even when empty) and a custom window layout. Without an override the global layout from the Windows page is used.", path: "workspaces.tagRules" }
             }
         },
         gamemode: {
@@ -441,6 +450,7 @@ Singleton {
         { name: "page.bar",        icon: "space_dashboard", group: "group.desktop",  cats: ["bar", "modules"] },
         { name: "page.widgets",    icon: "widgets",         group: "group.desktop",  cats: ["widgets"] },
         { name: "page.layout",     icon: "view_quilt",      group: "group.desktop",  cats: ["layout"] },
+        { name: "page.workspaces", icon: "workspaces",       group: "group.desktop",  cats: ["workspaces"] },
         { name: "page.clock",      icon: "schedule",        group: "group.desktop",  cats: ["clock"] },
         { name: "page.nightlight", icon: "bedtime",         group: "group.desktop",  cats: ["nightlight"] },
         { name: "page.general",    icon: "tune",            group: "group.system",   cats: ["general"] },

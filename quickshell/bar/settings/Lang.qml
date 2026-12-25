@@ -99,6 +99,7 @@ Singleton {
             "page.osd":        "OSD",
             "page.notif":      "Сповіщення",
             "page.layout":     "Вікна",
+            "page.workspaces": "Робочі простори",
             "page.gamemode":   "Ігровий режим",
             "page.record":     "Захоплення екрана",
             "page.lockscreen": "Локскрін",
@@ -400,6 +401,7 @@ Singleton {
             "section.osd":        "Індикатор гучності та яскравості",
             "section.notif":      "Сповіщення",
             "section.layout":     "Розкладка вікон",
+            "section.workspaces": "Робочі простори",
             "section.gamemode":   "Ігровий режим",
             "section.record":     "Запис екрана",
             "section.capture":    "Захоплення екрана",
@@ -910,6 +912,8 @@ Singleton {
             "ui.ws.tag":           "Тег {n}",
             "ui.ws.occupied":      "Зайнято: {n}",
             "ui.ws.windows":       "Вікон: {n}",
+            "ui.ws.rules.persistent": "Завжди видно",
+            "ui.ws.rules.global":     "Як у Вікнах",
 
             // ───────── опції Schema: f.<cat>.<key>.label / .desc ─────────
             "f.general.language.label":        "Мова",
@@ -1005,9 +1009,16 @@ Singleton {
             "f.osd.duration.label":            "Тривалість",
 
             "f.layout.active.label":           "Розкладка вікон",
-            "f.layout.active.desc":            "Для всіх тегів. У config.conf потрібен рядок source=~/.config/mango/layout.conf.",
+            "f.layout.active.desc":            "Загальна для всіх тегів. Окремі розкладки — у Робочих просторах. У config.conf потрібен рядок source=~/.config/mango/layout.conf.",
             "f.layout.cycle.label":            "Цикл розкладок",
             "f.layout.cycle.desc":             "Через кому, для switch_layout (SUPER+Tab).",
+
+            "f.workspaces.tagCount.label":     "Кількість тегів",
+            "f.workspaces.tagCount.desc":      "Скільки робочих просторів (тегів) має MangoWM: від 1 до 31. Вікна на тегах понад ліміт переносяться на останній.",
+            "f.workspaces.tagGather.label":    "Збирати теги",
+            "f.workspaces.tagGather.desc":     "Зайняті теги стискаються поспіль від першого: вікна з тегів 1, 3 і 9 переїжджають на 1, 2 і 3 без пропусків.",
+            "f.workspaces.tagRules.label":     "Теги та розкладки",
+            "f.workspaces.tagRules.desc":      "Для кожного тега: «Завжди видно» (тег не ховається, навіть коли порожній) і власна розкладка вікон. Без власної діє загальна розкладка зі сторінки «Вікна».",
 
             "f.gamemode.effects.label":  "Вимкнути ефекти композитора",
             "f.gamemode.effects.desc":   "Blur, тіні, заокруглення та анімації MangoWM (setoption).",
@@ -1450,6 +1461,7 @@ Singleton {
             "page.osd":        "OSD",
             "page.notif":      "Notifications",
             "page.layout":     "Windows",
+            "page.workspaces": "Workspaces",
             "page.gamemode":   "Game mode",
             "page.record":     "Capture & recording",
             "page.lockscreen": "Lock screen",
@@ -1709,6 +1721,7 @@ Singleton {
             "section.osd":        "Volume & brightness indicator",
             "section.notif":      "Notifications",
             "section.layout":     "Window layout",
+            "section.workspaces": "Workspaces",
             "section.gamemode":   "Game mode",
             "section.record":     "Screen recording",
             "section.capture":    "Capture",
@@ -2218,6 +2231,8 @@ Singleton {
             "ui.ws.tag":           "Tag {n}",
             "ui.ws.occupied":      "Occupied: {n}",
             "ui.ws.windows":       "Windows: {n}",
+            "ui.ws.rules.persistent": "Always visible",
+            "ui.ws.rules.global":     "Same as Windows",
 
             // назви мов — рідними мовами в обох словниках
             "o.general.language.uk": "Українська",
@@ -2309,6 +2324,11 @@ Singleton {
 
     // пошук працює і за перекладом, і за англійською назвою
     function searchText(cat, key, field) {
-        return label(cat, key, field) + " " + ((field && field.label) || key)
+        let s = label(cat, key, field) + " " + ((field && field.label) || key)
+        if (cat === "workspaces") {
+            s += " workspace workspaces tag_num tag_gather tag_rule"
+            if (key === "tagRules") s += " persistent no_hide always visible hide"
+        }
+        return s
     }
 }

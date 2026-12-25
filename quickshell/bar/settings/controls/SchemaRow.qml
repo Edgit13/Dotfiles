@@ -18,6 +18,7 @@ Loader {
         case "str":   return strComp
         case "pos":   return posComp
         case "layout": return layoutComp
+        case "workspaceRules": return workspaceRulesComp
         }
         return null
     }
@@ -36,6 +37,9 @@ Loader {
     }
     Component { id: layoutComp
         RowLayoutPicker { cat: root.cat; key: root.key; field: root.field }
+    }
+    Component { id: workspaceRulesComp
+        RowWorkspaceRules { cat: root.cat; key: root.key; field: root.field }
     }
     Component { id: posComp
         RowPosition { cat: root.cat; key: root.key; field: root.field }

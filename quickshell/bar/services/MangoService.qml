@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "root:/settings"
 
 // MangoService — єдина точка інтеграції з MangoWM (mmsg). Нічого не вгадує:
 //   • backend визначається пробою `mmsg get version`
@@ -18,7 +19,10 @@ Singleton {
 
     property string backend: "detecting"      // detecting | legacy | json | mock | none
     property var monitors: ({})               // { name: { count, tags: [ {index,active,occupied,urgent,clients} ] } }
-    readonly property int defaultTags: 9
+    readonly property int defaultTags: {
+        const n = Number(Settings.get("workspaces", "tagCount") ?? 9)
+        return Math.max(1, Math.min(31, isNaN(n) ? 9 : n))
+    }
     readonly property bool mock: Quickshell.env("EDOTS_MOCK_MANGO") === "1"
     readonly property bool debug: Quickshell.env("EDOTS_BAR_DEBUG") === "1"
 
@@ -256,6 +260,13 @@ Singleton {
         }
         _work = w
         _commit()
+    }
+    Connections {
+        target: Settings
+        function onChanged(cat, key) {
+            if (root.mock && cat === "workspaces" && key === "tagCount")
+                root._initMock()
+        }
     }
     function _mockSwitch(mon, i) {
         const m = _work[mon]

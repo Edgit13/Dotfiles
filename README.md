@@ -109,6 +109,7 @@ Switch in **Settings → Appearance**, with `edots theme toggleDesign`
 | **Dock** | An optional dock with running apps, pinned entries and live indicators, themed in all five designs. <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd>. |
 | **Advanced launcher** | One field for apps, files (`/report`), math (`2+2`), emoji (`:fire`) and shell commands (`>htop`). <kbd>Enter</kbd> opens, <kbd>Ctrl</kbd>+<kbd>Enter</kbd> runs a command in the terminal. |
 | **Dashboard** | Overview, Media, Performance, Workspaces and Planner tabs. Weather (Open-Meteo, no key), CPU / RAM / disk, brightness, volume, calendar and timed tasks. |
+| **Workspaces** | MangoWM tag count (1–31), tag gathering, persistent tags that stay visible when empty and per-tag window layouts, from *Settings → Workspaces*. Writes `~/.config/mango/layout.conf` and reloads live. |
 | **Settings** | A separate window with live controls, search across every option and a ↺ reset on each one. Everything is persisted in `~/.config/quickshell/config/`. |
 | **Notification daemon** | Popups plus a centre with unread state, pin, snooze, per-app mute, search and All / Unread / Pinned filters. Block or prioritise apps from their group header; lock-screen counters and a compact list are optional. No `swaync` required. |
 | **Lock screen** | Quickshell + PAM: ken burns, parallax, floating shapes and power buttons. Lock-then-suspend through logind. Optional local **Face ID** unlock (YuNet + SFace), with the password always working. |
