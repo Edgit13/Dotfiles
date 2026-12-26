@@ -17,7 +17,7 @@ spec.loader.exec_module(version_docs)
 
 class VersionDocsTests(unittest.TestCase):
     def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp(dir="/tmp/opencode", prefix="version-docs-"))
+        self.tmp = Path(tempfile.mkdtemp(prefix="version-docs-"))
         (self.tmp / "assets").mkdir()
         (self.tmp / "products").mkdir()
         (self.tmp / "assets" / "style.css").write_text("body{}\n", encoding="utf-8")
