@@ -111,21 +111,31 @@ short, transform/opacity only, no layout shift.
 
 ## Hosting
 
-The site is deployed with rsync to a small Ubuntu box:
+The site is deployed with rsync to a small Ubuntu box. The target is private
+per-machine configuration and never lives in the repo; put it in
+`~/.config/edots/deploy.env` (mode 600):
+
+```sh
+mkdir -p ~/.config/edots
+printf '%s\n' 'EDOTS_DOCS_HOST=user@host' 'EDOTS_DOCS_DIR=/srv/edots-site' \
+    > ~/.config/edots/deploy.env
+chmod 600 ~/.config/edots/deploy.env
+```
+
+Then deploy:
 
 ```sh
 make deploy                     # rsync docs/ to the server
 ```
 
-nginx is the public front end and serves `/home/user/edots-site` directly, so a
-deploy needs no restart. The site config is
-`tools/nginx/edots-site.conf`; install it once:
+nginx is the public front end and serves `/srv/edots-site` directly, so a deploy
+needs no restart. The site config is `tools/nginx/edots-site.conf`; install it
+once (make sure the deploy directory is readable by `www-data`):
 
 ```sh
 sudo cp tools/nginx/edots-site.conf /etc/nginx/sites-available/edots
 sudo ln -s /etc/nginx/sites-available/edots /etc/nginx/sites-enabled/edots
 sudo rm -f /etc/nginx/sites-enabled/default
-sudo setfacl -m u:www-data:x /home/user   # nginx must traverse the home dir
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
@@ -173,15 +183,18 @@ sudo install -m 644 tools/cloudflared/config.yml /etc/cloudflared/
 sudo cloudflared service install
 ```
 
-Tunnel credentials (`~/.cloudflared/*.json`) live outside the repository. Each
-hostname is a proxied CNAME to `<tunnel-id>.cfargotunnel.com`, created with
+Tunnel credentials (`~/.cloudflared/*.json`) live outside the repository. Copy
+`tools/cloudflared/config.yml`, replace `<tunnel-id>` with the ID from
+`~/.cloudflared/`, and install the matching credentials JSON as
+`/etc/cloudflared/<tunnel-id>.json` (mode 600). Each hostname is a proxied CNAME
+to `<tunnel-id>.cfargotunnel.com`, created with
 `cloudflared tunnel route dns edots <host>`:
 
 | Hostname | Origin |
 |---|---|
 | `ekhub.pp.ua` | nginx, static `docs/` on `127.0.0.1:80` |
 | `student.ekhub.pp.ua` | nginx on `127.0.0.1:8082` → StudentP on `127.0.0.1:3131` |
-| `cloud.ekhub.pp.ua` | NextCloud on `https://192.0.2.2:443` |
+| `cloud.ekhub.pp.ua` | NextCloud on `https://<nextcloud-host>:443` |
 
 `tools/nginx/studentp.conf` keeps the app off the public interfaces and limits
 `/auth/login` attempts; the zone lives in `studentp-ratelimit.conf` (both go to
@@ -190,6 +203,6 @@ the server's `/etc/nginx`).
 `tools/systemd/edots-site.service` is a local-only fallback: it runs
 `python3 -m http.server` on `127.0.0.1:8091` for previews. It is not exposed.
 
-Override the deploy target with `EDOTS_DOCS_HOST=user@host` and
-`EDOTS_DOCS_DIR=/path`. No credentials are stored in the repository — use SSH
-keys.
+Set `EDOTS_DOCS_HOST=user@host` and `EDOTS_DOCS_DIR=/srv/edots-site` in
+`~/.config/edots/deploy.env` or the environment. No credentials are stored in
+the repository — use SSH keys.

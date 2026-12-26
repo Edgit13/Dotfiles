@@ -50,6 +50,11 @@ __pycache__/
 quickshell/config/*
 !quickshell/config/README.md
 quickshell/faceid/
+
+# Machine-local shell/desktop state (may contain personal paths/bookmarks)
+fish/fish_variables
+gtk-3.0/bookmarks
+quickshell/dock/state
 kitty/kitty-colors.conf
 ghostty/ghostty-colors.conf
 swaync/colors.css

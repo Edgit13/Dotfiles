@@ -5,6 +5,8 @@
 #   ./tools/deploy-docs.sh
 #   EDOTS_DOCS_HOST=user@host EDOTS_DOCS_DIR=/srv/edots ./tools/deploy-docs.sh
 #
+# The target can also live in ~/.config/edots/deploy.env (chmod 600) as
+# EDOTS_DOCS_HOST and EDOTS_DOCS_DIR, so machine-specific hosts stay out of git.
 # rsync only. No credentials are stored here: ssh either uses your key or asks
 # for the password interactively. The server publishes the directory with nginx
 # (tools/nginx/edots-site.conf) and Cloudflare Tunnel (tools/cloudflared/), so a
@@ -24,8 +26,13 @@
 set -euo pipefail
 
 REPO_DIR="$(cd -- "$(dirname -- "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
-HOST="${EDOTS_DOCS_HOST:-user@host}"
-DIR="${EDOTS_DOCS_DIR:-/home/user/edots-site}"
+DEPLOY_ENV="${EDOTS_DEPLOY_ENV:-${XDG_CONFIG_HOME:-$HOME/.config}/edots/deploy.env}"
+if [ -f "$DEPLOY_ENV" ]; then
+    # shellcheck disable=SC1090
+    . "$DEPLOY_ENV"
+fi
+HOST="${EDOTS_DOCS_HOST:-}"
+DIR="${EDOTS_DOCS_DIR:-}"
 
 # Credentials live outside the repo. Sourcing them keeps the token out of the
 # shell history; both the EDOTS_ and the plain Cloudflare names are accepted.
@@ -71,6 +78,8 @@ purge_cloudflare() {
     fi
 }
 
+[ -n "$HOST" ] || die "set EDOTS_DOCS_HOST (or EDOTS_DOCS_HOST in $DEPLOY_ENV)"
+[ -n "$DIR" ] || die "set EDOTS_DOCS_DIR (or EDOTS_DOCS_DIR in $DEPLOY_ENV)"
 command -v rsync >/dev/null 2>&1 || die "rsync is not installed"
 [ -d "$REPO_DIR/docs" ] || die "docs/ not found"
 

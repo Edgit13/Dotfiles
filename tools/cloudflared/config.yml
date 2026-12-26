@@ -14,10 +14,11 @@
 # The tunnel connects outbound to Cloudflare, so the router needs no port
 # forwarding and the home IP is never published. TLS terminates at Cloudflare.
 # Tunnel credentials (~/.cloudflared/<id>.json) are machine-specific and are
-# never committed.
+# never committed. Copy the matching JSON to /etc/cloudflared/<tunnel-id>.json
+# (mode 600) and replace the placeholders below before installing.
 
 tunnel: <tunnel-id>
-credentials-file: /home/user/.cloudflared/<tunnel-id>.json
+credentials-file: /etc/cloudflared/<tunnel-id>.json
 
 ingress:
   - hostname: ekhub.pp.ua
@@ -25,7 +26,7 @@ ingress:
   - hostname: student.ekhub.pp.ua
     service: http://localhost:8082
   - hostname: cloud.ekhub.pp.ua
-    service: https://192.0.2.2:443
+    service: https://<nextcloud-host>:443
     originRequest:
       noTLSVerify: true
   - service: http_status:404

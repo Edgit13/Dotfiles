@@ -6,12 +6,11 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-User=user
-Group=user
-WorkingDirectory=/home/user/edots-site
+DynamicUser=yes
+WorkingDirectory=/srv/edots-site
 # Loopback only: nginx (tools/nginx/edots-site.conf) is the public front end.
 # The unit stays as a local preview fallback on port 8091.
-ExecStart=/usr/bin/python3 -m http.server 8091 --bind 127.0.0.1 --directory /home/user/edots-site
+ExecStart=/usr/bin/python3 -m http.server 8091 --bind 127.0.0.1 --directory /srv/edots-site
 Restart=always
 RestartSec=3
 

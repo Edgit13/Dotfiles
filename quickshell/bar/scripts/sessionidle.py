@@ -17,7 +17,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import shlex
 import shutil
 import subprocess
 import sys
@@ -30,7 +29,6 @@ SESSION_JSON = CONFIG / "quickshell" / "config" / "session.json"
 SWAYIDLE_CONF = CONFIG / "mango" / "swayidle.conf"
 SHELL_QML = CONFIG / "quickshell" / "bar" / "shell.qml"
 LOCK_SCRIPT = CONFIG / "quickshell" / "bar" / "lockscreen" / "lock.sh"
-SELF = Path(__file__).resolve()
 UNIT = "swayidle.service"
 
 DEFAULTS = {
@@ -84,8 +82,8 @@ def render(cfg: dict) -> str:
         "# Change it in Settings → System → Session, or run: edots session apply",
         "",
     ]
-    lock_cmd = f"bash {shlex.quote(str(LOCK_SCRIPT))}"
-    suspend_cmd = f"python3 {shlex.quote(str(SELF))} suspend"
+    lock_cmd = 'bash "$HOME/.config/quickshell/bar/lockscreen/lock.sh"'
+    suspend_cmd = 'python3 "$HOME/.config/quickshell/bar/scripts/sessionidle.py" suspend'
 
     if cfg["idleEnabled"]:
         lock = cfg["lockMinutes"] * 60
