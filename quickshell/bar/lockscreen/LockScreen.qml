@@ -143,7 +143,7 @@ Item {
         onExited: (exitCode, exitStatus) => {
             root.authenticating = false
             root.statusWorking = false
-            if (exitCode === 0) {
+            if (exitCode === 0 && exitStatus === 0) {
                 root.successTick += 1
                 lock.locked = false
             } else {
@@ -151,6 +151,18 @@ Item {
                 root.statusError = true
                 root.shakeTick += 1
             }
+        }
+    }
+
+    // якщо pam-auth не запустився або завис, поле пароля не лишається заблокованим
+    Timer {
+        interval: 15000
+        running: root.authenticating
+        onTriggered: {
+            authProc.running = false
+            root.authenticating = false
+            root.statusWorking = false
+            root.statusError = true
         }
     }
 
@@ -195,10 +207,6 @@ Item {
         } catch (e) {
             root.faceEnrolled = false
         }
-        // First lock after startup: the status arrives a moment later.
-        if (lock.locked && root.faceEnabled && root.faceEnrolled
-                && root.faceState === "idle")
-            faceStartTimer.restart()
     }
 
     function tryFaceUnlock() {
@@ -272,7 +280,6 @@ Item {
         onRunningChanged: if (running) root.faceState = "scanning"
     }
 
-    Timer { id: faceStartTimer; interval: 700;  repeat: false; onTriggered: root.tryFaceUnlock() }
     Timer { id: faceRetryTimer; interval: 2600; repeat: false; onTriggered: root.tryFaceUnlock() }
     Timer {
         id: faceUnlockTimer
@@ -287,7 +294,6 @@ Item {
             if (cat !== "lockscreen" || key !== "faceUnlock") return
             if (value === true) {
                 root.refreshFaceStatus()
-                if (lock.locked) faceStartTimer.restart()
             } else {
                 root.faceState = "idle"
             }
@@ -302,7 +308,8 @@ Item {
     property var powerExec: []
 
     function tryUnlock() {
-        if (root.authenticating || passText.length === 0) return
+        if (root.authenticating) return
+        if (passText.length === 0) { root.retryFace(); return }
         root.authenticating = true
         root.statusError = false
         root.statusWorking = true
@@ -318,14 +325,21 @@ Item {
         id: lock
         locked: false
         // re-read the live wallpaper every time the lock opens
-        onLockedChanged: if (locked) {
-            root.refreshWallpaper()
+        onLockedChanged: {
+            faceRetryTimer.stop()
+            faceUnlockTimer.stop()
+            faceProc.running = false
+            root.passText = ""
+            root.showPassword = false
+            root.powerExec = []
+            root.statusError = false
             root.faceState = "idle"
             root.faceAttempts = 0
-            root.refreshFaceStatus()
-            faceStartTimer.restart()
-        } else {
-            root.faceState = "idle"
+            if (locked) {
+                root.errorCount = 0
+                root.refreshWallpaper()
+                root.refreshFaceStatus()
+            }
         }
         onSecureChanged: if (!secure) console.log("Lockscreen: unlocked")
 

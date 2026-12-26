@@ -712,6 +712,12 @@ Item {
                         visible: app.currentPageName === "page.apps" && !SettingsSearch.active
                     }
 
+                    // ───────── Punktum: власна сторінка ─────────
+                    PagePunktum {
+                        Layout.fillWidth: true
+                        visible: app.currentPageName === "page.punktum" && !SettingsSearch.active
+                    }
+
                     // ───────── Widget library (реєстр власних віджетів) ─────────
                     PageWidgetLibrary {
                         Layout.fillWidth: true

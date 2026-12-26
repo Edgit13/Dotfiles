@@ -312,7 +312,7 @@ Item {
                         if (scene.interactive && ev.key !== Qt.Key_Escape) scene.userOpen = true
                     }
                     Keys.onEscapePressed: {
-                        if (scene.ctl.passText.length > 0) { scene.ctl.passText = ""; text = "" }
+                        if (scene.ctl.passText.length > 0) scene.ctl.passText = ""
                         else scene.userOpen = false
                     }
                     MouseArea {

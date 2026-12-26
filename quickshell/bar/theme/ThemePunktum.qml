@@ -41,6 +41,7 @@ Singleton {
     // Поступове малювання: крапки з'являються потроху (від центра до країв) за кілька кадрів,
     // щоб GUI-потік не стояв, поки малюється поле чи фактура. Бюджет — мс на кадр.
     readonly property bool progressive: ThemeSettings.punktumProgressive
+    readonly property bool lockBand: ThemeSettings.punktumLock === "band"      // стиль локскріну без крапок
     readonly property real dotBudgetMs: !progressive ? 1000000 : lite ? 2.5 : mid ? 4 : 6
     readonly property int fieldInterval: mid ? 50 : 33
     readonly property real fieldCellScale: lite ? 1.8 : mid ? 1.4 : 1.0

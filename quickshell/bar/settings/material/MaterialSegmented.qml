@@ -14,6 +14,7 @@ Item {
     signal selected(int index)
 
     Layout.fillWidth: true
+    implicitWidth: Theme.linear ? lin.implicitWidth : m3.implicitWidth
     implicitHeight: Theme.components.buttonS
 
     LinearSegmented {
@@ -45,6 +46,7 @@ Item {
 
                 Layout.fillWidth: true
                 Layout.fillHeight: true
+                implicitWidth: Math.max(Theme.space.touchTarget, cellRow.implicitWidth + Theme.space.lg * 2)
                 color: sel ? Theme.color.primary : (Theme.settings.nothing ? "transparent" : Theme.color.surfaceContainerHighest)
                 border.width: Theme.settings.nothing && !sel ? 1 : 0
                 border.color: Qt.rgba(Theme.color.fgSurface.r, Theme.color.fgSurface.g, Theme.color.fgSurface.b, 0.22)
@@ -73,6 +75,7 @@ Item {
                 }
 
                 RowLayout {
+                    id: cellRow
                     anchors.centerIn: parent
                     spacing: Theme.space.xs
                     Text {

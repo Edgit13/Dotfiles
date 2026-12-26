@@ -397,6 +397,10 @@ ShellRoot {
         }
         function setMode(mode: string): void { Theme.set("mode", mode) }
         // «сила» Punktum для слабких ПК: full | balanced | light
+        function setLockStyle(name: string): void {
+            if (["field", "band"].indexOf(name) < 0) return
+            Settings.set("theme", "punktumLock", name)
+        }
         function setProgressive(on: bool): void { Settings.set("theme", "punktumProgressive", on) }
         function setPower(name: string): void {
             if (["full", "balanced", "light"].indexOf(name) < 0) return

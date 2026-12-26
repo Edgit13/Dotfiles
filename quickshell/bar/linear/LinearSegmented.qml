@@ -12,6 +12,7 @@ Item {
     signal selected(int index)
 
     Layout.fillWidth: true
+    implicitWidth: row.implicitWidth
     implicitHeight: Theme.components.buttonS
 
     Rectangle {
@@ -23,6 +24,7 @@ Item {
     }
 
     RowLayout {
+        id: row
         anchors.fill: parent
         anchors.margins: 2
         spacing: 0
@@ -37,6 +39,7 @@ Item {
 
                 Layout.fillWidth: true
                 Layout.fillHeight: true
+                implicitWidth: Math.max(Theme.space.touchTarget, cellRow.implicitWidth + Theme.space.sm * 2)
 
                 Rectangle {
                     anchors.fill: parent
@@ -49,6 +52,7 @@ Item {
                 }
 
                 RowLayout {
+                    id: cellRow
                     anchors.centerIn: parent
                     spacing: Theme.space.xs
                     Text {

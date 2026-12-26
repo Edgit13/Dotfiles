@@ -69,3 +69,21 @@ A field that is animating live always completes its frame (it must), so keep `Do
 
 Measured in a headless render of a 1920×1080 lock background: one-shot painting is a single 39 ms stall, progressive painting is
 10 slices of at most 7 ms, and the final picture is the same (0.2 % of pixels differ by anti-aliasing at the seams).
+
+## Settings page and lock styles
+
+*Settings → Punktum* is the design's own page: variant cards (Punktum / Punktum (extended)), lock style cards, a live lock preview,
+power and progressive dots. It writes the same keys as *Appearance*, so both places always agree.
+
+Two lock styles, chosen with `theme.punktumLock` or `qs -c bar ipc call theme setLockStyle field|band`:
+
+| | field (default) | band |
+|---|---|---|
+| Look | halftone dots that follow the cursor over the blurred wallpaper, Doto clock, 60 dot-seconds | no dots: two parallel diagonal ticker bands (date and greeting / EDOTS · PUNKTUM · enter password), big Unbounded clock with minutes in the accent colour, a line that fills with the seconds |
+| Wallpaper | yes (blurred in `full`) | not loaded |
+| Canvas / blur | `DotParallax` (painted once, moved by the GPU), optional blur | none |
+| Moving parts | the field's peak | two scrolling `Text` rows (stopped in `light`) |
+| Cost | light to medium | the lightest of all Punktum screens |
+
+Only the chosen style is instantiated (a `Loader` per style), so the other one costs nothing. Everything else on the lock screen
+(password capsule, Face ID, power buttons, status line) is shared between the styles.

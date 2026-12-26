@@ -839,7 +839,7 @@ Item {
         onTextChanged: if (text !== scene.ctl.passText) scene.ctl.passText = text
         onAccepted: {
             if (scene.preview || scene.editable) return
-            if (scene.ctl.authenticating || text.length === 0) return
+            if (scene.ctl.authenticating) return
             scene.ctl.tryUnlock()
             text = ""
         }

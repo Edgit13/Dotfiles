@@ -38,6 +38,8 @@ Item {
         id: m3
         visible: !Theme.linear
         anchors.fill: parent
+        implicitWidth: Math.max(Theme.components.dp(64), row.implicitWidth + Theme.space.lg * 2)
+        implicitHeight: Theme.components.buttonS
         radius: ma.pressed ? Theme.shape.buttonPressed : Theme.shape.radius("full", height)
         color: btn._bg
         border.width: (btn.style === "outlined" || (Theme.settings.nothing && btn.style === "tonal")) ? 1 : 0

@@ -57,6 +57,15 @@ Item {
     readonly property string dateText: Qt.formatDate(clk.date, "dddd, d MMMM")
     readonly property int sec: clk.date.getSeconds()
 
+    // стиль локскріну (Settings → Punktum): field — крапкове поле; band — плакатні стрічки без крапок
+    readonly property bool band: ThemePunktum.lockBand
+    readonly property bool bandWallpaper: ThemeSettings.punktumBandWallpaper && !!scene.ctl.wallpaperUrl
+    readonly property string hhText: timeText.split(":")[0]
+    readonly property string mmText: timeText.split(":")[1]
+    readonly property string bandTop: (scene.ctl.greeting ? String(scene.ctl.greeting).toUpperCase() + "   ●   " : "")
+                                      + scene.dateText.toUpperCase() + "   ●   "
+    readonly property string bandBottom: "EDOTS   ●   PUNKTUM   ●   " + Lang.t("lock.enter").toUpperCase() + "   ●   "
+
     Keys.onPressed: ev => {
         if (!scene.preview && scene.ctl.devKeys !== undefined && scene.ctl.devKeys.handle(ev))
             ev.accepted = true
@@ -72,57 +81,91 @@ Item {
     // ------------------------------------------------------------ тло
     Rectangle { anchors.fill: parent; color: Theme.color.surface }
 
-    Item {
-        anchors.fill: parent
-        Image {
-            id: wpImg
+    // field: шпалери + напіврастрове поле. band: плакатні стрічки — без крапок, шпалер і розмиття.
+    // Loader створює лише потрібний стиль, тож «зайвий» не коштує нічого.
+    Loader { anchors.fill: parent; active: !scene.band; sourceComponent: fieldBackdrop }
+    Loader { anchors.fill: parent; active: scene.band;  sourceComponent: bandBackdrop }
+
+    Component {
+        id: fieldBackdrop
+        Item {
             anchors.fill: parent
-            // light: шпалери не вантажимо взагалі; balanced: зменшені, щоб не їсти пам'ять
-            source: ThemePunktum.lite ? "" : scene.ctl.wallpaperUrl
-            sourceSize: ThemePunktum.mid ? Qt.size(1280, 720) : Qt.size(0, 0)
-            fillMode: scene.fillMode === "fit" ? Image.PreserveAspectFit
-                    : scene.fillMode === "stretch" ? Image.Stretch : Image.PreserveAspectCrop
-            asynchronous: true
-            visible: false
+            Item {
+                anchors.fill: parent
+                Image {
+                    id: wpImg
+                    anchors.fill: parent
+                    // light: шпалери не вантажимо взагалі; balanced: зменшені, щоб не їсти пам'ять
+                    source: ThemePunktum.lite ? "" : scene.ctl.wallpaperUrl
+                    sourceSize: ThemePunktum.mid ? Qt.size(1280, 720) : Qt.size(0, 0)
+                    fillMode: scene.fillMode === "fit" ? Image.PreserveAspectFit
+                            : scene.fillMode === "stretch" ? Image.Stretch : Image.PreserveAspectCrop
+                    asynchronous: true
+                    visible: false
+                }
+                MultiEffect {
+                    id: wpFx
+                    anchors.fill: parent
+                    source: wpImg
+                    visible: wpImg.status === Image.Ready
+                    blurEnabled: ThemePunktum.blur && !ReliefState.effects && scene.blurStrength > 0
+                    blur: scene.blurStrength
+                    blurMax: scene.blurRadius
+                    saturation: ThemePunktum.extended ? -0.15 : -0.85
+                    brightness: -0.04
+                }
+            }
+            Rectangle {
+                anchors.fill: parent
+                color: Theme.color.surface
+                opacity: wpFx.visible ? Math.max(scene.scrimOpacity, ThemePunktum.blur ? 0.6 : 0.78) : 1.0
+                Behavior on opacity { NumberAnimation { duration: ThemePunktum.ms("fade") } }
+            }
+
+            // напіврастрове поле. Малюється один раз; за курсором його «пік» тягне лише ГПУ-зсув
+            // (DotField на локскріні перемальовував би Canvas на CPU при кожному русі миші — це й гальмувало)
+            DotParallax {
+                id: dots
+                anchors.fill: parent
+                opacity: 0.36 * scene.intro
+                cell: Math.max(8, Math.round(18 * scene.k))
+                density: 0.42
+                colorA: scene.ink
+                colorB: ThemePunktum.extended ? scene.accent : Theme.color.outline
+                alphaB: 0.8
+            }
+            MouseArea {
+                anchors.fill: parent
+                enabled: !scene.preview && !scene.editable
+                hoverEnabled: true
+                onPositionChanged: m => { if (ThemePunktum.animated) dots.point(m.x, m.y) }
+                onExited: dots.release()
+                onClicked: scene.focusInput()
+            }
         }
-        MultiEffect {
-            id: wpFx
-            anchors.fill: parent
-            source: wpImg
-            visible: wpImg.status === Image.Ready
-            blurEnabled: ThemePunktum.blur && !ReliefState.effects && scene.blurStrength > 0
-            blur: scene.blurStrength
-            blurMax: scene.blurRadius
-            saturation: ThemePunktum.extended ? -0.15 : -0.85
-            brightness: -0.04
-        }
-    }
-    Rectangle {
-        anchors.fill: parent
-        color: Theme.color.surface
-        opacity: wpFx.visible ? Math.max(scene.scrimOpacity, ThemePunktum.blur ? 0.6 : 0.78) : 1.0
-        Behavior on opacity { NumberAnimation { duration: ThemePunktum.ms("fade") } }
     }
 
-    // напіврастрове поле. Малюється один раз; за курсором його «пік» тягне лише ГПУ-зсув
-    // (DotField на локскріні перемальовував би Canvas на CPU при кожному русі миші — це й гальмувало)
-    DotParallax {
-        id: dots
-        anchors.fill: parent
-        opacity: 0.36 * scene.intro
-        cell: Math.max(8, Math.round(18 * scene.k))
-        density: 0.42
-        colorA: scene.ink
-        colorB: ThemePunktum.extended ? scene.accent : Theme.color.outline
-        alphaB: 0.8
-    }
-    MouseArea {
-        anchors.fill: parent
-        enabled: !scene.preview && !scene.editable
-        hoverEnabled: true
-        onPositionChanged: m => { if (ThemePunktum.animated) dots.point(m.x, m.y) }
-        onExited: dots.release()
-        onClicked: scene.focusInput()
+    Component {
+        id: bandBackdrop
+        Item {
+            anchors.fill: parent
+            LockPunktumBand {
+                anchors.fill: parent
+                opacity: scene.intro
+                k: scene.k
+                ink: scene.ink
+                accent: scene.accent
+                msgTop: scene.bandTop
+                msgBottom: scene.bandBottom
+                wallpaper: scene.ctl.wallpaperUrl
+                wallpaperEnabled: scene.bandWallpaper
+            }
+            MouseArea {
+                anchors.fill: parent
+                enabled: !scene.preview && !scene.editable
+                onClicked: scene.focusInput()
+            }
+        }
     }
 
     LockDevBadge {
@@ -141,7 +184,7 @@ Item {
         transform: Translate { y: (1 - scene.intro) * 24 * scene.k }
 
         Text {
-            visible: scene.showGreeting && scene.ctl.greeting !== undefined
+            visible: scene.showGreeting && scene.ctl.greeting !== undefined && !scene.band   // у band привітання на стрічці
             anchors.horizontalCenter: parent.horizontalCenter
             text: scene.ctl.greeting ? String(scene.ctl.greeting).toUpperCase() : ""
             color: scene.dim
@@ -150,6 +193,7 @@ Item {
 
         Text {
             id: clockText
+            visible: !scene.band
             anchors.horizontalCenter: parent.horizontalCenter
             text: scene.timeText
             color: scene.ink
@@ -159,7 +203,7 @@ Item {
 
         // 60 крапок-секунд зі згасаючим хвостом
         Item {
-            visible: scene.showSeconds && !ThemePunktum.lite
+            visible: scene.showSeconds && !ThemePunktum.lite && !scene.band
             anchors.horizontalCenter: parent.horizontalCenter
             readonly property real pitch: Math.max(6, Math.round(11 * scene.k))
             width: 60 * pitch
@@ -180,8 +224,55 @@ Item {
             }
         }
 
+        // ---- band: великий годинник Unbounded, хвилини акцентом; під ним лінія-секундомір
+        Item {
+            id: bandClock
+            visible: scene.band
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: bandRow.width
+            height: bandRow.height + Math.round(22 * scene.k)
+            Row {
+                id: bandRow
+                spacing: Math.round(6 * scene.k)
+                Text {
+                    text: scene.hhText
+                    color: scene.ink
+                    font { family: ThemePunktum.display; pixelSize: Math.round(170 * scene.k * scene.clockScale); weight: Font.Black; letterSpacing: -6 * scene.k }
+                }
+                Text {
+                    text: ":"
+                    color: scene.accent
+                    opacity: 0.8
+                    font { family: ThemePunktum.display; pixelSize: Math.round(170 * scene.k * scene.clockScale); weight: Font.Black }
+                }
+                Text {
+                    text: scene.mmText
+                    color: scene.accent
+                    font { family: ThemePunktum.display; pixelSize: Math.round(170 * scene.k * scene.clockScale); weight: Font.Black; letterSpacing: -6 * scene.k }
+                }
+            }
+            Rectangle {
+                visible: scene.showSeconds
+                anchors { left: parent.left; bottom: parent.bottom }
+                width: parent.width
+                height: Math.max(3, Math.round(4 * scene.k))
+                radius: height / 2
+                color: scene.ink
+                opacity: 0.12
+            }
+            Rectangle {
+                visible: scene.showSeconds
+                anchors { left: parent.left; bottom: parent.bottom }
+                width: parent.width * (scene.sec + 1) / 60
+                height: Math.max(3, Math.round(4 * scene.k))
+                radius: height / 2
+                color: scene.accent
+                Behavior on width { NumberAnimation { duration: ThemePunktum.ms("state") * 2; easing.type: Easing.OutCubic } }
+            }
+        }
+
         Text {
-            visible: scene.showDate
+            visible: scene.showDate && !scene.band      // у band дата на стрічці
             anchors.horizontalCenter: parent.horizontalCenter
             text: scene.dateText
             color: scene.dim
@@ -302,7 +393,7 @@ Item {
         visible: scene.powerButtons
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: Math.round(48 * scene.k)
+        anchors.bottomMargin: Math.round((scene.band ? 128 : 48) * scene.k)    // у band кнопки вище нижньої стрічки
         spacing: Math.round(16 * scene.k)
         opacity: scene.intro
         Repeater {
@@ -351,7 +442,7 @@ Item {
         onTextChanged: if (text !== scene.ctl.passText) scene.ctl.passText = text
         onAccepted: {
             if (scene.preview || scene.editable) return
-            if (scene.ctl.authenticating || text.length === 0) return
+            if (scene.ctl.authenticating) return
             scene.ctl.tryUnlock()
             text = ""
         }

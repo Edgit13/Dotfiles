@@ -26,6 +26,8 @@ Singleton {
     readonly property bool dynamicColor:       Settings.get("theme", "dynamicColor")
     readonly property string accent:           Settings.get("theme", "accent")
     readonly property string cornerStyle:      Settings.get("theme", "cornerStyle")
+    readonly property string punktumLock:      Settings.get("theme", "punktumLock") || "field"       // field | band
+    readonly property bool punktumBandWallpaper: Settings.get("theme", "punktumBandWallpaper") !== false
     readonly property bool punktumProgressive: Settings.get("theme", "punktumProgressive") !== false   // крапки малюються потроху
     readonly property string punktumPower:     Settings.get("theme", "punktumPower") || "full"   // full | balanced | light
     // у ігровому режимі shell не анімується (GameModeState.optMotion)

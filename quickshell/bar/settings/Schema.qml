@@ -57,6 +57,8 @@ Singleton {
                 mode:             { type: "enum", options: ["system","light","dark"], default: "dark", label: "Color mode", desc: "Follow system or force dark/light." },
                 design:           { type: "enum", options: ["material","nothing","punktum","punktum-extended","linear"], default: "material", label: "Design style", desc: "Material (default), Nothing (monochrome, dot-matrix, red accent), Punktum (everything made of dots, black / graphite / light grey), Punktum (extended) (same, coloured from your wallpaper) or Legacy · Linear (hairline geometry, mono labels)." },
                 punktumProgressive: { type: "bool", default: true, label: "Progressive dots", desc: "Draw Punktum dots a little at a time over several frames, from the centre outwards, so the shell never stalls while a field or texture is painted. Turn off to paint everything at once." },
+                punktumLock:      { type: "enum", options: ["field","band"], default: "field", label: "Punktum lock style", desc: "Field = halftone dots that follow the cursor. Band = diagonal ticker bands and a big clock." },
+                punktumBandWallpaper: { type: "bool", default: true, label: "Wallpaper in Band style", desc: "Show the current desktop wallpaper behind the diagonal bands on the Punktum lock screen." },
                 punktumPower:     { type: "enum", options: ["full","balanced","light"], default: "full", label: "Punktum power", desc: "How much Punktum draws. Full = everything. Balanced = calmer halftone, no wallpaper blur on the lock screen. Light = static dots, no blur, no shadows, no animations: for weak PCs." },
                 paletteScheme:    { type: "enum", options: ["tonal","vibrant","expressive","fidelity"], default: "tonal", label: "Palette scheme", desc: "How strongly the wallpaper shapes the Linear / Punktum (extended) palette: tonal (calm), vibrant (saturated), expressive (more hue shift) or fidelity (closest to the image)." },
                 transition:       { type: "enum", options: ["off","fade","dots","scan"], default: "dots", label: "Theme transition", desc: "Animation when switching design or light/dark." },
@@ -445,6 +447,7 @@ Singleton {
     // група змінюється лише між сусідніми сторінками.
     readonly property var pages: [
         { name: "page.appearance", icon: "palette",         group: "group.personal", cats: ["theme"] },
+        { name: "page.punktum",    icon: "blur_on",         group: "group.personal", cats: [] },
         { name: "page.colors",     icon: "format_paint",    group: "group.personal", cats: ["colors"] },
         { name: "page.wallpapers", icon: "wallpaper",       group: "group.personal", cats: [] },
         { name: "page.bar",        icon: "space_dashboard", group: "group.desktop",  cats: ["bar", "modules"] },
