@@ -28,7 +28,7 @@ Singleton {
     // Панелі, які вміє морфити бар (решта йде через SurfaceOverlay).
     readonly property var morphPanels: ["launcher", "wallpaper", "clipboard", "mixer", "audio", "media",
                                         "wifi", "bluetooth", "power", "updates", "diagnostics",
-                                        "binds", "resources", "dashboard"]
+                                        "resources", "dashboard"]
     function canMorph(name) {
         return morphPanels.indexOf(name) >= 0 || String(name || "").indexOf("plugin:") === 0
     }

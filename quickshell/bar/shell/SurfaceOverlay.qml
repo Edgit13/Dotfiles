@@ -30,7 +30,7 @@ PanelWindow {
         return MangoService.focusedMonitor === monitorName
     }
 
-    readonly property var overlaySurfaces: ["launcher", "wallpaper", "clipboard", "mixer", "audio", "display", "wifi", "bluetooth", "media", "power", "updates", "diagnostics", "binds", "resources", "dashboard"]
+    readonly property var overlaySurfaces: ["launcher", "wallpaper", "clipboard", "mixer", "audio", "display", "wifi", "bluetooth", "media", "power", "updates", "diagnostics", "resources", "dashboard"]
     readonly property string activeSurface: ShellState.activeSurface
     readonly property bool isPluginSurface: activeSurface.indexOf("plugin:") === 0
     readonly property string pluginId: isPluginSurface ? activeSurface.substring(7) : ""
@@ -75,7 +75,6 @@ PanelWindow {
         power:     { icon: "\ue8ac", dot: "",            title: "ui.surface.power",     w: 480, h: 700, end: true,  typing: false },
         updates:   { icon: "\ue5d5", dot: "updates",     title: "ui.surface.updates",   w: 620, h: 560, end: true,  typing: false },
         diagnostics: { icon: "\ue5d5", dot: "diagnostics", title: "ui.surface.diagnostics", w: 640, h: 620, end: true, typing: false },
-        binds:     { icon: "\ue312", dot: "keybinds",    title: "ui.surface.binds",     w: 700, h: 620, end: false, typing: true },
         resources: { icon: "\ue322", dot: "resources",   title: "ui.surface.resources", w: 560, h: 620, end: false, typing: false },
         dashboard: { icon: "\ue871", dot: "edots",       title: "ui.surface.dashboard", w: 920, h: 760, end: false, typing: false }
     })
@@ -399,12 +398,6 @@ PanelWindow {
                         active: win.shownSurface === "diagnostics"
                         visible: active
                         sourceComponent: DiagnosticsSurface {}
-                    }
-                    Loader {
-                        anchors.fill: parent
-                        active: win.shownSurface === "binds"
-                        visible: active
-                        sourceComponent: BindsSurface {}
                     }
                     Loader {
                         anchors.fill: parent

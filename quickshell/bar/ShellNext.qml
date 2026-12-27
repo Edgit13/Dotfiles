@@ -15,6 +15,7 @@ import "root:/screentool"
 import "root:/lockscreen"
 import "root:/widgets/desktop"
 import "root:/portal"
+import "root:/surfaces"
 import Quickshell
 import Quickshell.Io
 import QtQuick
@@ -271,6 +272,11 @@ ShellRoot {
     Variants {
         model: Quickshell.screens
         SurfaceOverlay {}
+    }
+    // Super+/ — повноекранний пошук гарячих клавіш у стилі огляду віджетів
+    Variants {
+        model: Quickshell.screens
+        BindsOverlayWindow {}
     }
 
     // власний демон сповіщень: спливаючі вікна + центр (swaync більше не потрібен)
