@@ -489,6 +489,7 @@ PanelWindow {
     EditToolbar {
         id: toolbar
         z: 100
+        monitorName: win.screen ? win.screen.name : ""
         anchors.horizontalCenter: parent.horizontalCenter
         y: 32
     }
@@ -496,7 +497,7 @@ PanelWindow {
     function handleMenuAction(id, kind) {
         if (kind.length === 0) return
         switch (id) {
-        case "move":     WidgetsConfig.startEdit(); break
+        case "move":     WidgetsConfig.openPicker(win.screen ? win.screen.name : ""); break
         case "lock":     WidgetsConfig.toggleLocked(kind); break
         case "size":     WidgetsConfig.resetSize(kind); break
         case "position": WidgetsConfig.resetPosition(kind); break

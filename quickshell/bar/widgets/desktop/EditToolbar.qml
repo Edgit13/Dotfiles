@@ -6,6 +6,8 @@ import QtQuick
 Rectangle {
     id: bar
 
+    property string monitorName: ""
+
     visible: WidgetsConfig.editing
     implicitWidth: col.implicitWidth + 40
     implicitHeight: col.implicitHeight + 32
@@ -25,25 +27,11 @@ Rectangle {
             style: Theme.type.titleSmall
             color: ThemeColors.fgSurfaceVariant
         }
-        ThemedText {
+        WidgetChip {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: Lang.t("ui.widgets.pick")
-            style: Theme.type.labelSmall
-            color: ThemeColors.fgSurfaceVariant
-        }
-        Flow {
-            width: 560
-            spacing: 8
-            Repeater {
-                model: WidgetsConfig.allKinds
-                WidgetChip {
-                    required property string modelData
-                    readonly property bool active: WidgetsConfig.enabledOf(modelData)
-                    text: (active ? "✓ " : "+ ") + WidgetsConfig.nameOf(modelData)
-                    primary: active
-                    onClicked: WidgetsConfig.setEnabled(modelData, !active)
-                }
-            }
+            text: Lang.t("ui.widgets.picker.open")
+            primary: true
+            onClicked: WidgetsConfig.openPicker(bar.monitorName)
         }
         ThemedText {
             anchors.horizontalCenter: parent.horizontalCenter

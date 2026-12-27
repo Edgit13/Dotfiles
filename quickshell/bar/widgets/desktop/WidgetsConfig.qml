@@ -45,7 +45,44 @@ Singleton {
     // режим редагування (не зберігається): перетягування віджетів мишею
     readonly property bool editing: _g("edit") === true
     function setEditing(on) { Settings.set("widgets", "edit", !!on) }
+    // огляд/пікер віджетів — тимчасовий стан, не пишеться в JSON
+    property bool pickerOpen: false
+    property string pickerMonitor: ""
+    function openPicker(monitor) {
+        // переміщення — тільки в picker; вимикаємо desktop-edit toolbar
+        if (_g("edit") === true)
+            Settings.set("widgets", "edit", false)
+        pickerMonitor = monitor || ""
+        pickerOpen = true
+    }
+    function closePicker() {
+        pickerOpen = false
+        pickerMonitor = ""
+    }
+    function togglePicker(monitor) {
+        if (pickerOpen) closePicker()
+        else openPicker(monitor)
+    }
     readonly property var kinds: ["clock", "weather", "media", "resources", "calendar", "todo", "timer"]
+    // розмір віджета в одиницях unit (ті самі фактори, що й у DesktopWidgetsWindow)
+    function sizeFactors(kind) {
+        if (!isBuiltin(kind)) {
+            const d = WidgetRegistry.byId(kind)
+            return [d ? Math.max(0.1, Number(d.w) || 1) : 1,
+                    d ? Math.max(0.1, Number(d.h) || 1) : 1]
+        }
+        switch (kind) {
+        case "clock":     return clockStyle === "bold" ? [1.7, 0.7] : [1, 1]
+        case "weather":   return weatherStyle === "glance" ? [1.9, 0.62]
+                               : weatherStyle === "compact" ? [1.3, 0.5] : [1, 1]
+        case "media":     return mediaStyle === "art" ? [2.0, 0.72] : [1.7, 1]
+        case "resources": return resourcesStyle === "bars" ? [1.5, 0.8] : [1, 1]
+        case "calendar":  return [1.5, 1.25]
+        case "todo":      return [1.45, 1.0]
+        case "timer":     return [1.25, 0.85]
+        }
+        return [1, 1]
+    }
     // без фону віджет лежить прямо на шпалерах — кольори ролей контейнера були б нечитні
     readonly property bool plain: bgStyle === "none" || bgStyle === "outline"
 
@@ -176,7 +213,11 @@ Singleton {
         v.preset = "custom"
         Settings.setMany("widgets", v)
     }
-    function startEdit() { Settings.setMany("widgets", { enabled: true, edit: true }) }
+    // Редагування позицій — тільки в огляді віджетів (picker), не на живому столі.
+    function startEdit() {
+        Settings.set("widgets", "enabled", true)
+        openPicker()
+    }
 
     // ---------- пресети ----------
     readonly property var presetIds: ["corner", "stack", "desk", "centered", "minimal", "outline", "pixel"]

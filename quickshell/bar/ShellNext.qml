@@ -438,12 +438,19 @@ ShellRoot {
         model: Quickshell.screens
         DesktopWidgetsWindow {}
     }
+    Variants {
+        model: Quickshell.screens
+        WidgetPickerWindow {}
+    }
     IpcHandler {
         target: "widgets"
         function toggle(): void { Settings.set("widgets", "enabled", !WidgetsConfig.enabled) }
         function show(): void   { Settings.set("widgets", "enabled", true) }
         function hide(): void   { Settings.set("widgets", "enabled", false) }
         function edit(): void   { if (WidgetsConfig.editing) WidgetsConfig.setEditing(false); else WidgetsConfig.startEdit() }
+        function picker(): void { WidgetsConfig.togglePicker() }
+        function pickerOpen(): void { WidgetsConfig.openPicker() }
+        function pickerClose(): void { WidgetsConfig.closePicker() }
         function preset(name: string): void { WidgetsConfig.applyPreset(name) }
         function reset(): void  { WidgetsConfig.resetPlacement() }
         // реєстр власних віджетів (див. widgets/README.md)
