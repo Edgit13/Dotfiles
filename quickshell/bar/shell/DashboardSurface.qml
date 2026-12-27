@@ -55,11 +55,11 @@ Item {
     readonly property int contentHeight: Math.max(300, Math.round(effectiveHeight) - 120)
 
     readonly property var tabs: [
-        { glyph: "\ue871", label: Lang.t("ui.tab.overview") },
-        { glyph: "\ue405", label: Lang.t("ui.tab.media") },
-        { glyph: "\ue85c", label: Lang.t("ui.tab.performance") },
-        { glyph: "\uef4c", label: Lang.t("ui.tab.workspaces") },
-        { glyph: "\ue935", label: Lang.t("ui.tab.planner") }
+        { glyph: "\ue871", dot: "edots",     label: Lang.t("ui.tab.overview") },
+        { glyph: "\ue405", dot: "media",     label: Lang.t("ui.tab.media") },
+        { glyph: "\ue85c", dot: "resources", label: Lang.t("ui.tab.performance") },
+        { glyph: "\uef4c", dot: "widgets",   label: Lang.t("ui.tab.workspaces") },
+        { glyph: "\ue935", dot: "tasks",     label: Lang.t("ui.tab.planner") }
     ]
 
     // Slide offset when hidden — depends on bar side.
@@ -195,11 +195,11 @@ Item {
                                 Behavior on width { MotionAnimation { role: "morph" } }
                                 Behavior on color { MotionColorAnimation { role: "hover" } }
 
-                                Text {
+                                DotIcon {
                                     anchors.centerIn: parent
-                                    text: tabItem.modelData.glyph
-                                    font { family: Theme.type.icons; pixelSize: Theme.type.iconS }
-                                    color: tabItem.current ? Theme.color.fgSecondaryContainer : Theme.color.fgSurfaceVariant
+                                    name: tabItem.modelData.dot || "edots"
+                                    size: Theme.components.dp(20)
+                                    ink: tabItem.current ? Theme.color.fgSecondaryContainer : Theme.color.fgSurfaceVariant
                                 }
                             }
                             ThemedText {
@@ -304,10 +304,10 @@ Item {
                                 font.family: Theme.type.data.family
                                 font.pixelSize: Theme.type.micro.size
                             }
-                            Text {
-                                text: ltab.modelData.glyph
-                                font { family: Theme.type.icons; pixelSize: Theme.type.iconXS }
-                                color: ltab.current ? ThemeLinear.accent : ThemeLinear.muted
+                            DotIcon {
+                                name: ltab.modelData.dot || "edots"
+                                size: Theme.components.dp(14)
+                                ink: ltab.current ? ThemeLinear.accent : ThemeLinear.muted
                             }
                             Text {
                                 text: ThemeLinear.code(ltab.modelData.label)

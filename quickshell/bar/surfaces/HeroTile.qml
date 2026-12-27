@@ -1,4 +1,5 @@
 import "root:/theme"
+import "root:/punktum"
 import QtQuick
 import QtQuick.Layouts
 
@@ -7,6 +8,7 @@ Rectangle {
     id: tile
 
     property string icon: ""
+    property string dot: ""
     property string title: ""
     property real percent: 0
     property string sub: ""
@@ -43,8 +45,16 @@ Rectangle {
                 color: Qt.rgba(tile.fg.r, tile.fg.g, tile.fg.b, 0.16)
                 Behavior on radius { MotionAnimation { role: "morph" } }
 
+                DotIcon {
+                    anchors.centerIn: parent
+                    visible: tile.dot.length > 0
+                    name: tile.dot || "edots"
+                    size: Theme.components.dp(22)
+                    ink: tile.fg
+                }
                 Text {
                     anchors.centerIn: parent
+                    visible: tile.dot.length === 0
                     text: tile.icon
                     color: tile.fg
                     font { family: Theme.type.icons; pixelSize: Theme.type.iconS }

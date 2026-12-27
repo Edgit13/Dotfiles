@@ -1,6 +1,7 @@
 import "root:/theme"
 import "root:/settings"
 import "root:/services"
+import "root:/punktum"
 import Quickshell
 import Quickshell.Wayland
 import QtQuick
@@ -125,13 +126,12 @@ PanelWindow {
                         fillMode: Image.PreserveAspectFit
                         smooth: true
                     }
-                    ThemedText {
+                    DotIcon {
                         anchors.centerIn: parent
                         visible: parent.iconPath === ""
-                        text: "lock"
-                        color: win.nothing ? ThemeNothing.red : Theme.color.primary
-                        font.family: Theme.type.icons
-                        font.pixelSize: win.d(28)
+                        name: "polkit"
+                        size: win.d(34)
+                        ink: win.nothing ? ThemeNothing.red : Theme.color.primary
                     }
                 }
 

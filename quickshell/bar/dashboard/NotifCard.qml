@@ -2,6 +2,7 @@ import "root:/theme"
 import "root:/services"
 import "root:/settings"
 import "root:/linear"
+import "root:/punktum"
 import QtQuick
 import QtQuick.Layouts
 
@@ -24,11 +25,11 @@ DashCard {
                 anchors.centerIn: parent
                 visible: root.count === 0
                 spacing: Theme.space.sm
-                Text {
+                DotIcon {
                     Layout.alignment: Qt.AlignHCenter
-                    text: "\uea23"
-                    font { family: Theme.type.icons; pixelSize: Theme.linear ? Theme.components.dp(28) : Theme.type.iconXL }
-                    color: Theme.linear ? ThemeLinear.faint : Theme.color.fgSurfaceVariant
+                    name: "notifications"
+                    size: Theme.linear ? Theme.components.dp(28) : Theme.type.iconXL
+                    ink: Theme.linear ? ThemeLinear.faint : Theme.color.fgSurfaceVariant
                 }
                 ThemedText {
                     Layout.alignment: Qt.AlignHCenter

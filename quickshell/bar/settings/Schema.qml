@@ -445,29 +445,31 @@ Singleton {
 
     // Сторінки згруповані за змістом. Порядок масиву = порядок у навігації;
     // група змінюється лише між сусідніми сторінками.
+    // dot — точкова іконка Edots (DotIcon) для сторінок, яким вона пасує;
+    // порожньо або відсутньо → лишається Material-гліф із `icon`.
     readonly property var pages: [
-        { name: "page.appearance", icon: "palette",         group: "group.personal", cats: ["theme"] },
-        { name: "page.punktum",    icon: "blur_on",         group: "group.personal", cats: [] },
-        { name: "page.colors",     icon: "format_paint",    group: "group.personal", cats: ["colors"] },
-        { name: "page.wallpapers", icon: "wallpaper",       group: "group.personal", cats: [] },
-        { name: "page.bar",        icon: "space_dashboard", group: "group.desktop",  cats: ["bar", "modules"] },
-        { name: "page.widgets",    icon: "widgets",         group: "group.desktop",  cats: ["widgets"] },
-        { name: "page.layout",     icon: "view_quilt",      group: "group.desktop",  cats: ["layout"] },
-        { name: "page.workspaces", icon: "workspaces",       group: "group.desktop",  cats: ["workspaces"] },
-        { name: "page.clock",      icon: "schedule",        group: "group.desktop",  cats: ["clock"] },
-        { name: "page.nightlight", icon: "bedtime",         group: "group.desktop",  cats: ["nightlight"] },
-        { name: "page.general",    icon: "tune",            group: "group.system",   cats: ["general"] },
-        { name: "page.apps",       icon: "apps",            group: "group.system",   cats: [] },
-        { name: "page.session",    icon: "bedtime",         group: "group.system",   cats: ["session"] },
-        { name: "page.lockscreen", icon: "lock",            group: "group.system",   cats: ["lockscreen"] },
-        { name: "page.osd",        icon: "volume_up",       group: "group.system",   cats: ["osd"] },
-        { name: "page.notif",      icon: "notifications",   group: "group.system",   cats: ["notif"] },
-        { name: "page.monitor",    icon: "monitor_heart",   group: "group.system",   cats: ["monitor"] },
-        { name: "page.updates",    icon: "system_update",   group: "group.system",   cats: ["updates"] },
-        { name: "page.gamemode",   icon: "sports_esports",  group: "group.system",   cats: ["gamemode"] },
-        { name: "page.record",     icon: "videocam",        group: "group.system",   cats: ["capture", "record"] },
-        { name: "page.plugins",    icon: "extension",       group: "group.extras",   cats: [] },
-        { name: "page.settings",   icon: "settings",        group: "group.extras",   cats: ["settings"] },
-        { name: "page.about",      icon: "info",            group: "group.extras",   cats: [] }
+        { name: "page.appearance", icon: "palette",         dot: "settings",    group: "group.personal", cats: ["theme"] },
+        { name: "page.punktum",    icon: "blur_on",         dot: "edots",       group: "group.personal", cats: [] },
+        { name: "page.colors",     icon: "format_paint",    dot: "wallpapers",  group: "group.personal", cats: ["colors"] },
+        { name: "page.wallpapers", icon: "wallpaper",       dot: "wallpapers",  group: "group.personal", cats: [] },
+        { name: "page.bar",        icon: "space_dashboard", dot: "dock",        group: "group.desktop",  cats: ["bar", "modules"] },
+        { name: "page.widgets",    icon: "widgets",         dot: "widgets",     group: "group.desktop",  cats: ["widgets"] },
+        { name: "page.layout",     icon: "view_quilt",      dot: "dock",        group: "group.desktop",  cats: ["layout"] },
+        { name: "page.workspaces", icon: "workspaces",      dot: "tasks",       group: "group.desktop",  cats: ["workspaces"] },
+        { name: "page.clock",      icon: "schedule",                            group: "group.desktop",  cats: ["clock"] },
+        { name: "page.nightlight", icon: "bedtime",                             group: "group.desktop",  cats: ["nightlight"] },
+        { name: "page.general",    icon: "tune",            dot: "settings",    group: "group.system",   cats: ["general"] },
+        { name: "page.apps",       icon: "apps",            dot: "files",       group: "group.system",   cats: [] },
+        { name: "page.session",    icon: "bedtime",                             group: "group.system",   cats: ["session"] },
+        { name: "page.lockscreen", icon: "lock",            dot: "lock",        group: "group.system",   cats: ["lockscreen"] },
+        { name: "page.osd",        icon: "volume_up",       dot: "media",       group: "group.system",   cats: ["osd"] },
+        { name: "page.notif",      icon: "notifications",   dot: "notifications", group: "group.system", cats: ["notif"] },
+        { name: "page.monitor",    icon: "monitor_heart",   dot: "resources",   group: "group.system",   cats: ["monitor"] },
+        { name: "page.updates",    icon: "system_update",   dot: "updates",     group: "group.system",   cats: ["updates"] },
+        { name: "page.gamemode",   icon: "sports_esports",  dot: "game",        group: "group.system",   cats: ["gamemode"] },
+        { name: "page.record",     icon: "videocam",        dot: "screentool",  group: "group.system",   cats: ["capture", "record"] },
+        { name: "page.plugins",    icon: "extension",                           group: "group.extras",   cats: [] },
+        { name: "page.settings",   icon: "settings",        dot: "settings",    group: "group.extras",   cats: ["settings"] },
+        { name: "page.about",      icon: "info",            dot: "edots",       group: "group.extras",   cats: [] }
     ]
 }

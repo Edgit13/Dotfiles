@@ -16,9 +16,9 @@ BarModule {
         stateColor: Theme.color.fgPrimaryContainer
         onClicked: root.activated()
 
-        BarIcon {
+        BarDotIcon {
             anchors.centerIn: parent
-            text: "\ue5c3"
+            name: "launcher"
             color: Theme.color.fgPrimaryContainer
         }
     }

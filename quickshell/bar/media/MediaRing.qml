@@ -1,5 +1,6 @@
 import "root:/theme"
 import "root:/widgets"
+import "root:/punktum"
 import QtQuick
 
 // MediaRing — круговий прогрес із іконкою в центрі (для бару).
@@ -8,6 +9,7 @@ Item {
 
     property real value: 0
     property string icon: ""
+    property string dot: ""
     property color ringColor: Theme.color.fgTertiaryContainer
     property color trackColor: Qt.rgba(ringColor.r, ringColor.g, ringColor.b, 0.25)
     property color iconColor: ringColor
@@ -60,8 +62,17 @@ Item {
         }
     }
 
+    DotIcon {
+        visible: root.dot.length > 0
+        anchors.centerIn: parent
+        name: root.dot || "edots"
+        size: Math.round(root.width * (root.nothing ? 0.46 : 0.68))
+        ink: root.iconColor
+    }
+
     Text {
         id: iconText
+        visible: root.dot.length === 0
         anchors.centerIn: parent
         text: root.icon
         font { family: Theme.type.icons; pixelSize: Math.round(root.width * (root.nothing ? 0.4 : 0.62)) }

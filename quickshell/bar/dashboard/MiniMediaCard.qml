@@ -3,6 +3,7 @@ import "root:/settings"
 import "root:/services"
 import "root:/media"
 import "root:/linear"
+import "root:/punktum"
 import QtQuick
 import QtQuick.Layouts
 
@@ -23,7 +24,7 @@ DashCard {
         anchors.centerIn: parent
         visible: !MediaService.has
         spacing: Theme.space.sm
-        Text { text: "\ue405"; font { family: Theme.type.icons; pixelSize: Theme.type.iconL } color: Theme.color.fgSurfaceVariant }
+        DotIcon { name: "media"; size: Theme.type.iconL; ink: Theme.color.fgSurfaceVariant }
         ThemedText { text: Lang.t("ui.media.none"); style: Theme.type.bodyLarge; color: Theme.color.fgSurfaceVariant }
     }
 

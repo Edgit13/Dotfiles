@@ -1,6 +1,7 @@
 import "root:/theme"
 import "root:/settings"
 import "root:/services"
+import "root:/punktum"
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -141,12 +142,11 @@ Item {
                             width: root.d(42); height: root.d(42)
                             radius: Theme.shape.card
                             color: Theme.color.primaryContainer
-                            Text {
+                            DotIcon {
                                 anchors.centerIn: parent
-                                text: "widgets"
-                                font.family: Theme.type.icons
-                                font.pixelSize: root.d(22)
-                                color: Theme.color.fgPrimaryContainer
+                                name: "picker"
+                                size: root.d(24)
+                                ink: Theme.color.fgPrimaryContainer
                             }
                         }
                         ColumnLayout {

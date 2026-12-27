@@ -3,6 +3,7 @@ import "root:/theme"
 import "root:/settings"
 import "root:/services"
 import "root:/settings/material"
+import "root:/punktum"
 import Quickshell
 import Quickshell.Wayland
 import QtQuick
@@ -261,11 +262,11 @@ PanelWindow {
                     color: Theme.settings.nothing ? "transparent" : Theme.color.primaryContainer
                     border.width: Theme.settings.nothing ? 1 : 0
                     border.color: Qt.rgba(Theme.color.fgSurface.r, Theme.color.fgSurface.g, Theme.color.fgSurface.b, 0.25)
-                    Text {
+                    DotIcon {
                         anchors.centerIn: parent
-                        text: NotificationService.dnd ? "\ue7f6" : "\ue7f4"
-                        font { family: Theme.type.icons; pixelSize: Theme.type.iconM }
-                        color: Theme.settings.nothing ? Theme.color.fgSurface : Theme.color.fgPrimaryContainer
+                        name: "notifications"
+                        size: Theme.components.dp(24)
+                        ink: Theme.settings.nothing ? Theme.color.fgSurface : Theme.color.fgPrimaryContainer
                     }
                     Behavior on color { MotionColorAnimation { role: "stateChange" } }
                 }
@@ -472,10 +473,10 @@ PanelWindow {
                     anchors.leftMargin: Theme.space.md
                     anchors.rightMargin: Theme.space.sm
                     spacing: Theme.space.sm
-                    Text {
-                        text: NotificationService.dnd ? "\ue7f6" : "\ue7f4"
-                        color: NotificationService.dnd ? Theme.color.fgPrimaryContainer : Theme.color.fgSurfaceVariant
-                        font { family: Theme.type.icons; pixelSize: Theme.type.iconM }
+                    DotIcon {
+                        name: "notifications"
+                        size: Theme.type.iconM
+                        ink: NotificationService.dnd ? Theme.color.fgPrimaryContainer : Theme.color.fgSurfaceVariant
                     }
                     ColumnLayout {
                         Layout.fillWidth: true
@@ -553,9 +554,17 @@ PanelWindow {
                         color: Theme.settings.nothing ? "transparent" : Theme.color.secondaryContainer
                         border.width: Theme.settings.nothing ? 1 : 0
                         border.color: Qt.rgba(Theme.color.fgSurface.r, Theme.color.fgSurface.g, Theme.color.fgSurface.b, 0.22)
-                        Text {
+                        DotIcon {
+                            visible: win.query === ""
                             anchors.centerIn: parent
-                            text: win.query !== "" ? "\ue8b6" : "\ue7f4"
+                            name: "notifications"
+                            size: Theme.components.dp(34)
+                            ink: Theme.color.fgSecondaryContainer
+                        }
+                        Text {
+                            visible: win.query !== ""
+                            anchors.centerIn: parent
+                            text: "\ue8b6"
                             color: Theme.color.fgSecondaryContainer
                             font { family: Theme.type.icons; pixelSize: Theme.type.iconL }
                         }

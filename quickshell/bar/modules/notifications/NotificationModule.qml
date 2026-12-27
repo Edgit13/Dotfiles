@@ -25,7 +25,6 @@ BarModule {
     readonly property bool unreadLive: !!shownItem && !shownItem.read
 
     readonly property bool active: count > 0 && !dnd
-    readonly property string glyph: dnd ? "\ue7f6" : (count > 0 ? "\ue7f5" : "\ue7f4")
     // бейдж показує саме непрочитані; якщо всі прочитані — лише тиха крапка
     readonly property string badgeText: unread > 99 ? "99+" : String(unread)
     readonly property bool quietDot: count > 0 && unread === 0
@@ -79,9 +78,9 @@ BarModule {
             opacity: root.expanded ? 0 : 1
             Behavior on opacity { MotionAnimation { role: "fade" } }
 
-            BarIcon {
+            BarDotIcon {
                 anchors.verticalCenter: parent.verticalCenter
-                text: root.glyph
+                name: "notifications"
                 color: root.fg
                 scale: root.unread > 0 ? 1 : 0.96
                 Behavior on color { MotionColorAnimation { role: "hover" } }
@@ -206,10 +205,10 @@ BarModule {
                     height: width
                 }
             }
-            BarIcon {
+            BarDotIcon {
                 visible: !root.live
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: root.glyph
+                name: "notifications"
                 color: root.fg
                 Behavior on color { MotionColorAnimation { role: "hover" } }
             }

@@ -73,6 +73,7 @@ Item {
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
                     icon: "\ue322"
+                    dot: "resources"
                     title: Lang.t("ui.res.cpu")
                     percent: PerformanceService.cpuPercent
                     sub: PerformanceService.cpuTemp > 0 ? PerformanceService.cpuTemp + "°C" : ""
@@ -84,6 +85,7 @@ Item {
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
                     icon: "\ue1db"
+                    dot: "diagnostics"
                     title: Lang.t("ui.res.ram")
                     percent: PerformanceService.ramPercent
                     sub: PerformanceService.ramUsedGiB.toFixed(1) + " / " + PerformanceService.ramTotalGiB.toFixed(1) + " GB"

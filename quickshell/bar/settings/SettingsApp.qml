@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import "root:/lockscreen"
 import "root:/theme"
 import "root:/linear"
+import "root:/punktum"
 import "."
 import "material"
 import "controls"
@@ -324,15 +325,29 @@ Item {
                                             border.width: Theme.settings.nothing ? 1 : 0
                                             border.color: Qt.rgba(Theme.color.fgSurface.r, Theme.color.fgSurface.g, Theme.color.fgSurface.b, cur ? 0.6 : 0.28)
                                             Behavior on radius { MotionAnimation { role: "morph" } }
+                                            DotIcon {
+                                                anchors.centerIn: parent
+                                                visible: !!(navEntry.modelData.page && navEntry.modelData.page.dot)
+                                                name: visible ? navEntry.modelData.page.dot : "edots"
+                                                size: Theme.components.dp(22)
+                                                ink: Theme.settings.nothing ? Theme.color.fgSurface : app.accentFg(navEntry.modelData.index)
+                                            }
                                             Text {
                                                 anchors.centerIn: parent
+                                                visible: !(navEntry.modelData.page && navEntry.modelData.page.dot)
                                                 text: navEntry.modelData.page ? navEntry.modelData.page.icon : ""
                                                 font { family: Theme.type.icons; pixelSize: Theme.type.iconS }
                                                 color: Theme.settings.nothing ? Theme.color.fgSurface : app.accentFg(navEntry.modelData.index)
                                             }
                                         }
+                                        DotIcon {
+                                            visible: Theme.linear && !!(navEntry.modelData.page && navEntry.modelData.page.dot)
+                                            name: visible ? navEntry.modelData.page.dot : "edots"
+                                            size: Theme.components.dp(16)
+                                            ink: navEntry.modelData.index === app.currentIndex ? ThemeLinear.accent : ThemeLinear.muted
+                                        }
                                         Text {
-                                            visible: Theme.linear
+                                            visible: Theme.linear && !(navEntry.modelData.page && navEntry.modelData.page.dot)
                                             Layout.preferredWidth: Theme.components.dp(20)
                                             text: navEntry.modelData.page ? navEntry.modelData.page.icon : ""
                                             color: navEntry.modelData.index === app.currentIndex ? ThemeLinear.accent : ThemeLinear.muted
@@ -487,8 +502,16 @@ Item {
                             color: Theme.settings.nothing ? "transparent" : app.accentBg(app.currentIndex)
                             border.width: Theme.settings.nothing ? 1 : 0
                             border.color: Qt.rgba(Theme.color.fgSurface.r, Theme.color.fgSurface.g, Theme.color.fgSurface.b, 0.28)
+                            DotIcon {
+                                anchors.centerIn: parent
+                                visible: !!(app.currentPage && app.currentPage.dot)
+                                name: visible ? app.currentPage.dot : "edots"
+                                size: Theme.components.dp(30)
+                                ink: Theme.settings.nothing ? Theme.color.fgSurface : app.accentFg(app.currentIndex)
+                            }
                             Text {
                                 anchors.centerIn: parent
+                                visible: !(app.currentPage && app.currentPage.dot)
                                 text: app.currentPage ? app.currentPage.icon : ""
                                 font { family: Theme.type.icons; pixelSize: Theme.type.iconM }
                                 color: Theme.settings.nothing ? Theme.color.fgSurface : app.accentFg(app.currentIndex)
@@ -527,8 +550,14 @@ Item {
                             height: ThemeLinear.hairline
                             color: ThemeLinear.rule
                         }
+                        DotIcon {
+                            visible: Theme.linear && !!(app.currentPage && app.currentPage.dot)
+                            name: visible ? app.currentPage.dot : "edots"
+                            size: Theme.type.iconS
+                            ink: ThemeLinear.muted
+                        }
                         Text {
-                            visible: Theme.linear
+                            visible: Theme.linear && !(app.currentPage && app.currentPage.dot)
                             text: app.currentPage ? app.currentPage.icon : ""
                             color: ThemeLinear.muted
                             font { family: Theme.type.icons; pixelSize: Theme.type.iconS }
@@ -954,11 +983,11 @@ Item {
                                             color: Theme.color.primaryContainer
                                             Behavior on radius { MotionAnimation { role: "morph" } }
 
-                                            Text {
+                                            DotIcon {
                                                 anchors.centerIn: parent
-                                                text: "auto_awesome"
-                                                color: Theme.color.fgPrimaryContainer
-                                                font { family: Theme.type.icons; pixelSize: Theme.components.dp(32) }
+                                                name: "edots"
+                                                size: Theme.components.dp(40)
+                                                ink: Theme.color.fgPrimaryContainer
                                                 rotation: iconHoverMa.containsMouse ? 24 : 0
                                                 scale: iconHoverMa.containsMouse ? 1.15 : 1.0
                                                 Behavior on rotation { MotionAnimation { role: "morph" } }

@@ -3,6 +3,7 @@ import "root:/services"
 import "root:/settings"
 import "root:/settings/material"
 import "root:/widgets"
+import "root:/punktum"
 import Quickshell
 import QtQuick
 import QtQuick.Layouts
@@ -73,13 +74,13 @@ Item {
                            ? (root.nothing ? ThemeNothing.red : Theme.color.errorContainer)
                            : Theme.color.surfaceContainerHighest
 
-                    Text {
+                    DotIcon {
                         anchors.centerIn: parent
-                        text: "\ue5d5" // refresh
-                        color: DiagnosticsService.failCount > 0
-                               ? (root.nothing ? Colors.fg : Theme.color.fgErrorContainer)
-                               : Theme.color.outline
-                        font { family: Theme.type.icons; pixelSize: Theme.type.iconS }
+                        name: "diagnostics"
+                        size: Theme.components.dp(22)
+                        ink: DiagnosticsService.failCount > 0
+                             ? (root.nothing ? Colors.fg : Theme.color.fgErrorContainer)
+                             : Theme.color.outline
                     }
                 }
 

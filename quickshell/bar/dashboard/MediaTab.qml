@@ -2,6 +2,7 @@ import "root:/theme"
 import "root:/settings"
 import "root:/services"
 import "root:/media"
+import "root:/punktum"
 import QtQuick
 import QtQuick.Layouts
 
@@ -57,11 +58,11 @@ Item {
         anchors.centerIn: parent
         visible: !root.has
         spacing: Theme.space.sm
-        Text {
+        DotIcon {
             Layout.alignment: Qt.AlignHCenter
-            text: "\ue405"
-            font { family: Theme.type.icons; pixelSize: Theme.type.iconXL * 1.5 }
-            color: Theme.color.fgSurfaceVariant
+            name: "media"
+            size: Theme.type.iconXL * 1.5
+            ink: Theme.color.fgSurfaceVariant
         }
         ThemedText {
             Layout.alignment: Qt.AlignHCenter

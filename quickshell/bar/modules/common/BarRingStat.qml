@@ -1,6 +1,7 @@
 import "root:/theme"
 import "root:/linear"
 import "root:/media"
+import "root:/punktum"
 import QtQuick
 
 // BarRingStat — кільце-індикатор з іконкою + підпис поруч (горизонтально) або під ним (вертикально).
@@ -11,6 +12,7 @@ Grid {
     property bool vertical: false
     property real value: 0
     property string glyph: ""
+    property string dot: ""
     property real ringSize: Math.max(BarTheme.components.dp(20), BarTheme.components.islandCompact - BarTheme.space.sm)
     property color ringColor: Theme.color.primary
     property color iconColor: ringColor
@@ -32,6 +34,7 @@ Grid {
         height: root.ringSize
         value: root.value
         icon: root.glyph
+        dot: root.dot
         ringColor: root.ringColor
         iconColor: root.iconColor
     }
@@ -43,8 +46,16 @@ Grid {
         Row {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: Math.round(4 * BarTheme.k)
+            DotIcon {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: root.dot.length > 0
+                name: root.dot || "edots"
+                size: Math.round(13 * BarTheme.k)
+                ink: root.iconColor
+            }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
+                visible: root.dot.length === 0
                 text: root.glyph
                 color: root.iconColor
                 font { family: BarTheme.type.icons; pixelSize: Math.round(13 * BarTheme.k) }

@@ -63,21 +63,21 @@ PanelWindow {
     Component.onCompleted: if (!handledByMorph && isCurrentMonitor && isKnownSurface(activeSurface)) shownSurface = activeSurface
 
     readonly property var meta: ({
-        launcher:  { icon: "\ue5c3", title: "ui.surface.launcher",  w: 560, h: 520, end: false, typing: true },
-        wallpaper: { icon: "\ue1bc", title: "ui.surface.wallpaper", w: 620, h: 480, end: false, typing: false },
-        clipboard: { icon: "\ue14f", title: "ui.surface.clipboard", w: 640, h: 600, end: false, typing: true },
-        mixer:     { icon: "\ue429", title: "ui.surface.mixer",     w: 480, h: 420, end: true,  typing: false },
-        audio:     { icon: "\ue050", title: "ui.surface.audio",     w: 600, h: 660, end: true,  typing: false },
-        display:   { icon: "\ue30f", title: "ui.surface.display",   w: 640, h: 680, end: true,  typing: false },
-        wifi:      { icon: "\ue63e", title: "ui.surface.wifi",      w: 460, h: 440, end: true,  typing: false },
-        bluetooth: { icon: "\ue1a7", title: "ui.surface.bluetooth", w: 460, h: 480, end: true,  typing: false },
-        media:     { icon: "\ue405", title: "ui.surface.media",     w: 460, h: 320, end: true,  typing: false },
-        power:     { icon: "\ue8ac", title: "ui.surface.power",     w: 480, h: 700, end: true,  typing: false },
-        updates:   { icon: "\ue5d5", title: "ui.surface.updates",   w: 620, h: 560, end: true,  typing: false },
-        diagnostics: { icon: "\ue5d5", title: "ui.surface.diagnostics", w: 640, h: 620, end: true, typing: false },
-        binds:     { icon: "\ue312", title: "ui.surface.binds",     w: 700, h: 620, end: false, typing: true },
-        resources: { icon: "\ue322", title: "ui.surface.resources", w: 560, h: 620, end: false, typing: false },
-        dashboard: { icon: "\ue871", title: "ui.surface.dashboard", w: 920, h: 760, end: false, typing: false }
+        launcher:  { icon: "\ue5c3", dot: "launcher",    title: "ui.surface.launcher",  w: 560, h: 520, end: false, typing: true },
+        wallpaper: { icon: "\ue1bc", dot: "wallpapers",  title: "ui.surface.wallpaper", w: 620, h: 480, end: false, typing: false },
+        clipboard: { icon: "\ue14f", dot: "clipboard",   title: "ui.surface.clipboard", w: 640, h: 600, end: false, typing: true },
+        mixer:     { icon: "\ue429", dot: "audio-studio", title: "ui.surface.mixer",    w: 480, h: 420, end: true,  typing: false },
+        audio:     { icon: "\ue050", dot: "audio-studio", title: "ui.surface.audio",    w: 600, h: 660, end: true,  typing: false },
+        display:   { icon: "\ue30f", dot: "display",     title: "ui.surface.display",   w: 640, h: 680, end: true,  typing: false },
+        wifi:      { icon: "\ue63e", dot: "",            title: "ui.surface.wifi",      w: 460, h: 440, end: true,  typing: false },
+        bluetooth: { icon: "\ue1a7", dot: "",            title: "ui.surface.bluetooth", w: 460, h: 480, end: true,  typing: false },
+        media:     { icon: "\ue405", dot: "media",       title: "ui.surface.media",     w: 460, h: 320, end: true,  typing: false },
+        power:     { icon: "\ue8ac", dot: "",            title: "ui.surface.power",     w: 480, h: 700, end: true,  typing: false },
+        updates:   { icon: "\ue5d5", dot: "updates",     title: "ui.surface.updates",   w: 620, h: 560, end: true,  typing: false },
+        diagnostics: { icon: "\ue5d5", dot: "diagnostics", title: "ui.surface.diagnostics", w: 640, h: 620, end: true, typing: false },
+        binds:     { icon: "\ue312", dot: "keybinds",    title: "ui.surface.binds",     w: 700, h: 620, end: false, typing: true },
+        resources: { icon: "\ue322", dot: "resources",   title: "ui.surface.resources", w: 560, h: 620, end: false, typing: false },
+        dashboard: { icon: "\ue871", dot: "edots",       title: "ui.surface.dashboard", w: 920, h: 760, end: false, typing: false }
     })
 
     // Plugin metadata comes from plugin.json; its title is already human text.
@@ -258,8 +258,16 @@ PanelWindow {
                         color: Theme.linear ? "transparent" : Theme.color.primaryContainer
                         border.width: Theme.linear ? 1 : 0
                         border.color: ThemeLinear.accentLine
+                        DotIcon {
+                            anchors.centerIn: parent
+                            visible: !!(win.m.dot && win.m.dot.length > 0)
+                            name: visible ? win.m.dot : "edots"
+                            size: Theme.linear ? Theme.components.dp(16) : Theme.components.dp(22)
+                            ink: Theme.linear ? ThemeLinear.accent : Theme.color.fgPrimaryContainer
+                        }
                         Text {
                             anchors.centerIn: parent
+                            visible: !(win.m.dot && win.m.dot.length > 0)
                             text: win.m.icon
                             font { family: Theme.type.icons; pixelSize: Theme.linear ? Theme.components.dp(16) : Theme.type.iconS }
                             color: Theme.linear ? ThemeLinear.accent : Theme.color.fgPrimaryContainer

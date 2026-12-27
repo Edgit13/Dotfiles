@@ -25,9 +25,9 @@ BarModule {
             id: row
             anchors.centerIn: parent
             spacing: BarTheme.space.xs
-            BarIcon {
+            BarDotIcon {
                 anchors.verticalCenter: parent.verticalCenter
-                text: "\uea28"                                   // sports_esports
+                name: "game"
                 color: Theme.color.fgTertiaryContainer
             }
             ThemedText {

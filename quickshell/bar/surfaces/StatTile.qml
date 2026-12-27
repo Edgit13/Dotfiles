@@ -1,4 +1,5 @@
 import "root:/theme"
+import "root:/punktum"
 import QtQuick
 import QtQuick.Layouts
 
@@ -7,6 +8,7 @@ Rectangle {
     id: st
 
     property string icon: ""
+    property string dot: ""
     property string label: ""
     property string value: ""
     property real bar: -1
@@ -31,7 +33,14 @@ Rectangle {
 
         RowLayout {
             spacing: Theme.space.xs
+            DotIcon {
+                visible: st.dot.length > 0
+                name: st.dot || "edots"
+                size: Theme.type.iconS
+                ink: st.accent
+            }
             Text {
+                visible: st.dot.length === 0
                 text: st.icon
                 color: st.accent
                 font { family: Theme.type.icons; pixelSize: Theme.type.iconS }

@@ -2,6 +2,7 @@ import "root:/theme"
 import "root:/settings"
 import "root:/services"
 import "root:/media"
+import "root:/punktum"
 import QtQuick
 import QtQuick.Layouts
 
@@ -16,11 +17,11 @@ Item {
         visible: !MediaService.has
         spacing: Theme.space.sm
 
-        Text {
+        DotIcon {
             Layout.alignment: Qt.AlignHCenter
-            text: "\ue405"
-            font { family: Theme.type.icons; pixelSize: Theme.type.iconXL }
-            color: Theme.color.fgSurfaceVariant
+            name: "media"
+            size: Theme.type.iconXL
+            ink: Theme.color.fgSurfaceVariant
         }
         ThemedText {
             Layout.alignment: Qt.AlignHCenter
@@ -65,11 +66,11 @@ Item {
                     id: chipRow
                     anchors.centerIn: parent
                     spacing: Theme.space.xxs
-                    Text {
+                    DotIcon {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "\ue405"
-                        font { family: Theme.type.icons; pixelSize: Theme.type.iconXS }
-                        color: Theme.settings.nothing ? Theme.color.fgSurfaceVariant : Theme.color.fgSecondaryContainer
+                        name: "media"
+                        size: Theme.type.iconXS
+                        ink: Theme.settings.nothing ? Theme.color.fgSurfaceVariant : Theme.color.fgSecondaryContainer
                     }
                     ThemedText {
                         anchors.verticalCenter: parent.verticalCenter

@@ -1,6 +1,7 @@
 import "root:/theme"
 import "root:/settings"
 import "root:/services"
+import "root:/punktum"
 import Quickshell
 import Quickshell.Wayland
 import QtQuick
@@ -73,15 +74,8 @@ PanelWindow {
                                        : isVol ? Theme.color.primaryContainer : Theme.color.tertiaryContainer
         readonly property color badgeFg: muted ? Theme.color.fgErrorContainer
                                        : isVol ? Theme.color.fgPrimaryContainer : Theme.color.fgTertiaryContainer
-        readonly property string glyph: {
-            if (isVol) {
-                if (muted) return "\ue04f"                     // volume_off
-                if (OsdService.value <= 0.001) return "\ue04e" // volume_mute
-                return OsdService.value < 0.5 ? "\ue04d" : "\ue050"
-            }
-            return OsdService.value < 0.34 ? "\ue1ad" : (OsdService.value < 0.67 ? "\ue1ae" : "\ue1ac")
-        }
-        onGlyphChanged: iconBump.restart()
+        readonly property string dotKind: isVol ? "media" : "display"
+        onDotKindChanged: iconBump.restart()
 
         // ---- поява / зникнення ----
         opacity: open ? 1 : 0
@@ -122,15 +116,13 @@ PanelWindow {
                 color: card.accent
                 Behavior on color { MotionColorAnimation { role: "stateChange" } }
             }
-            Text {
-                x: 0
-                width: px.height; height: px.height
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
+            DotIcon {
+                x: (px.height - width) / 2
+                anchors.verticalCenter: parent.verticalCenter
                 rotation: win.vertical ? 90 : 0
-                text: card.glyph
-                color: card.muted ? Theme.color.fgSurface : (card.over ? Theme.color.fgError : Theme.color.fgPrimary)
-                font { family: Theme.type.icons; pixelSize: win.d(24) }
+                name: card.dotKind
+                size: win.d(24)
+                ink: card.muted ? Theme.color.fgSurface : (card.over ? Theme.color.fgError : Theme.color.fgPrimary)
             }
             ThemedText {
                 anchors.right: parent.right
@@ -179,15 +171,12 @@ PanelWindow {
                     Behavior on color { MotionColorAnimation { role: "stateChange" } }
                     Behavior on radius { MotionAnimation { role: "morph" } }
 
-                    Text {
+                    DotIcon {
                         id: iconText
                         anchors.centerIn: parent
-                        text: card.glyph
-                        color: card.badgeFg
-                        font { family: Theme.type.icons; pixelSize: win.d(20) }
-                        rotation: card.isVol ? 0 : OsdService.value * 120     // сонце крутиться
-                        Behavior on rotation { MotionAnimation { role: "move" } }
-                        Behavior on color { MotionColorAnimation { role: "stateChange" } }
+                        name: card.dotKind
+                        size: win.d(20)
+                        ink: card.badgeFg
                     }
                 }
             }

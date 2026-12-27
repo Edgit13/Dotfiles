@@ -44,6 +44,7 @@ BarModule {
                 ringSize: root.ringSize
                 value: root.cpu / 100
                 glyph: "\ue322"
+                dot: "resources"
                 ringColor: root.cpu > 85 ? Theme.color.error : Theme.color.primary
                 iconColor: Theme.color.fgSurfaceVariant
                 text: Math.round(root.cpu) + "%"
@@ -53,6 +54,7 @@ BarModule {
                 ringSize: root.ringSize
                 value: root.ram / 100
                 glyph: "\ue1db"
+                dot: "diagnostics"
                 ringColor: root.ram > 85 ? Theme.color.error : Theme.color.tertiary
                 iconColor: Theme.color.fgSurfaceVariant
                 text: Math.round(root.ram) + "%"
