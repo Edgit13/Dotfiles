@@ -144,6 +144,7 @@ Item {
     onQueryChanged: {
         selected = 0
         hoverIndex = -1
+        if (flickScroll) flickScroll.stop()
         if (flick) flick.contentY = 0
     }
     onTotalChanged: {
@@ -462,7 +463,8 @@ Item {
                     anchors.leftMargin: stage.dp(26)
                     anchors.rightMargin: stage.dp(26)
                     activeKeys: stage.activeRow ? stage.activeRow.keys : []
-                    opacity: stage.activeRow ? 1 : 0.32
+                    opacity: stage.activeRow ? 1 : 0
+                    visible: stage.activeRow !== null
                     Behavior on opacity { MotionAnimation { role: "fade" } }
                 }
 
