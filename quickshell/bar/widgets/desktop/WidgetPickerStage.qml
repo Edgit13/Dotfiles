@@ -26,7 +26,10 @@ Item {
     property bool deskHot: false
     property bool deskDragging: false
     property string deskDragKind: ""
-    readonly property bool deskActive: deskHot || deskDragging
+    property bool deskResizing: false
+    property string deskResizeKind: ""
+    property real deskResizeScale: 1
+    readonly property bool deskActive: deskHot || deskDragging || deskResizing
 
     // внутрішній масштаб сцени (контент 1:1 зменшений у прев'ю)
     readonly property real previewScale: 0.48
@@ -105,6 +108,11 @@ Item {
     function dp(v) { return Theme.components.dp(v) }
     function _clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)) }
     function _lerp(a, b, t) { return a + (b - a) * t }
+    function _snap(v, maxV, step) {
+        if (!(step > 0) || maxV <= 0) return Math.max(0, Math.min(Math.max(0, maxV), v))
+        const last = Math.floor(maxV / step) * step
+        return Math.max(0, Math.min(last, Math.round(v / step) * step))
+    }
     function _inWedge(px, py) {
         if (py < wedgeTop || py > wedgeBot) return false
         const t = (py - wedgeTop) / Math.max(1, wedgeBot - wedgeTop)
@@ -181,12 +189,17 @@ Item {
             if (kind === "media" && WidgetsConfig.mediaHideIdle && !WidgetsConfig.editing && !MediaService.has)
                 continue
             const f = WidgetsConfig.sizeFactors(kind)
-            const u = baseUnit * WidgetsConfig.scaleOf(kind)
+            const sc = WidgetsConfig.scaleOf(kind)
+            const u = baseUnit * sc
             all.push({
                 kind: kind,
                 w: u * f[0],
                 h: u * f[1],
                 unit: u,
+                baseUnit: baseUnit,
+                baseW: baseUnit * f[0],
+                baseH: baseUnit * f[1],
+                scale: sc,
                 free: WidgetsConfig.placementOf(kind) === "free",
                 opacity: WidgetsConfig.opacity
             })
@@ -403,10 +416,14 @@ Item {
             anchors.topMargin: stage.dp(14)
             opacity: stage.deskActive ? 1 : 0.55
             text: stage.deskDragging
-                ? WidgetsConfig.nameOf(stage.deskDragKind)
-                : (stage.deskActive
-                    ? "Тягни віджет, щоб перемістити"
-                    : "Наведи — вирівняти · тягни віджети")
+                ? Lang.t("ui.widgets.picker.moving").replace("{n}", WidgetsConfig.nameOf(stage.deskDragKind))
+                : stage.deskResizing
+                    ? Lang.t("ui.widgets.picker.resizing")
+                        .replace("{n}", WidgetsConfig.nameOf(stage.deskResizeKind))
+                        .replace("{p}", Math.round(stage.deskResizeScale * 100))
+                    : (stage.deskActive
+                        ? Lang.t("ui.widgets.picker.hintActive")
+                        : Lang.t("ui.widgets.picker.hintIdle"))
             style: Theme.type.labelMedium
             color: ThemeColors.fgSurfaceVariant
             Behavior on opacity { MotionAnimation { role: "hover" } }
@@ -422,7 +439,7 @@ Item {
                     if (hovered) {
                         deskExitTimer.stop()
                         stage.deskHot = true
-                    } else if (!stage.deskDragging) {
+                    } else if (!stage.deskDragging && !stage.deskResizing) {
                         deskExitTimer.restart()
                     }
                 }
@@ -432,7 +449,7 @@ Item {
                 id: deskExitTimer
                 interval: 80
                 onTriggered: {
-                    if (!deskHoverHandler.hovered && !stage.deskDragging)
+                    if (!deskHoverHandler.hovered && !stage.deskDragging && !stage.deskResizing)
                         stage.deskHot = false
                 }
             }
@@ -503,7 +520,7 @@ Item {
                         gradient: Gradient {
                             GradientStop { position: 0.0; color: Theme.mix(ThemeColors.primaryContainer, ThemeColors.surfaceContainerLow, 0.35) }
                             GradientStop { position: 0.55; color: ThemeColors.surfaceContainerHigh }
-                            GradientStop { position: 1.0; color: Theme.surfaceContainerLow }
+                            GradientStop { position: 1.0; color: ThemeColors.surfaceContainerLow }
                         }
                     }
                     Image {
@@ -515,7 +532,44 @@ Item {
                         visible: status === Image.Ready
                     }
 
-                    // інтерактивні віджети: можна тягати прямо тут
+                    // сітка для прив'язки віджетів (вимикається кнопкою «Сітка»)
+                    Item {
+                        id: gridLayer
+                        anchors.fill: parent
+                        visible: WidgetsConfig.grid
+                        opacity: (stage.deskDragging || stage.deskResizing) ? 1.0 : 0.78
+                        Behavior on opacity { MotionAnimation { role: "hover" } }
+
+                        readonly property real step: Math.max(1, WidgetsConfig.gridSize)
+                        readonly property int cols: Math.floor(scene.width / step) + 1
+                        readonly property int rows: Math.floor(scene.height / step) + 1
+                        readonly property real hair: 1 / stage.previewScale
+
+                        Repeater {
+                            model: gridLayer.cols
+                            Rectangle {
+                                required property int index
+                                x: index * gridLayer.step
+                                y: 0
+                                width: gridLayer.hair
+                                height: scene.height
+                                color: Theme.alpha(ThemeColors.primary, index % 4 === 0 ? 0.40 : 0.18)
+                            }
+                        }
+                        Repeater {
+                            model: gridLayer.rows
+                            Rectangle {
+                                required property int index
+                                x: 0
+                                y: index * gridLayer.step
+                                width: scene.width
+                                height: gridLayer.hair
+                                color: Theme.alpha(ThemeColors.primary, index % 4 === 0 ? 0.40 : 0.18)
+                            }
+                        }
+                    }
+
+                    // інтерактивні віджети: можна тягати й ресайзити прямо тут
                     Repeater {
                         model: stage.previewWidgets
                         delegate: Item {
@@ -524,61 +578,72 @@ Item {
 
                             property string kind: modelData.kind
                             property bool dragging: false
+                            property bool resizing: false
                             property real grabDX: 0
                             property real grabDY: 0
                             property real liveX: modelData.x
                             property real liveY: modelData.y
+                            property real liveScale: modelData.scale
+                            property real rsScale: 1
+                            property real rsX: 0
+                            property real rsY: 0
+
+                            readonly property bool locked: WidgetsConfig.lockedOf(kind)
+                            readonly property bool hot: deskMa.containsMouse || resizeMa.containsMouse
+                                || dragging || resizing
 
                             x: liveX
                             y: liveY
-                            width: modelData.w
-                            height: modelData.h
+                            width: modelData.baseW * liveScale
+                            height: modelData.baseH * liveScale
                             opacity: modelData.opacity
-                            z: dragging ? 50 : (modelData.free ? 2 : 1)
-                            scale: dragging ? 1.06 : (deskMa.containsMouse ? 1.03 : 1.0)
+                            z: dragging ? 50 : (resizing ? 55 : (modelData.free ? 2 : 1))
+                            scale: dragging ? 1.06 : (resizing ? 1.0 : (hot ? 1.03 : 1.0))
                             transformOrigin: Item.Center
 
-                            // коли layout оновлюється ззовні — підхоплюємо, якщо не тягнемо
+                            // коли layout оновлюється ззовні — підхоплюємо, якщо не тягнемо / не ресайзимо
                             onModelDataChanged: {
                                 if (!dragging) {
                                     liveX = modelData.x
                                     liveY = modelData.y
                                 }
+                                if (!resizing) liveScale = modelData.scale
                             }
                             Component.onCompleted: {
                                 liveX = modelData.x
                                 liveY = modelData.y
+                                liveScale = modelData.scale
                             }
 
                             Behavior on scale { MotionAnimation { role: "hover" } }
                             Behavior on opacity { MotionAnimation { role: "hover" } }
                             Behavior on liveX {
-                                enabled: !deskCard.dragging
+                                enabled: !deskCard.dragging && !deskCard.resizing
                                 MotionAnimation { role: "move" }
                             }
                             Behavior on liveY {
-                                enabled: !deskCard.dragging
+                                enabled: !deskCard.dragging && !deskCard.resizing
                                 MotionAnimation { role: "move" }
                             }
 
-                            // підсвітка при ховері / драгу
+                            // підсвітка при ховері / драгу / ресайзі
                             Rectangle {
                                 anchors.fill: parent
                                 anchors.margins: -stage.dp(4)
                                 radius: Theme.shape.cardLarge
-                                visible: deskMa.containsMouse || deskCard.dragging
-                                color: deskCard.dragging
+                                visible: deskCard.hot || deskCard.dragging || deskCard.resizing
+                                color: (deskCard.dragging || deskCard.resizing)
                                     ? Theme.alpha(ThemeColors.primary, 0.18)
                                     : Theme.alpha(ThemeColors.primary, 0.08)
-                                border.width: deskCard.dragging ? 2 : 1
-                                border.color: Theme.alpha(ThemeColors.primary, deskCard.dragging ? 0.85 : 0.45)
+                                border.width: (deskCard.dragging || deskCard.resizing) ? 2 : 1
+                                border.color: Theme.alpha(ThemeColors.primary, (deskCard.dragging || deskCard.resizing) ? 0.85 : 0.45)
                                 Behavior on color { MotionColorAnimation { role: "hover" } }
                             }
 
                             WidgetPreview {
                                 anchors.fill: parent
                                 kind: deskCard.kind
-                                unit: modelData.unit
+                                unit: deskCard.modelData.baseUnit * deskCard.liveScale
                             }
 
                             MouseArea {
@@ -606,8 +671,16 @@ Item {
                                     if (!deskCard.dragging) return
                                     // координати в просторі scene
                                     const p = deskMa.mapToItem(scene, m.x, m.y)
-                                    deskCard.liveX = stage._clamp(p.x - deskCard.grabDX, 0, Math.max(0, scene.width - deskCard.width))
-                                    deskCard.liveY = stage._clamp(p.y - deskCard.grabDY, 0, Math.max(0, scene.height - deskCard.height))
+                                    const maxX = Math.max(0, scene.width - deskCard.width)
+                                    const maxY = Math.max(0, scene.height - deskCard.height)
+                                    let nx = stage._clamp(p.x - deskCard.grabDX, 0, maxX)
+                                    let ny = stage._clamp(p.y - deskCard.grabDY, 0, maxY)
+                                    if (WidgetsConfig.grid) {
+                                        nx = stage._snap(nx, maxX, WidgetsConfig.gridSize)
+                                        ny = stage._snap(ny, maxY, WidgetsConfig.gridSize)
+                                    }
+                                    deskCard.liveX = nx
+                                    deskCard.liveY = ny
                                 }
                                 onReleased: (m) => {
                                     if (!deskCard.dragging) return
@@ -625,6 +698,100 @@ Item {
                                     deskCard.dragging = false
                                     stage.deskDragging = false
                                     stage.deskDragKind = ""
+                                }
+                            }
+
+                            // кутовий ресайз у прев'ю (50–250 %, однаковий масштаб для ширини й висоти)
+                            Rectangle {
+                                id: resizeHandle
+                                visible: !deskCard.locked
+                                z: 40
+                                width: Math.max(24, stage.dp(16) / stage.previewScale)
+                                height: width
+                                radius: width / 2
+                                anchors.right: parent.right
+                                anchors.bottom: parent.bottom
+                                anchors.rightMargin: Math.max(4, stage.dp(4) / stage.previewScale)
+                                anchors.bottomMargin: Math.max(4, stage.dp(4) / stage.previewScale)
+                                color: ThemeColors.primary
+                                border.width: 2
+                                border.color: ThemeColors.fgPrimary
+                                opacity: deskCard.resizing || resizeMa.pressed ? 1
+                                       : (deskCard.hot ? 0.96 : 0.55)
+                                scale: resizeMa.pressed ? 0.92 : 1
+                                Behavior on opacity { MotionAnimation { role: "hover" } }
+                                Behavior on scale { MotionAnimation { role: "press" } }
+
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: "south_east"
+                                    font { family: Theme.type.icons; pixelSize: parent.width * 0.56 }
+                                    color: ThemeColors.fgPrimary
+                                }
+
+                                MouseArea {
+                                    id: resizeMa
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    preventStealing: true
+                                    cursorShape: Qt.SizeFDiagCursor
+
+                                    onPressed: (m) => {
+                                        const p = resizeMa.mapToItem(scene, m.x, m.y)
+                                        deskCard.rsScale = deskCard.liveScale
+                                        deskCard.rsX = p.x
+                                        deskCard.rsY = p.y
+                                        deskCard.resizing = true
+                                        stage.deskResizing = true
+                                        stage.deskResizeKind = deskCard.kind
+                                        stage.deskResizeScale = deskCard.liveScale
+                                        stage.deskHot = true
+                                    }
+                                    onPositionChanged: (m) => {
+                                        if (!deskCard.resizing) return
+                                        const p = resizeMa.mapToItem(scene, m.x, m.y)
+                                        const bw = Math.max(1, deskCard.modelData.baseW)
+                                        const bh = Math.max(1, deskCard.modelData.baseH)
+                                        const ax = (p.x - deskCard.rsX) / bw
+                                        const ay = (p.y - deskCard.rsY) / bh
+                                        let s = deskCard.rsScale + (Math.abs(ax) >= Math.abs(ay) ? ax : ay)
+                                        s = stage._clamp(s, 0.5, 2.5)
+                                        if (WidgetsConfig.grid) {
+                                            const step = Math.max(1, WidgetsConfig.gridSize)
+                                            const snapW = Math.max(step, Math.round(bw * s / step) * step)
+                                            s = stage._clamp(snapW / bw, 0.5, 2.5)
+                                        }
+                                        deskCard.liveScale = s
+                                        stage.deskResizeScale = s
+                                        const maxX = Math.max(0, scene.width - bw * s)
+                                        const maxY = Math.max(0, scene.height - bh * s)
+                                        deskCard.liveX = stage._clamp(deskCard.liveX, 0, maxX)
+                                        deskCard.liveY = stage._clamp(deskCard.liveY, 0, maxY)
+                                    }
+                                    onReleased: {
+                                        if (!deskCard.resizing) return
+                                        const s = deskCard.liveScale
+                                        const w = deskCard.modelData.baseW * s
+                                        const h = deskCard.modelData.baseH * s
+                                        if (WidgetsConfig.placementOf(deskCard.kind) === "free") {
+                                            const rangeX = Math.max(1, scene.width - w)
+                                            const rangeY = Math.max(1, scene.height - h)
+                                            WidgetsConfig.setFree(deskCard.kind,
+                                                stage._clamp(deskCard.liveX / rangeX, 0, 1),
+                                                stage._clamp(deskCard.liveY / rangeY, 0, 1))
+                                        }
+                                        deskCard.resizing = false
+                                        stage.deskResizing = false
+                                        stage.deskResizeKind = ""
+                                        WidgetsConfig.setScale(deskCard.kind, s)
+                                    }
+                                    onCanceled: {
+                                        if (!deskCard.resizing) return
+                                        deskCard.liveScale = deskCard.rsScale
+                                        deskCard.resizing = false
+                                        stage.deskResizing = false
+                                        stage.deskResizeKind = ""
+                                    }
                                 }
                             }
                         }
@@ -777,85 +944,203 @@ Item {
         MouseArea { anchors.fill: parent }
     }
 
-    // пігулка: назва віджета під курсором або кількість віджетів
-    Rectangle {
-        id: infoPill
-        width: pillRow.implicitWidth + stage.dp(32)
-        height: stage.dp(40)
-        radius: height / 2
-        // над піддоном, ближче до правої рівної грані
-        x: stage.wedgeRight - width - stage.dp(56)
-        y: stage.height * 0.018
-        color: Theme.alpha(ThemeColors.surfaceContainerHighest, 0.92)
-        border.width: 1
-        border.color: Theme.alpha(ThemeColors.fgSurface, 0.14)
-
-        Row {
-            id: pillRow
-            anchors.centerIn: parent
-            spacing: stage.dp(8)
-            Rectangle {
-                anchors.verticalCenter: parent.verticalCenter
-                width: stage.dp(9)
-                height: width
-                radius: width / 2
-                color: stage.hoverKind.length > 0 ? WidgetsConfig.accent(stage.hoverKind) : ThemeColors.primary
-            }
-            ThemedText {
-                anchors.verticalCenter: parent.verticalCenter
-                text: stage.hoverKind.length > 0
-                    ? WidgetsConfig.nameOf(stage.hoverKind)
-                    : Lang.tn("ui.widgets.picker.count", stage.fanItems.length)
-                style: Theme.type.labelLarge
-                color: ThemeColors.fgSurface
-            }
-            ThemedText {
-                anchors.verticalCenter: parent.verticalCenter
-                visible: stage.hoverKind.length > 0
-                text: "· " + (WidgetsConfig.enabledOf(stage.hoverKind)
-                    ? Lang.t("ui.widgets.picker.on") : Lang.t("ui.widgets.picker.off"))
-                style: Theme.type.labelMedium
-                color: ThemeColors.fgSurfaceVariant
-            }
-        }
-        MouseArea { anchors.fill: parent }
-    }
-
-    // кнопка «Готово»
-    Rectangle {
-        id: doneBtn
-        width: doneRow.implicitWidth + stage.dp(34)
-        height: stage.dp(44)
-        radius: height / 2
+    // ── верхній рядок: інфо, сітка, розмір сітки, «Готово» ───────────────
+    Row {
+        id: topActions
         x: stage.wedgeRight - width - stage.dp(4)
         y: stage.height * 0.018
-        color: ThemeColors.primary
-        scale: doneMa.pressed ? 0.94 : 1
-        Behavior on scale { MotionAnimation { role: "press" } }
+        spacing: stage.dp(8)
 
-        Row {
-            id: doneRow
-            anchors.centerIn: parent
-            spacing: stage.dp(8)
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: "check"
-                font { family: Theme.type.icons; pixelSize: stage.dp(20) }
-                color: ThemeColors.fgPrimary
+        // пігулка: назва віджета під курсором або кількість віджетів
+        Rectangle {
+            id: infoPill
+            width: pillRow.implicitWidth + stage.dp(32)
+            height: stage.dp(40)
+            radius: height / 2
+            color: Theme.alpha(ThemeColors.surfaceContainerHighest, 0.92)
+            border.width: 1
+            border.color: Theme.alpha(ThemeColors.fgSurface, 0.14)
+
+            Row {
+                id: pillRow
+                anchors.centerIn: parent
+                spacing: stage.dp(8)
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: stage.dp(9)
+                    height: width
+                    radius: width / 2
+                    color: stage.hoverKind.length > 0 ? WidgetsConfig.accent(stage.hoverKind) : ThemeColors.primary
+                }
+                ThemedText {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: stage.hoverKind.length > 0
+                        ? WidgetsConfig.nameOf(stage.hoverKind)
+                        : Lang.tn("ui.widgets.picker.count", stage.fanItems.length)
+                    style: Theme.type.labelLarge
+                    color: ThemeColors.fgSurface
+                }
+                ThemedText {
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: stage.hoverKind.length > 0
+                    text: "· " + (WidgetsConfig.enabledOf(stage.hoverKind)
+                        ? Lang.t("ui.widgets.picker.on") : Lang.t("ui.widgets.picker.off"))
+                    style: Theme.type.labelMedium
+                    color: ThemeColors.fgSurfaceVariant
+                }
             }
-            ThemedText {
-                anchors.verticalCenter: parent.verticalCenter
-                text: Lang.t("ui.widgets.done")
-                style: Theme.type.labelLarge
-                color: ThemeColors.fgPrimary
+            MouseArea { anchors.fill: parent }
+        }
+
+        // перемикач сітки
+        Rectangle {
+            id: gridBtn
+            width: gridRow.implicitWidth + stage.dp(28)
+            height: stage.dp(40)
+            radius: height / 2
+            color: WidgetsConfig.grid
+                ? ThemeColors.primaryContainer
+                : Theme.alpha(Theme.mix(ThemeColors.surfaceContainerHighest, ThemeColors.fgSurface,
+                    gridMa.containsMouse ? 0.10 : 0.0), 0.92)
+            border.width: 1
+            border.color: WidgetsConfig.grid
+                ? Theme.alpha(ThemeColors.primary, 0.65)
+                : Theme.alpha(ThemeColors.fgSurface, 0.14)
+            scale: gridMa.pressed ? 0.94 : 1
+            Behavior on scale { MotionAnimation { role: "press" } }
+            Behavior on color { MotionColorAnimation { role: "hover" } }
+            Behavior on border.color { MotionColorAnimation { role: "hover" } }
+
+            Row {
+                id: gridRow
+                anchors.centerIn: parent
+                spacing: stage.dp(8)
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "grid_view"
+                    font { family: Theme.type.icons; pixelSize: stage.dp(20) }
+                    color: WidgetsConfig.grid ? ThemeColors.fgPrimaryContainer : ThemeColors.fgSurfaceVariant
+                    Behavior on color { MotionColorAnimation { role: "hover" } }
+                }
+                ThemedText {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: Lang.t("ui.widgets.picker.grid")
+                    style: Theme.type.labelLarge
+                    color: WidgetsConfig.grid ? ThemeColors.fgPrimaryContainer : ThemeColors.fgSurface
+                    Behavior on color { MotionColorAnimation { role: "hover" } }
+                }
+            }
+            MouseArea {
+                id: gridMa
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: WidgetsConfig.setGrid(!WidgetsConfig.grid)
             }
         }
-        MouseArea {
-            id: doneMa
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: WidgetsConfig.closePicker()
+
+        // регулятор кроку сітки (з'являється, коли сітка увімкнена)
+        Rectangle {
+            id: gridSizeBox
+            visible: WidgetsConfig.grid
+            width: visible ? gridSizeRow.implicitWidth + stage.dp(12) : 0
+            height: stage.dp(40)
+            radius: height / 2
+            color: Theme.alpha(ThemeColors.surfaceContainerHighest, 0.92)
+            border.width: 1
+            border.color: Theme.alpha(ThemeColors.fgSurface, 0.14)
+
+            Row {
+                id: gridSizeRow
+                anchors.centerIn: parent
+                spacing: stage.dp(2)
+
+                Rectangle {
+                    width: stage.dp(28)
+                    height: stage.dp(28)
+                    radius: width / 2
+                    color: minusMa.enabled && minusMa.containsMouse ? Theme.alpha(ThemeColors.fgSurface, 0.12) : "transparent"
+                    Text {
+                        anchors.centerIn: parent
+                        text: "remove"
+                        font { family: Theme.type.icons; pixelSize: stage.dp(18) }
+                        color: minusMa.enabled ? ThemeColors.fgSurface : Theme.alpha(ThemeColors.fgSurface, 0.34)
+                    }
+                    MouseArea {
+                        id: minusMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        enabled: WidgetsConfig.gridSize > 16
+                        cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                        onClicked: WidgetsConfig.setGridSize(WidgetsConfig.gridSize - 8)
+                    }
+                }
+                ThemedText {
+                    id: gridSizeText
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: stage.dp(44)
+                    horizontalAlignment: Text.AlignHCenter
+                    text: Math.round(WidgetsConfig.gridSize) + " px"
+                    style: Theme.type.labelLarge
+                    color: ThemeColors.fgSurface
+                }
+                Rectangle {
+                    width: stage.dp(28)
+                    height: stage.dp(28)
+                    radius: width / 2
+                    color: plusMa.enabled && plusMa.containsMouse ? Theme.alpha(ThemeColors.fgSurface, 0.12) : "transparent"
+                    Text {
+                        anchors.centerIn: parent
+                        text: "add"
+                        font { family: Theme.type.icons; pixelSize: stage.dp(18) }
+                        color: plusMa.enabled ? ThemeColors.fgSurface : Theme.alpha(ThemeColors.fgSurface, 0.34)
+                    }
+                    MouseArea {
+                        id: plusMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        enabled: WidgetsConfig.gridSize < 160
+                        cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                        onClicked: WidgetsConfig.setGridSize(WidgetsConfig.gridSize + 8)
+                    }
+                }
+            }
+        }
+
+        // кнопка «Готово»
+        Rectangle {
+            id: doneBtn
+            width: doneRow.implicitWidth + stage.dp(34)
+            height: stage.dp(40)
+            radius: height / 2
+            color: ThemeColors.primary
+            scale: doneMa.pressed ? 0.94 : 1
+            Behavior on scale { MotionAnimation { role: "press" } }
+
+            Row {
+                id: doneRow
+                anchors.centerIn: parent
+                spacing: stage.dp(8)
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "check"
+                    font { family: Theme.type.icons; pixelSize: stage.dp(20) }
+                    color: ThemeColors.fgPrimary
+                }
+                ThemedText {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: Lang.t("ui.widgets.done")
+                    style: Theme.type.labelLarge
+                    color: ThemeColors.fgPrimary
+                }
+            }
+            MouseArea {
+                id: doneMa
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: WidgetsConfig.closePicker()
+            }
         }
     }
 
@@ -896,7 +1181,7 @@ Item {
                 : (card.hot ? Theme.alpha(ThemeColors.fgSurface, 0.12) : Theme.alpha(ThemeColors.fgSurface, 0.03))
             border.width: card.active ? 2 : (card.hot ? 1 : 0)
             border.color: card.active
-                ? Theme.primary
+                ? ThemeColors.primary
                 : Theme.alpha(ThemeColors.fgSurface, 0.45)
             Behavior on color { MotionColorAnimation { role: "hover" } }
         }

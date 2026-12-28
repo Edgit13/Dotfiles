@@ -136,6 +136,8 @@ Singleton {
                 scale:        { type: "num", min: 0.5, max: 2.0, step: 0.05, default: 1.0, label: "Size", suffix: "×" },
                 opacity:      { type: "num", min: 0.2, max: 1.0, step: 0.05, default: 1.0, label: "Opacity" },
                 colorStyle:   { type: "enum", options: ["mixed","primary","secondary","tertiary","surface"], default: "mixed", label: "Colors", desc: "mixed = each widget has its own accent" },
+                grid:         { type: "bool", default: false, label: "Snap to grid", desc: "Show a grid in the widget picker and snap widgets to it while dragging or resizing." },
+                gridSize:     { type: "num", min: 16, max: 160, step: 8, default: 40, label: "Grid step", suffix: " px" },
                 clockEnabled:    { type: "bool", default: true, label: "Clock" },
                 clockStyle:      { type: "enum", options: ["digital","analog","stacked","bold","dotted"], default: "digital", label: "Clock style", desc: "stacked = Pixel two-line clock, bold = big time only, dotted = analog with dots" },
                 clockShape:      { type: "enum", options: ["cookie","flower","sunny","circle","squircle","pill","rounded"], default: "cookie", label: "Clock shape" },

@@ -19,6 +19,12 @@ Singleton {
     readonly property real scale:        Number(_g("scale") ?? 1)
     readonly property real opacity:      Number(_g("opacity") ?? 1)
     readonly property string colorStyle: _g("colorStyle") || "mixed"
+    readonly property bool grid:         _g("grid") === true
+    readonly property real gridSize:     Math.max(16, Math.min(160, Number(_g("gridSize") ?? 40)))
+    function setGrid(on) { Settings.set("widgets", "grid", !!on) }
+    function setGridSize(v) {
+        Settings.set("widgets", "gridSize", Math.max(16, Math.min(160, Math.round(Number(v) || 40))))
+    }
 
     readonly property bool clockEnabled:   _g("clockEnabled") !== false
     readonly property string clockStyle:   _g("clockStyle") || "digital"
