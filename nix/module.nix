@@ -51,9 +51,15 @@ in
       };
       security.rtkit.enable = true;
 
+      services.power-profiles-daemon.enable = lib.mkDefault true;
+      services.upower.enable = lib.mkDefault true;
+
       xdg.portal = {
         enable = true;
-        extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
+        extraPortals = [
+          pkgs.xdg-desktop-portal-wlr
+          pkgs.xdg-desktop-portal-gtk
+        ];
       };
 
       # Display manager: mkDefault — якщо у вашій configuration.nix вже є DM,

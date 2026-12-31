@@ -42,6 +42,17 @@ in
     home.file.".config/dolphinrc".source = repo + "/dolphinrc";
     home.file."edots".source = repo + "/edots";   # CLI-утиліти (utimer/upkg/task-manager)
 
+    # --- edots-portal (FileChooser) + CLI bin links ---
+    xdg.dataFile."xdg-desktop-portal/portals/edots.portal".source = repo + "/xdg-desktop-portal/edots.portal";
+    xdg.dataFile."dbus-1/services/org.freedesktop.impl.portal.desktop.edots.service".source = repo + "/xdg-desktop-portal/edots-portal.service";
+    xdg.dataFile."applications/edots-picker.desktop".source = repo + "/edots/edots-picker.desktop";
+    xdg.dataFile."icons/hicolor/scalable/apps/edots.svg".source = repo + "/docs/assets/img/products/edots.svg";
+
+    home.file.".local/bin/edots" = { source = repo + "/edots/bin/edots"; executable = true; };
+    home.file.".local/bin/edots-portal" = { source = repo + "/quickshell/bar/portal/edots-portal"; executable = true; };
+    home.file.".local/bin/edots-portal-chooser" = { source = repo + "/quickshell/bar/portal/edots-portal-chooser"; executable = true; };
+    home.sessionPath = [ "$HOME/.local/bin" ];
+
     # Сесійні змінні Wayland (еквівалент mango/env.conf)
     home.sessionVariables = {
       MOZ_ENABLE_WAYLAND = "1";
