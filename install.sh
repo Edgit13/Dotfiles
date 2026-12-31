@@ -50,6 +50,8 @@ REPO_DIR="${EDOTS_DIR:-$HOME/Dotfiles}"
 AUTO=0
 DRY=0; MINIMAL=0; NODEPS=0; RESTORE=0; TWEAKS=1
 SHOW_HW=0; JSON_OUT=0; NVIDIA_MODE="auto"
+RUN_MODE=""
+PICK_FM=""; PICK_BROWSER=""; PICK_TERM=""; PICK_IDE=""; PICK_MEDIA=""; PICK_BAR_STYLE=""
 DISK_ARG=""
 WITH_LIST=""; WITHOUT_LIST=""
 USER_NAME="${USER:-user}"
@@ -61,6 +63,15 @@ for a in "$@"; do
     --minimal)    MINIMAL=1 ;;
     --no-deps)    NODEPS=1 ;;
     --restore)    RESTORE=1 ;;
+    --fix|--resume)   RUN_MODE="fix" ;;
+    --update|--upgrade) RUN_MODE="update" ;;
+    --reinstall)  RUN_MODE="install" ;;
+    --fm=*)       PICK_FM="${a#--fm=}" ;;
+    --browser=*)  PICK_BROWSER="${a#--browser=}" ;;
+    --term=*)     PICK_TERM="${a#--term=}" ;;
+    --ide=*)      PICK_IDE="${a#--ide=}" ;;
+    --media=*)    PICK_MEDIA="${a#--media=}" ;;
+    --bar-style=*) PICK_BAR_STYLE="${a#--bar-style=}" ;;
     --hardware)   SHOW_HW=1 ;;
     --json)       JSON_OUT=1 ;;
     --no-tweaks)  TWEAKS=0 ;;
@@ -73,12 +84,21 @@ for a in "$@"; do
     --password=*) USER_PASS="${a#--password=}" ;;
     -h|--help)
       cat <<EOF
-Usage: $0 [--auto|--quickstart] [--minimal] [--no-deps] [--dry-run] [--restore]
-          [--hardware [--json]] [--nvidia=open|proprietary|none] [--no-tweaks]
-          [--disk=nvme0n1] [--user=name] [--password=pass]
+Usage: $0 [--auto|--quickstart] [--fix|--update|--reinstall] [--minimal] [--no-deps]
+          [--dry-run] [--restore] [--hardware [--json]] [--nvidia=open|proprietary|none]
+          [--no-tweaks] [--disk=nvme0n1] [--user=name] [--password=pass]
 
   --auto           skip every prompt (alias: --quickstart, --yes)
-  --minimal        skip optional apps (vlc, nautilus, dolphin, firefox, flatpak, ...)
+  --fix, --resume  repair/resume: install missing/failed items and re-sync configs
+  --update         pull latest Dotfiles, update system + AUR packages, re-sync configs
+  --reinstall      run full fresh installation even if already installed
+  --fm=<name>      file manager: nautilus, edots-files, dolphin, yazi, none
+  --browser=<name> browser: firefox, zen, chromium, brave, none
+  --term=<name>    terminal: kitty, ghostty, alacritty, none
+  --ide=<name>     IDE / editor: neovim, vscode, zed, cursor, none
+  --media=<name>   media player: vlc, mpv, none
+  --bar-style=<s>  bar style: full, pill, islands, nothing, punktum
+  --minimal        skip optional apps (vlc, alacritty, ghostty, flatpak, ...)
   --no-deps        do not install packages, only deploy configs
   --dry-run        print the plan, change nothing (not for NixOS)
   --restore        remove our symlinks and restore the latest ~/.config-backup-*
@@ -93,18 +113,25 @@ Usage: $0 [--auto|--quickstart] [--minimal] [--no-deps] [--dry-run] [--restore]
   --password=<p>   initial password (NixOS)
 
 Env fallbacks:
-  EDOTS_AUTO=1 EDOTS_DISK=sda EDOTS_USER=user EDOTS_PASSWORD=xxx $0
+  EDOTS_AUTO=1 EDOTS_MODE=install|fix|update EDOTS_DISK=sda EDOTS_USER=user $0
   EDOTS_NVIDIA=open|proprietary|none  EDOTS_NO_TWEAKS=1
 EOF
       exit 0 ;;
   esac
 done
 [ "${EDOTS_AUTO:-0}" = "1" ]      && AUTO=1
+[ -n "${EDOTS_MODE:-}" ]          && RUN_MODE="$EDOTS_MODE"
 [ -n "${EDOTS_DISK:-}" ]          && DISK_ARG="$EDOTS_DISK"
 [ -n "${EDOTS_USER:-}" ]          && USER_NAME="$EDOTS_USER"
 [ -n "${EDOTS_PASSWORD:-}" ]      && USER_PASS="$EDOTS_PASSWORD"
 [ -n "${EDOTS_NVIDIA:-}" ]        && NVIDIA_MODE="$EDOTS_NVIDIA"
 [ "${EDOTS_NO_TWEAKS:-0}" = "1" ] && TWEAKS=0
+[ -n "${EDOTS_FM:-}" ]            && PICK_FM="$EDOTS_FM"
+[ -n "${EDOTS_BROWSER:-}" ]       && PICK_BROWSER="$EDOTS_BROWSER"
+[ -n "${EDOTS_TERM:-}" ]          && PICK_TERM="$EDOTS_TERM"
+[ -n "${EDOTS_IDE:-}" ]           && PICK_IDE="$EDOTS_IDE"
+[ -n "${EDOTS_MEDIA:-}" ]         && PICK_MEDIA="$EDOTS_MEDIA"
+[ -n "${EDOTS_BAR_STYLE:-}" ]     && PICK_BAR_STYLE="$EDOTS_BAR_STYLE"
 
 # ─────────────────────────── terminal UI ────────────────────────
 UI_TTY=0; [ -t 1 ] && UI_TTY=1
@@ -124,18 +151,22 @@ if [ "$UI_TTY" = 1 ] && [ -z "${NO_COLOR:-}" ] && [ "${TERM:-dumb}" != "dumb" ];
   C_CYAN=$'\033[36m'; C_GREEN=$'\033[32m'; C_YELLOW=$'\033[33m'; C_RED=$'\033[31m'
   C_MAGENTA=$'\033[35m'; C_BLUE=$'\033[34m'
   case "${TERM:-}:${COLORTERM:-}" in
-    *256color*|*:truecolor|*:24bit) C_ACCENT=$'\033[38;5;141m' ;;
-    *) C_ACCENT=$C_MAGENTA ;;
+    *256color*|*:truecolor|*:24bit) C_ACCENT=$'\033[38;5;141m'; C_ACCENT2=$'\033[38;5;81m' ;;
+    *) C_ACCENT=$C_MAGENTA; C_ACCENT2=$C_CYAN ;;
   esac
 else
-  C_RESET=''; C_BOLD=''; C_DIM=''; C_CYAN=''; C_GREEN=''; C_YELLOW=''; C_RED=''; C_MAGENTA=''; C_BLUE=''; C_ACCENT=''
+  C_RESET=''; C_BOLD=''; C_DIM=''; C_CYAN=''; C_GREEN=''; C_YELLOW=''; C_RED=''; C_MAGENTA=''; C_BLUE=''; C_ACCENT=''; C_ACCENT2=''
 fi
 if [ "$UI_UTF8" = 1 ]; then
   I_OK="✓"; I_WARN="!"; I_ERR="✗"; I_INFO="·"; I_STEP="▸"; I_ARROW="›"; I_LOGO="◆"; I_RULE="─"
+  I_DOT="●"; I_EMPTY="○"
+  B_TL="╭"; B_TR="╮"; B_BL="╰"; B_BR="╯"; B_V="│"
   B_FULL="█"; B_EMPTY="░"
   SPIN_FRAMES=("⠋" "⠙" "⠹" "⠸" "⠼" "⠴" "⠦" "⠧" "⠇" "⠏")
 else
   I_OK="+"; I_WARN="!"; I_ERR="x"; I_INFO="-"; I_STEP=">"; I_ARROW=">"; I_LOGO="*"; I_RULE="-"
+  I_DOT="*"; I_EMPTY="o"
+  B_TL="+"; B_TR="+"; B_BL="+"; B_BR="+"; B_V="|"
   B_FULL="#"; B_EMPTY="."
   SPIN_FRAMES=("|" "/" "-" "\\")
 fi
@@ -161,20 +192,45 @@ c_ok()   { printf '%s%s%s %s\n' "$C_GREEN" "$I_OK" "$C_RESET" "$*"; }
 c_dim()  { printf '%s%s%s\n' "$C_DIM" "$*" "$C_RESET"; }
 
 fmt_time() { printf '%dm%02ds' $(( $1 / 60 )) $(( $1 % 60 )); }
-hr() {
-  local i s=""
-  for ((i = 0; i < UI_COLS - 2; i++)); do s+="$I_RULE"; done
-  printf '%s  %s%s\n' "$C_DIM" "$s" "$C_RESET"
+_rule() {
+  local w="${1:-$((UI_COLS - 2))}" i s=""
+  for ((i = 0; i < w; i++)); do s+="$I_RULE"; done
+  printf '%s' "$s"
 }
-kv() { printf '  %s%-9s%s %s\n' "$C_DIM" "$1" "$C_RESET" "$2"; }
+hr() { printf '%s  %s%s\n' "$C_DIM" "$(_rule $((UI_COLS - 2)))" "$C_RESET"; }
+kv() { printf '  %s%s%s %s%-9s%s %s\n' "$C_DIM" "$B_V" "$C_RESET" "$C_DIM" "$1" "$C_RESET" "$2"; }
+
+box_top() {
+  local title="${1:-}"
+  if [ -n "$title" ]; then
+    local pad=$(( UI_COLS - 7 - ${#title} ))
+    [ "$pad" -lt 2 ] && pad=2
+    printf '  %s%s%s%s %s%s%s %s%s%s%s\n' \
+      "$C_DIM" "$B_TL" "$I_RULE" "$C_RESET" \
+      "$C_BOLD$C_ACCENT2" "$title" "$C_RESET" \
+      "$C_DIM" "$(_rule "$pad")" "$B_TR" "$C_RESET"
+  else
+    printf '  %s%s%s%s%s\n' "$C_DIM" "$B_TL" "$(_rule $((UI_COLS - 4)))" "$B_TR" "$C_RESET"
+  fi
+}
+box_kv()  { printf '  %s%s%s %s%-9s%s %s\n' "$C_DIM" "$B_V" "$C_RESET" "$C_DIM" "$1" "$C_RESET" "$2"; }
+box_line(){ printf '  %s%s%s %s\n' "$C_DIM" "$B_V" "$C_RESET" "$*"; }
+box_bot() { printf '  %s%s%s%s%s\n' "$C_DIM" "$B_BL" "$(_rule $((UI_COLS - 4)))" "$B_BR" "$C_RESET"; }
 
 FAILED=(); PKG_INSTALLED=(); PKG_PRESENT=(); PKG_SKIPPED=()
 STEP_NO=0; STEP_TOTAL=0
 section() {
   STEP_NO=$((STEP_NO + 1))
-  local n="$STEP_NO"; [ "$STEP_TOTAL" -gt 0 ] && n="$STEP_NO/$STEP_TOTAL"
-  printf '\n%s%s %s%s  %s[%s · %s]%s\n' "$C_BOLD$C_ACCENT" "$I_STEP" "$*" "$C_RESET" \
-    "$C_DIM" "$n" "$(fmt_time $(( SECONDS - START_TS )))" "$C_RESET"
+  local n="$STEP_NO" t pad
+  [ "$STEP_TOTAL" -gt 0 ] && n=$(printf '%02d/%02d' "$STEP_NO" "$STEP_TOTAL")
+  t="$(fmt_time $(( SECONDS - START_TS )))"
+  pad=$(( UI_COLS - 12 - ${#n} - ${#1} - ${#t} ))
+  [ "$pad" -lt 2 ] && pad=2
+  printf '\n  %s%s%s %s[%s]%s %s%s%s %s%s %s%s\n' \
+    "$C_ACCENT" "$I_STEP" "$C_RESET" \
+    "$C_DIM" "$n" "$C_RESET" \
+    "$C_BOLD" "$1" "$C_RESET" \
+    "$C_DIM" "$(_rule "$pad")" "$t" "$C_RESET"
 }
 
 # ── progress bar + spinner ──
@@ -539,28 +595,125 @@ check_hardware() {
   c_info "Build jobs: $BUILD_JOBS (${HW_THREADS} threads, $(( (HW_RAM_MB + 512) / 1024 )) GB RAM)."
 }
 
+PREV_INSTALLED=0; PREV_FINISHED=""; PREV_FAILED_COUNT=0; PREV_FAILED_LIST=""; PREV_GROUPS_ON=""
+
+detect_install_state() {
+  local rep="$STATE_DIR/install-report.json"
+  if [ -f "$rep" ]; then
+    PREV_INSTALLED=1
+    PREV_FINISHED=$(sed -n 's/^[[:space:]]*"finished":[[:space:]]*"\([^"]*\)".*/\1/p' "$rep" | head -n1)
+    local fail_line
+    fail_line=$(sed -n 's/^[[:space:]]*"failed":[[:space:]]*\[\(.*\)\].*/\1/p' "$rep" | head -n1)
+    if [ -n "${fail_line//[[:space:]]/}" ]; then
+      PREV_FAILED_LIST=$(printf '%s' "$fail_line" | sed 's/"//g; s/,[[:space:]]*/, /g')
+      PREV_FAILED_COUNT=$(printf '%s' "$fail_line" | awk -F'"' '{print int((NF-1)/2)}')
+    fi
+    PREV_GROUPS_ON=$(sed -n 's/^[[:space:]]*"enabled":[[:space:]]*\[\([^]]*\)\].*/\1/p' "$rep" | head -n1 | sed 's/"//g; s/,/ /g')
+  elif [ -d "$HOME/.config/quickshell/bar" ] || command -v edots >/dev/null 2>&1; then
+    PREV_INSTALLED=1
+  fi
+}
+
+pick_run_mode() {
+  [ "$UI_TTY" = 1 ] && [ -r /dev/tty ] || { [ "$PREV_FAILED_COUNT" -gt 0 ] && RUN_MODE="fix" || RUN_MODE="update"; return 0; }
+  local keys=("fix" "update" "install" "cancel")
+  local names=("Fix & Resume" "Update" "Reinstall" "Cancel")
+  local descs=(
+    "Install missing/failed items, repair configs & services"
+    "Pull latest Dotfiles, update packages & re-sync configs"
+    "Run full fresh installation from scratch"
+    "Exit without making changes"
+  )
+  local n=4 cur=0 i key frame line mark pre nm
+  [ "$PREV_FAILED_COUNT" -eq 0 ] && cur=1
+  printf '\n' >/dev/tty
+  box_top "Existing installation detected" >/dev/tty
+  if [ "$PREV_FAILED_COUNT" -gt 0 ]; then
+    box_line "${C_YELLOW}${I_WARN} Previous run had ${PREV_FAILED_COUNT} failed item(s): ${PREV_FAILED_LIST}${C_RESET}" >/dev/tty
+  elif [ -n "$PREV_FINISHED" ]; then
+    box_line "${C_GREEN}${I_OK} Last completed: ${PREV_FINISHED}${C_RESET}" >/dev/tty
+  else
+    box_line "${C_CYAN}${I_INFO} Edots configs detected in ${HOME}/.config${C_RESET}" >/dev/tty
+  fi
+  box_line "${C_DIM}↑/↓ move · enter confirm${C_RESET}" >/dev/tty
+  box_bot >/dev/tty
+  printf '\n' >/dev/tty
+  trap 'printf "\033[?25h" >/dev/tty; exit 130' INT
+  printf '\033[?25l' >/dev/tty
+  while true; do
+    frame=""
+    for ((i = 0; i < n; i++)); do
+      if [ "$i" -eq "$cur" ]; then
+        pre="${C_ACCENT}${I_ARROW}${C_RESET}"
+        mark="${C_ACCENT2}${I_DOT}${C_RESET}"
+        nm="$C_BOLD"
+      else
+        pre=" "
+        mark="${C_DIM}${I_EMPTY}${C_RESET}"
+        nm=""
+      fi
+      printf -v line '\r\033[K  %s %s %s%-13s%s %s%s%s\n' "$pre" "$mark" "$nm" "${names[$i]}" "$C_RESET" "$C_DIM" "${descs[$i]}" "$C_RESET"
+      frame+="$line"
+    done
+    printf '%s' "$frame" >/dev/tty
+    IFS= read -rsn1 key </dev/tty || break
+    case "$key" in
+      $'\x1b')
+        IFS= read -rsn2 -t 0.1 key </dev/tty || key=""
+        case "$key" in
+          '[A') cur=$(( (cur - 1 + n) % n )) ;;
+          '[B') cur=$(( (cur + 1) % n )) ;;
+        esac ;;
+      k) cur=$(( (cur - 1 + n) % n )) ;;
+      j) cur=$(( (cur + 1) % n )) ;;
+      ''|q) break ;;
+    esac
+    printf '\033[%dA' "$n" >/dev/tty
+  done
+  printf '\033[?25h\n' >/dev/tty
+  trap - INT
+  RUN_MODE="${keys[$cur]}"
+  [ "$RUN_MODE" = "cancel" ] && { c_info "Cancelled."; exit 0; }
+}
+
 banner() {
-  local mode="interactive" ai="local model: none fits"
-  [ "$AUTO" -eq 1 ] && mode="auto"
-  [ "$DRY" -eq 1 ] && mode="$mode · dry-run"
-  [ "$MINIMAL" -eq 1 ] && mode="$mode · minimal"
+  local mode="${RUN_MODE:-install}" flags="interactive" ai="local model: none fits" state_str="fresh install"
+  [ "$AUTO" -eq 1 ] && flags="auto"
+  [ "$DRY" -eq 1 ] && flags="$flags · dry-run"
+  [ "$MINIMAL" -eq 1 ] && flags="$flags · minimal"
   [ -n "$HW_LLM_MODEL" ] && ai="local model: $HW_LLM_MODEL"
-  printf '\n  %s%s Edots%s %sinstaller%s\n' "$C_BOLD$C_ACCENT" "$I_LOGO" "$C_RESET" "$C_DIM" "$C_RESET"
-  hr
-  kv "System"  "$HW_DISTRO · $HW_KERNEL · $HW_ARCH"
-  kv "Machine" "$(hw_machine)"
-  kv "Profile" "tier $HW_TIER · effects $HW_EFFECTS · $ai"
-  kv "Mode"    "$mode"
-  [ -n "${LOG_FILE:-}" ] && kv "Log" "$LOG_FILE"
-  hr
+  if [ "$PREV_INSTALLED" = 1 ]; then
+    if [ "$PREV_FAILED_COUNT" -gt 0 ]; then
+      state_str="${C_YELLOW}installed · ${PREV_FAILED_COUNT} failed${C_RESET}"
+    else
+      state_str="${C_GREEN}installed${C_RESET}${PREV_FINISHED:+ · ${PREV_FINISHED%%T*}}"
+    fi
+  fi
+  [ "$UI_TTY" = 1 ] && [ "$SHOW_HW" = 0 ] && printf '\033[2J\033[H'
+  printf '\n'
+  printf '  %s███████╗██████╗  ██████╗ ████████╗███████╗%s\n' "$C_BOLD$C_ACCENT" "$C_RESET"
+  printf '  %s██╔════╝██╔══██╗██╔═══██╗╚══██╔══╝██╔════╝%s\n' "$C_BOLD$C_ACCENT" "$C_RESET"
+  printf '  %s█████╗  ██║  ██║██║   ██║   ██║   ███████╗%s\n' "$C_BOLD$C_ACCENT2" "$C_RESET"
+  printf '  %s██╔══╝  ██║  ██║██║   ██║   ██║   ╚════██║%s\n' "$C_BOLD$C_ACCENT2" "$C_RESET"
+  printf '  %s███████╗██████╔╝╚██████╔╝   ██║   ███████║%s\n' "$C_BOLD$C_CYAN" "$C_RESET"
+  printf '  %s╚══════╝╚═════╝  ╚═════╝    ╚═╝   ╚══════╝%s\n' "$C_DIM" "$C_RESET"
+  printf '  %sArch · Wayland · MangoWM · Quickshell%s\n\n' "$C_DIM" "$C_RESET"
+  box_top "Environment"
+  box_kv "System"  "$HW_DISTRO · $HW_KERNEL · $HW_ARCH"
+  box_kv "Machine" "$(hw_machine)"
+  box_kv "Profile" "tier $HW_TIER · effects $HW_EFFECTS · $ai"
+  box_kv "State"   "$state_str"
+  box_kv "Mode"    "${C_BOLD}${mode}${C_RESET} (${flags})"
+  [ -n "${LOG_FILE:-}" ] && box_kv "Log" "$LOG_FILE"
+  box_bot
   echo
 }
 
-plan_item() { printf '  %s%s%s %-8s %s\n' "$C_ACCENT" "$I_INFO" "$C_RESET" "$1" "$2"; }
+plan_item() { box_kv "$1" "$2"; }
 print_plan() {
   local cpu="${MICROCODE_LABEL:-no microcode package}" mem disk
   [ "$HW_LAPTOP" -eq 1 ] && [ "$HW_CPU_VENDOR" = GenuineIntel ] && [ "$HW_VM" -eq 0 ] && cpu="$cpu + thermald"
-  printf '  %sTuned for this machine%s\n' "$C_BOLD" "$C_RESET"
+  box_top "Tuned for this machine"
   plan_item "CPU" "$cpu"
   plan_item "GPU" "$GPU_PKG_SUMMARY"
   if [ "$TWEAKS" -ne 1 ]; then
@@ -588,6 +741,9 @@ print_plan() {
     case " ${hw_gpu_vendors[*]} " in *" nvidia "*) [ "$NVIDIA_MODE" != none ] && plan_item "NVIDIA" "Wayland modeset + suspend/resume services" ;; esac
   fi
   plan_item "Build" "-j$BUILD_JOBS for makepkg / cargo"
+  plan_item "Apps"  "FM: ${PICK_FM:-nautilus} · Browser: ${PICK_BROWSER:-firefox} · Term: ${PICK_TERM:-kitty}"
+  plan_item "Tools" "IDE: ${PICK_IDE:-neovim} · Media: ${PICK_MEDIA:-vlc} · Bar: ${PICK_BAR_STYLE:-full}"
+  box_bot
   echo
 }
 
@@ -892,20 +1048,25 @@ sudo_keepalive() {
 }
 
 # ───────────────────── optional component groups ─────────────────────
-GRP_KEYS=(files browsers media terminals shell gaming flatpak bluetooth ocr ai)
-GRP_NAME=("File managers" "Browsers" "Media" "Extra terminals" "Shell extras" "Gaming" "Flatpak" "Bluetooth GUI" "OCR languages" "AI helper")
-GRP_DESC=("Nautilus, Dolphin" "Firefox, Zen" "VLC + codecs" "Alacritty, Ghostty" "starship, figlet, tree" "gamemode" "Flatpak runtime" "Blueman" "Ukrainian + Russian" "Ollama + local model")
+GRP_KEYS=(media terminals shell gaming flatpak bluetooth ocr ai)
+GRP_NAME=("Media" "Extra terminals" "Shell extras" "Gaming" "Flatpak" "Bluetooth GUI" "OCR languages" "AI helper")
+GRP_DESC=("VLC + codecs" "Alacritty, Ghostty" "starship, figlet, tree" "gamemode" "Flatpak runtime" "Blueman" "Ukrainian + Russian" "Ollama + local model")
 GRP_SEL=()
 
 init_groups() {
   local i k
   for i in "${!GRP_KEYS[@]}"; do
     k="${GRP_KEYS[$i]}"
-    case "$k" in
-      ai)        GRP_SEL[$i]=0; GRP_DESC[$i]="Ollama + ${HW_LLM_MODEL:-(no model fits this PC)}" ;;
-      bluetooth) if [ -d /sys/class/bluetooth/hci0 ]; then GRP_SEL[$i]=1; else GRP_SEL[$i]=0; fi ;;
-      *)         GRP_SEL[$i]=1 ;;
-    esac
+    if [ "$PREV_INSTALLED" = 1 ] && [ -n "$PREV_GROUPS_ON" ]; then
+      case " $PREV_GROUPS_ON " in *" $k "*) GRP_SEL[$i]=1 ;; *) GRP_SEL[$i]=0 ;; esac
+      [ "$k" = ai ] && GRP_DESC[$i]="Ollama + ${HW_LLM_MODEL:-(no model fits this PC)}"
+    else
+      case "$k" in
+        ai)        GRP_SEL[$i]=0; GRP_DESC[$i]="Ollama + ${HW_LLM_MODEL:-(no model fits this PC)}" ;;
+        bluetooth) if [ -d /sys/class/bluetooth/hci0 ]; then GRP_SEL[$i]=1; else GRP_SEL[$i]=0; fi ;;
+        *)         GRP_SEL[$i]=1 ;;
+      esac
+    fi
     [ "$MINIMAL" = 1 ] && GRP_SEL[$i]=0
     case ",$WITH_LIST," in *",$k,"*) GRP_SEL[$i]=1 ;; esac
     case ",$WITHOUT_LIST," in *",$k,"*) GRP_SEL[$i]=0 ;; esac
@@ -920,8 +1081,6 @@ group_on() {
 }
 grp_pacman() {
   case "$1" in
-    files)     echo "nautilus dolphin kdialog" ;;
-    browsers)  echo "firefox" ;;
     media)     echo "vlc vlc-plugins-all" ;;
     terminals) echo "alacritty ghostty" ;;
     shell)     echo "starship figlet tree" ;;
@@ -936,17 +1095,154 @@ grp_pacman() {
 }
 grp_aur() {
   case "$1" in
-    browsers) echo "zen-browser-bin" ;;
-    ocr)      echo "tesseract-data-ukr tesseract-data-rus" ;;
+    ocr) echo "tesseract-data-ukr tesseract-data-rus" ;;
   esac
+}
+
+# Interactive single-select menu with Omarchy/Ryoku card header.
+# Usage: pick_one <title> <out_var> <n> <keys...> <names...> <descs...>
+pick_one() {
+  local title="$1" outvar="$2" n="$3"; shift 3
+  local keys=("${@:1:$n}"); shift "$n"
+  local names=("${@:1:$n}"); shift "$n"
+  local descs=("${@:1:$n}")
+  [ "$UI_TTY" = 1 ] && [ -r /dev/tty ] || { printf -v "$outvar" '%s' "${keys[0]}"; return 0; }
+  local cur=0 i key frame line mark pre nm
+  printf '\n' >/dev/tty
+  box_top "$title" >/dev/tty
+  box_line "${C_DIM}↑/↓ move · enter confirm${C_RESET}" >/dev/tty
+  box_bot >/dev/tty
+  printf '\n' >/dev/tty
+  trap 'printf "\033[?25h" >/dev/tty; exit 130' INT
+  printf '\033[?25l' >/dev/tty
+  while true; do
+    frame=""
+    for ((i = 0; i < n; i++)); do
+      if [ "$i" -eq "$cur" ]; then
+        pre="${C_ACCENT}${I_ARROW}${C_RESET}"
+        mark="${C_ACCENT2}${I_DOT}${C_RESET}"
+        nm="$C_BOLD"
+      else
+        pre=" "
+        mark="${C_DIM}${I_EMPTY}${C_RESET}"
+        nm=""
+      fi
+      printf -v line '\r\033[K  %s %s %s%-16s%s %s%s%s\n' "$pre" "$mark" "$nm" "${names[$i]}" "$C_RESET" "$C_DIM" "${descs[$i]}" "$C_RESET"
+      frame+="$line"
+    done
+    printf '%s' "$frame" >/dev/tty
+    IFS= read -rsn1 key </dev/tty || break
+    case "$key" in
+      $'\x1b')
+        IFS= read -rsn2 -t 0.1 key </dev/tty || key=""
+        case "$key" in
+          '[A') cur=$(( (cur - 1 + n) % n )) ;;
+          '[B') cur=$(( (cur + 1) % n )) ;;
+        esac ;;
+      k) cur=$(( (cur - 1 + n) % n )) ;;
+      j) cur=$(( (cur + 1) % n )) ;;
+      ''|q) break ;;
+    esac
+    printf '\033[%dA' "$n" >/dev/tty
+  done
+  printf '\033[?25h\n' >/dev/tty
+  trap - INT
+  printf -v "$outvar" '%s' "${keys[$cur]}"
+}
+
+pick_apps_and_style() {
+  if [ -z "$PICK_FM" ]; then
+    if [ "$AUTO" = 0 ] && [ "$UI_TTY" = 1 ]; then
+      pick_one "File manager" PICK_FM 5 \
+        "nautilus" "edots-files" "dolphin" "yazi" "none" \
+        "Nautilus" "Edots Files" "Dolphin" "Yazi" "Skip" \
+        "GNOME Files (default)" \
+        "Built-in Edots Rust/GTK4 file manager" \
+        "KDE Files (feature-rich Qt)" \
+        "Blazing fast terminal file manager" \
+        "Keep system default / skip"
+    else
+      PICK_FM="nautilus"
+    fi
+  fi
+  if [ -z "$PICK_BROWSER" ]; then
+    if [ "$AUTO" = 0 ] && [ "$UI_TTY" = 1 ]; then
+      pick_one "Browser" PICK_BROWSER 5 \
+        "firefox" "zen" "chromium" "brave" "none" \
+        "Firefox" "Zen Browser" "Chromium" "Brave" "Skip" \
+        "Mozilla Firefox (official repos, fast)" \
+        "Privacy-focused Firefox fork (AUR)" \
+        "Open-source Chromium (official repos)" \
+        "Brave Browser (AUR)" \
+        "Keep system default / skip"
+    else
+      PICK_BROWSER="firefox"
+    fi
+  fi
+  if [ -z "$PICK_TERM" ]; then
+    if [ "$AUTO" = 0 ] && [ "$UI_TTY" = 1 ]; then
+      pick_one "Terminal" PICK_TERM 4 \
+        "kitty" "ghostty" "alacritty" "none" \
+        "Kitty" "Ghostty" "Alacritty" "Skip" \
+        "Feature-rich GPU terminal (default)" \
+        "Fast GPU-accelerated terminal" \
+        "Minimalist Rust GPU terminal" \
+        "Keep system default / skip"
+    else
+      PICK_TERM="kitty"
+    fi
+  fi
+  if [ -z "$PICK_IDE" ]; then
+    if [ "$AUTO" = 0 ] && [ "$UI_TTY" = 1 ]; then
+      pick_one "IDE / Editor" PICK_IDE 5 \
+        "neovim" "vscode" "zed" "cursor" "none" \
+        "Neovim" "VS Code" "Zed" "Cursor" "Skip" \
+        "Terminal IDE with pre-configured Edots nvim/" \
+        "Visual Studio Code (AUR)" \
+        "High-performance Rust GPU editor" \
+        "AI-first code editor (AUR)" \
+        "Keep system default / skip"
+    else
+      PICK_IDE="neovim"
+    fi
+  fi
+  if [ -z "$PICK_MEDIA" ]; then
+    if [ "$AUTO" = 0 ] && [ "$UI_TTY" = 1 ]; then
+      pick_one "Media player" PICK_MEDIA 3 \
+        "vlc" "mpv" "none" \
+        "VLC" "mpv" "Skip" \
+        "Full-featured player + codecs (default)" \
+        "Minimalist Wayland video player" \
+        "Keep system default / skip"
+    else
+      PICK_MEDIA="vlc"
+    fi
+  fi
+  if [ -z "$PICK_BAR_STYLE" ]; then
+    if [ "$AUTO" = 0 ] && [ "$UI_TTY" = 1 ]; then
+      pick_one "Bar style (Edots)" PICK_BAR_STYLE 5 \
+        "full" "pill" "islands" "nothing" "punktum" \
+        "Full Strip" "Pill Island" "Three Islands" "Nothing" "Punktum" \
+        "Material edge-to-edge top bar (default)" \
+        "Compact floating capsule with live activity" \
+        "Three separated floating capsules" \
+        "Monochrome dot-matrix + red accent (pill)" \
+        "Dotted black / graphite aesthetic (islands)"
+    else
+      PICK_BAR_STYLE="full"
+    fi
+  fi
 }
 
 # Interactive checklist: ↑/↓ move, space toggle, a/n all/none, enter confirm.
 pick_groups() {
   [ "$UI_TTY" = 1 ] && [ -r /dev/tty ] || return 0
   local n=${#GRP_KEYS[@]} cur=0 i key frame line mark pre nm
-  printf '\n  %sOptional components%s\n  %s↑/↓ move · space toggle · a all · n none · enter confirm%s\n\n' \
-    "$C_BOLD" "$C_RESET" "$C_DIM" "$C_RESET" >/dev/tty
+  printf '\n' >/dev/tty
+  box_top "Optional components" >/dev/tty
+  box_line "${C_DIM}↑/↓ move · space toggle · a all · n none · enter confirm${C_RESET}" >/dev/tty
+  box_bot >/dev/tty
+  printf '\n' >/dev/tty
   trap 'printf "\033[?25h" >/dev/tty; exit 130' INT
   printf '\033[?25l' >/dev/tty
   while true; do
@@ -1055,6 +1351,7 @@ write_report() {
     printf '  "finished": %s,\n' "$(json_string "$(date -Is 2>/dev/null || date)")"
     printf '  "duration_s": %d,\n' "$(( SECONDS - START_TS ))"
     printf '  "os": %s,\n' "$(json_string "$OS")"
+    printf '  "run_mode": %s,\n' "$(json_string "${RUN_MODE:-install}")"
     printf '  "mode": {"auto": %s, "minimal": %s, "no_deps": %s, "tweaks": %s, "nvidia": %s},\n' \
       "$(json_bool "$AUTO")" "$(json_bool "$MINIMAL")" "$(json_bool "$NODEPS")" "$(json_bool "$TWEAKS")" "$(json_string "$NVIDIA_MODE")"
     printf '  "groups": {"enabled": %s, "disabled": %s},\n' "$(json_array "${g_on[@]}")" "$(json_array "${g_off[@]}")"
@@ -1192,15 +1489,35 @@ do_restore() {
 
 # ───────────────────── hardware, plan and wallpaper ─────────────────────
 detect_hardware
+detect_install_state
 
 if [ "$SHOW_HW" = 1 ]; then
   if [ "$JSON_OUT" = 1 ]; then print_hardware_json; else print_hardware_text; fi
   exit 0
 fi
 
+if [ -z "$RUN_MODE" ]; then
+  if [ "$PREV_INSTALLED" = 1 ]; then
+    if [ "$AUTO" = 1 ]; then
+      [ "$PREV_FAILED_COUNT" -gt 0 ] && RUN_MODE="fix" || RUN_MODE="update"
+    else
+      RUN_MODE="fix"
+    fi
+  else
+    RUN_MODE="install"
+  fi
+  PICK_MODE_INTERACTIVE=1
+else
+  PICK_MODE_INTERACTIVE=0
+fi
+
 resolve_nvidia
 init_groups
 banner
+if [ "$PREV_INSTALLED" = 1 ] && [ "$PICK_MODE_INTERACTIVE" = 1 ] && [ "$AUTO" -eq 0 ] && [ "$UI_TTY" -eq 1 ]; then
+  pick_run_mode
+fi
+pick_apps_and_style
 check_hardware
 case "$OS" in
   arch) choose_hw_pkgs ;;
@@ -1212,7 +1529,7 @@ esac
 
 if [ "$AUTO" -eq 0 ] && [ "$UI_TTY" -eq 1 ]; then
   if [ "$OS" = arch ] && [ "$NODEPS" -eq 0 ]; then pick_groups; fi
-  rd "Continue? [Y/n]: " _go
+  rd "Continue (${RUN_MODE})? [Y/n]: " _go
   case "${_go:-y}" in
     [Nn]*) c_info "Cancelled."; exit 0 ;;
   esac
@@ -1231,54 +1548,74 @@ WALLPAPERS_REPO="https://github.com/Edgit13/Rice-Wallpapers.git"
 WALLPAPERS_DIR="$HOME/Pictures/Wallpapers"
 
 section "Wallpapers"
-echo "Wallpapers live in a separate repo: $WALLPAPERS_REPO"
-echo "If you agree, they will be cloned to: $WALLPAPERS_DIR"
-if [ "$AUTO" = "1" ]; then wp_answer="y"; else
-  rd "Install wallpapers? [y/N]: " wp_answer
+if [ "$RUN_MODE" = "update" ] && [ -d "$WALLPAPERS_DIR/.git" ]; then
+  if run_spin "Updating wallpapers" git -C "$WALLPAPERS_DIR" pull --ff-only; then
+    c_ok "wallpapers updated"
+  else
+    c_warn "wallpapers git pull failed"; FAILED+=("wallpapers:pull")
+  fi
+elif [ "$RUN_MODE" = "fix" ] && [ -d "$WALLPAPERS_DIR/.git" ]; then
+  c_ok "wallpapers already present ($WALLPAPERS_DIR)"
+else
+  echo "Wallpapers live in a separate repo: $WALLPAPERS_REPO"
+  echo "If you agree, they will be cloned to: $WALLPAPERS_DIR"
+  if [ "$AUTO" = "1" ]; then wp_answer="y"; else
+    rd "Install wallpapers? [y/N]: " wp_answer
+  fi
+  case "$wp_answer" in
+    [Yy]*)
+      if [ -d "$WALLPAPERS_DIR/.git" ]; then
+        c_info "Wallpaper repo exists — pulling..."
+        if git -C "$WALLPAPERS_DIR" pull --ff-only; then c_ok "wallpapers updated"
+        else c_warn "git pull failed"; FAILED+=("wallpapers:pull"); fi
+      elif [ -e "$WALLPAPERS_DIR" ]; then
+        action=$(ask_conflict "$WALLPAPERS_DIR" skip)
+        case "$action" in
+          overwrite)
+            wp_backup="$HOME/.config-backup-$(date +%Y%m%d-%H%M%S)"
+            mkdir -p "$wp_backup"
+            mv "$WALLPAPERS_DIR" "$wp_backup/Wallpapers"
+            c_warn "old wallpapers moved to $wp_backup/Wallpapers"
+            mkdir -p "$(dirname "$WALLPAPERS_DIR")"
+            git clone "$WALLPAPERS_REPO" "$WALLPAPERS_DIR" && c_ok "wallpapers cloned" \
+              || { c_warn "git clone failed"; FAILED+=("wallpapers:clone"); }
+            ;;
+          append)
+            wp_tmp=$(mktemp -d)
+            if git clone "$WALLPAPERS_REPO" "$wp_tmp/Wallpapers" 2>/dev/null; then
+              cp -rn "$wp_tmp/Wallpapers/." "$WALLPAPERS_DIR/" && c_ok "added new files"
+            else
+              c_warn "git clone failed"; FAILED+=("wallpapers:clone")
+            fi
+            rm -rf "$wp_tmp"
+            ;;
+          *) c_info "Wallpapers skipped." ;;
+        esac
+      else
+        mkdir -p "$(dirname "$WALLPAPERS_DIR")"
+        c_info "Cloning wallpapers..."
+        if git clone "$WALLPAPERS_REPO" "$WALLPAPERS_DIR"; then c_ok "wallpapers cloned"
+        else c_warn "git clone failed"; FAILED+=("wallpapers:clone"); fi
+      fi
+      ;;
+    *) c_info "Skipping wallpapers (later: git clone $WALLPAPERS_REPO $WALLPAPERS_DIR)." ;;
+  esac
 fi
-case "$wp_answer" in
-  [Yy]*)
-    if [ -d "$WALLPAPERS_DIR/.git" ]; then
-      c_info "Wallpaper repo exists — pulling..."
-      if git -C "$WALLPAPERS_DIR" pull --ff-only; then c_ok "wallpapers updated"
-      else c_warn "git pull failed"; FAILED+=("wallpapers:pull"); fi
-    elif [ -e "$WALLPAPERS_DIR" ]; then
-      action=$(ask_conflict "$WALLPAPERS_DIR" skip)
-      case "$action" in
-        overwrite)
-          wp_backup="$HOME/.config-backup-$(date +%Y%m%d-%H%M%S)"
-          mkdir -p "$wp_backup"
-          mv "$WALLPAPERS_DIR" "$wp_backup/Wallpapers"
-          c_warn "old wallpapers moved to $wp_backup/Wallpapers"
-          mkdir -p "$(dirname "$WALLPAPERS_DIR")"
-          git clone "$WALLPAPERS_REPO" "$WALLPAPERS_DIR" && c_ok "wallpapers cloned" \
-            || { c_warn "git clone failed"; FAILED+=("wallpapers:clone"); }
-          ;;
-        append)
-          wp_tmp=$(mktemp -d)
-          if git clone "$WALLPAPERS_REPO" "$wp_tmp/Wallpapers" 2>/dev/null; then
-            cp -rn "$wp_tmp/Wallpapers/." "$WALLPAPERS_DIR/" && c_ok "added new files"
-          else
-            c_warn "git clone failed"; FAILED+=("wallpapers:clone")
-          fi
-          rm -rf "$wp_tmp"
-          ;;
-        *) c_info "Wallpapers skipped." ;;
-      esac
-    else
-      mkdir -p "$(dirname "$WALLPAPERS_DIR")"
-      c_info "Cloning wallpapers..."
-      if git clone "$WALLPAPERS_REPO" "$WALLPAPERS_DIR"; then c_ok "wallpapers cloned"
-      else c_warn "git clone failed"; FAILED+=("wallpapers:clone"); fi
-    fi
-    ;;
-  *) c_info "Skipping wallpapers (later: git clone $WALLPAPERS_REPO $WALLPAPERS_DIR)." ;;
-esac
 
 # ───────────────────── repo clone ─────────────────────
 section "Repository"
 if [ -d "$REPO_DIR/.git" ]; then
-  c_info "Repo already exists at $REPO_DIR — skipping clone."
+  if [ "$RUN_MODE" = "update" ]; then
+    if [ -n "$(git -C "$REPO_DIR" status --porcelain 2>/dev/null)" ]; then
+      c_warn "Repo at $REPO_DIR has local changes — skipping git pull"
+    elif run_spin "Updating Dotfiles repo" git -C "$REPO_DIR" pull --ff-only; then
+      c_ok "Dotfiles repo updated"
+    else
+      c_warn "Dotfiles git pull failed — continuing with current checkout"
+    fi
+  else
+    c_info "Repo already exists at $REPO_DIR — skipping clone."
+  fi
 elif [ -d "$REPO_DIR" ]; then
   action=$(ask_conflict "$REPO_DIR" skip)
   case "$action" in
@@ -1586,12 +1923,81 @@ post_install() {
     fi
   fi
 
-  # ───────────────────── sync.sh install (symlinks) ─────────────────────
+  # ───────────────────── sync.sh install (symlinks + hardware config gen) ─────────────────────
   if [ -x "$REPO_DIR/sync.sh" ]; then
-    c_info "Symlinking configs via sync.sh install..."
-    "$REPO_DIR/sync.sh" $([ "$DRY" = 1 ] && echo --dry-run) install
+    c_info "Symlinking configs & generating hardware profile via sync.sh..."
+    EDOTS_CONFIG_FORCE=$([ "$RUN_MODE" = "install" ] && echo 1 || echo 0) \
+      "$REPO_DIR/sync.sh" $([ "$DRY" = 1 ] && echo --dry-run) install
   else
     c_warn "sync.sh not found or not executable — link configs manually."
+  fi
+
+  # ───────────────────── apply chosen bar style & default apps ─────────────────────
+  if [ "$DRY" = 1 ]; then
+    c_dry "apply bar style (${PICK_BAR_STYLE:-full}) and default apps (fm=${PICK_FM:-nautilus}, browser=${PICK_BROWSER:-firefox}, term=${PICK_TERM:-kitty}, ide=${PICK_IDE:-neovim}, media=${PICK_MEDIA:-vlc})"
+  elif command -v python3 >/dev/null 2>&1; then
+    local cfg_dir="${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/config"
+    local bar_style="full" theme_design="material"
+    case "${PICK_BAR_STYLE:-full}" in
+      full)    bar_style="full";    theme_design="material" ;;
+      pill)    bar_style="pill";    theme_design="material" ;;
+      islands) bar_style="islands"; theme_design="material" ;;
+      nothing) bar_style="pill";    theme_design="nothing" ;;
+      punktum) bar_style="islands"; theme_design="punktum" ;;
+    esac
+    python3 - "$cfg_dir" "$bar_style" "$theme_design" <<'PY' || true
+import json, pathlib, sys
+cfg_dir, bar_style, theme_design = pathlib.Path(sys.argv[1]), sys.argv[2], sys.argv[3]
+cfg_dir.mkdir(parents=True, exist_ok=True)
+for fname, key, val in [("bar.json", "style", bar_style), ("theme.json", "design", theme_design)]:
+    p = cfg_dir / fname
+    try:
+        data = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+    except Exception:
+        data = {}
+    if isinstance(data, dict):
+        data[key] = val
+        p.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+PY
+    c_ok "Bar style: ${PICK_BAR_STYLE:-full} (bar=$bar_style, design=$theme_design)"
+
+    if [ -f "$REPO_DIR/edots/bin/apps.py" ]; then
+      local fm_cmd="" br_cmd="" term_cmd="" ed_cmd="" med_cmd=""
+      case "${PICK_FM:-nautilus}" in
+        nautilus)    fm_cmd="nautilus" ;;
+        edots-files) fm_cmd="edots-files" ;;
+        dolphin)     fm_cmd="dolphin" ;;
+        yazi)        fm_cmd="yazi" ;;
+      esac
+      case "${PICK_BROWSER:-firefox}" in
+        firefox)  br_cmd="firefox" ;;
+        zen)      br_cmd="zen-browser" ;;
+        chromium) br_cmd="chromium" ;;
+        brave)    br_cmd="brave" ;;
+      esac
+      case "${PICK_TERM:-kitty}" in
+        kitty)     term_cmd="kitty" ;;
+        ghostty)   term_cmd="ghostty" ;;
+        alacritty) term_cmd="alacritty" ;;
+      esac
+      case "${PICK_IDE:-neovim}" in
+        neovim) ed_cmd="nvim" ;;
+        vscode) ed_cmd="code" ;;
+        zed)    ed_cmd="zeditor" ;;
+        cursor) ed_cmd="cursor" ;;
+      esac
+      case "${PICK_MEDIA:-vlc}" in
+        vlc) med_cmd="vlc" ;;
+        mpv) med_cmd="mpv" ;;
+      esac
+      [ -n "$fm_cmd" ]   && python3 "$REPO_DIR/edots/bin/apps.py" set fileManager "$fm_cmd" >/dev/null 2>&1 || true
+      [ -n "$br_cmd" ]   && python3 "$REPO_DIR/edots/bin/apps.py" set browser "$br_cmd" >/dev/null 2>&1 || true
+      [ -n "$term_cmd" ] && python3 "$REPO_DIR/edots/bin/apps.py" set terminal "$term_cmd" >/dev/null 2>&1 || true
+      [ -n "$ed_cmd" ]   && python3 "$REPO_DIR/edots/bin/apps.py" set editor "$ed_cmd" >/dev/null 2>&1 || true
+      [ -n "$med_cmd" ]  && python3 "$REPO_DIR/edots/bin/apps.py" set video "$med_cmd" >/dev/null 2>&1 || true
+      python3 "$REPO_DIR/edots/bin/apps.py" apply --quiet >/dev/null 2>&1 || true
+      c_ok "Default apps configured (FM: ${PICK_FM:-nautilus}, Browser: ${PICK_BROWSER:-firefox}, Term: ${PICK_TERM:-kitty}, IDE: ${PICK_IDE:-neovim}, Media: ${PICK_MEDIA:-vlc})"
+    fi
   fi
 
   # ───────────────────── systemd user services ─────────────────────
@@ -1743,6 +2149,28 @@ install_arch() {
   PACMAN_PKGS+=("${HW_PKGS[@]}")
   [ "${#HW_PKGS[@]}" -gt 0 ] && c_info "Hardware packages: ${HW_PKGS[*]}"
 
+  # chosen file manager, browser, terminal, IDE, media player
+  case "${PICK_FM:-nautilus}" in
+    nautilus) PACMAN_PKGS+=(nautilus) ;;
+    dolphin)  PACMAN_PKGS+=(dolphin kdialog) ;;
+    yazi)     PACMAN_PKGS+=(yazi) ;;
+  esac
+  case "${PICK_BROWSER:-firefox}" in
+    firefox)  PACMAN_PKGS+=(firefox) ;;
+    chromium) PACMAN_PKGS+=(chromium) ;;
+  esac
+  case "${PICK_TERM:-kitty}" in
+    ghostty)   PACMAN_PKGS+=(ghostty) ;;
+    alacritty) PACMAN_PKGS+=(alacritty) ;;
+  esac
+  case "${PICK_IDE:-neovim}" in
+    zed)    PACMAN_PKGS+=(zed) ;;
+  esac
+  case "${PICK_MEDIA:-vlc}" in
+    vlc) PACMAN_PKGS+=(vlc vlc-plugins-all) ;;
+    mpv) PACMAN_PKGS+=(mpv) ;;
+  esac
+
   # optional groups (interactive picker, --with / --without, --minimal)
   local _g _p
   for _g in "${GRP_KEYS[@]}"; do
@@ -1760,7 +2188,11 @@ install_arch() {
 
   section "Official packages"
   tune_pacman
-  run_spin "Syncing pacman databases" sudo pacman -Sy --noconfirm || c_warn "pacman -Sy failed — see $LOG_FILE"
+  if [ "$RUN_MODE" = "update" ]; then
+    run_spin "Updating system packages (pacman -Syu)" sudo pacman -Syu --noconfirm || c_warn "pacman -Syu failed — see $LOG_FILE"
+  else
+    run_spin "Syncing pacman databases" sudo pacman -Sy --noconfirm || c_warn "pacman -Sy failed — see $LOG_FILE"
+  fi
   c_info "Installing ${#PACMAN_PKGS[@]} official packages..."
   local pkg pkg_new=0 pkg_old=0 pkg_bad=0 todo=()
   for pkg in "${PACMAN_PKGS[@]}"; do
@@ -1811,19 +2243,32 @@ install_arch() {
     c_ok "Google Sans Flex already present"
   fi
 
+  setup_tuning
+
   # ───────────────────── yay bootstrap ─────────────────────
   section "AUR helper"
   if ! command -v yay >/dev/null 2>&1; then
     c_info "yay not found — building from AUR..."
     run_spin "Installing base-devel" sudo pacman -S --needed --noconfirm base-devel git
-    tmpdir=$(mktemp -d)
-    if git clone https://aur.archlinux.org/yay.git "$tmpdir/yay" >/dev/null 2>&1 && \
-       (if [ "$DRY" = 1 ]; then true; else cd "$tmpdir/yay"; fi && run_spin "Building yay (Go, a few minutes)" makepkg -si --noconfirm); then
+    local cache_root="${XDG_CACHE_HOME:-$HOME/.cache}"
+    if [ "$DRY" = 1 ]; then
+      tmpdir="/tmp/edots-yay-dry"
+    else
+      mkdir -p "$cache_root"
+      tmpdir=$(mktemp -d "$cache_root/edots-yay.XXXXXX")
+    fi
+    if log_cmd git clone https://aur.archlinux.org/yay.git "$tmpdir/yay" && \
+       (
+         [ "$DRY" = 1 ] || cd "$tmpdir/yay"
+         run_spin "Building yay (Go, a few minutes)" makepkg -s --noconfirm && \
+         ([ "$DRY" = 1 ] || sudo -n true 2>/dev/null || sudo -v) && \
+         run_spin "Installing yay" makepkg -i --noconfirm
+       ); then
       c_ok "yay installed"
     else
       c_err "yay build failed — see $LOG_FILE"; FAILED+=("yay-bootstrap")
     fi
-    rm -rf "$tmpdir"
+    [ "$DRY" = 1 ] || rm -rf "$tmpdir"
   else
     c_ok "yay already present"
   fi
@@ -1837,11 +2282,22 @@ install_arch() {
     awww
     matugen
   )
+  case "${PICK_BROWSER:-firefox}" in
+    zen)   AUR_PKGS+=(zen-browser-bin) ;;
+    brave) AUR_PKGS+=(brave-bin) ;;
+  esac
+  case "${PICK_IDE:-neovim}" in
+    vscode) AUR_PKGS+=(visual-studio-code-bin) ;;
+    cursor) AUR_PKGS+=(cursor-bin) ;;
+  esac
   for _g in "${GRP_KEYS[@]}"; do
     group_on "$_g" || continue
     for _p in $(grp_aur "$_g"); do AUR_PKGS+=("$_p"); done
   done
   if command -v yay >/dev/null 2>&1; then
+    if [ "$RUN_MODE" = "update" ]; then
+      run_spin "Updating AUR packages (yay -Sua)" yay -Sua --noconfirm || c_warn "some AUR updates failed — see $LOG_FILE"
+    fi
     c_info "Installing ${#AUR_PKGS[@]} AUR packages..."
     pkg_begin "${#AUR_PKGS[@]}"
     pkg_new=0; pkg_old=0; pkg_bad=0
@@ -1864,7 +2320,6 @@ install_arch() {
     FAILED+=("aur:all (no yay)")
   fi
 
-  setup_tuning
   section "Login shell"
   ensure_fish_shell
   setup_ai
@@ -1934,8 +2389,17 @@ install_generic() {
   sudo_keepalive
   section "Packages"
   case "$OS" in
-    debian) run_spin "apt-get update" sudo apt-get update || true ;;
-    fedora) sudo dnf copr enable -y errornointernet/quickshell >/dev/null 2>&1 || c_warn "COPR errornointernet/quickshell not enabled" ;;
+    debian)
+      run_spin "apt-get update" sudo apt-get update || true
+      [ "$RUN_MODE" = "update" ] && { run_spin "apt-get upgrade" sudo apt-get upgrade -y || true; }
+      ;;
+    fedora)
+      sudo dnf copr enable -y errornointernet/quickshell >/dev/null 2>&1 || c_warn "COPR errornointernet/quickshell not enabled"
+      [ "$RUN_MODE" = "update" ] && { run_spin "dnf upgrade" sudo dnf upgrade -y || true; }
+      ;;
+    suse)
+      [ "$RUN_MODE" = "update" ] && { run_spin "zypper up" sudo zypper --non-interactive up || true; }
+      ;;
   esac
 
   local CORE=(git curl gcc pam-dev python nm brightnessctl cliphist wl-clipboard notify swaync swayidle wlr-randr ppd
@@ -2004,25 +2468,27 @@ case "$OS" in
 esac
 # ───────────────────── summary ─────────────────────
 echo
-hr
+box_top "Summary (${RUN_MODE})"
 if [ "${#FAILED[@]}" -eq 0 ]; then
-  c_ok "Done in $(fmt_time $(( SECONDS - START_TS ))) — no errors."
+  box_line "${C_GREEN}${I_OK}${C_RESET} Done in $(fmt_time $(( SECONDS - START_TS ))) — no errors."
 else
-  c_warn "Done in $(fmt_time $(( SECONDS - START_TS ))) with ${#FAILED[@]} skipped items:"
-  for f in "${FAILED[@]}"; do echo "    - $f"; done
-  c_warn "Install those manually."
+  box_line "${C_YELLOW}${I_WARN}${C_RESET} Done in $(fmt_time $(( SECONDS - START_TS ))) with ${#FAILED[@]} skipped items:"
+  for f in "${FAILED[@]}"; do box_line "  - $f"; done
+  box_line "${C_YELLOW}${I_WARN}${C_RESET} Re-run with --fix after resolving, or install manually."
   for f in "${FAILED[@]}"; do
     case "$f" in
-      manual:quickshell)  echo "    quickshell   → https://quickshell.org (build from source / distro overlay)" ;;
-      manual:mangowm)     echo "    MangoWM      → https://github.com/DreamMaoMao/mangowc (build from source)" ;;
-      manual:matugen)     echo "    matugen      → cargo install matugen  (or a release from github.com/InioX/matugen)" ;;
-      manual:awww)        echo "    awww         → https://github.com/LGFae/swww (build from source)" ;;
-      manual:fonts-icons) echo "    Material Symbols Rounded → fonts.google.com/icons → ~/.local/share/fonts, then fc-cache -f" ;;
+      manual:quickshell)  box_line "  quickshell   → https://quickshell.org (build from source / distro overlay)" ;;
+      manual:mangowm)     box_line "  MangoWM      → https://github.com/DreamMaoMao/mangowc (build from source)" ;;
+      manual:matugen)     box_line "  matugen      → cargo install matugen  (or a release from github.com/InioX/matugen)" ;;
+      manual:awww)        box_line "  awww         → https://github.com/LGFae/swww (build from source)" ;;
+      manual:fonts-icons) box_line "  Material Symbols Rounded → fonts.google.com/icons → ~/.local/share/fonts, then fc-cache -f" ;;
     esac
   done
 fi
-kv "Packages" "${#PKG_INSTALLED[@]} installed · ${#PKG_PRESENT[@]} already present · ${#PKG_SKIPPED[@]} skipped"
-kv "Profile"  "tier $HW_TIER · effects $HW_EFFECTS · LLM ${HW_LLM_MODEL:-none}"
+box_kv "Packages" "${#PKG_INSTALLED[@]} installed · ${#PKG_PRESENT[@]} already present · ${#PKG_SKIPPED[@]} skipped"
+box_kv "Apps"     "FM: ${PICK_FM:-nautilus} · Browser: ${PICK_BROWSER:-firefox} · Term: ${PICK_TERM:-kitty}"
+box_kv "Tools"    "IDE: ${PICK_IDE:-neovim} · Media: ${PICK_MEDIA:-vlc} · Bar: ${PICK_BAR_STYLE:-full}"
+box_kv "Profile"  "tier $HW_TIER · effects $HW_EFFECTS · LLM ${HW_LLM_MODEL:-none}"
 if [ "$TWEAKS" -eq 1 ]; then
   tw=()
   [ "$TWEAK_ZRAM" = 1 ]    && tw+=(zram)
@@ -2033,19 +2499,19 @@ if [ "$TWEAKS" -eq 1 ]; then
   [ "$TWEAK_THERMAL" = 1 ] && tw+=(thermald)
   [ "$TWEAK_BT" = 1 ]      && tw+=(bluetooth)
   [ "$TWEAK_NVIDIA" = 1 ]  && tw+=(nvidia)
-  kv "Tuning" "${tw[*]:-nothing to change}"
+  box_kv "Tuning" "${tw[*]:-nothing to change}"
 else
-  kv "Tuning" "skipped (--no-tweaks)"
+  box_kv "Tuning" "skipped (--no-tweaks)"
 fi
 if [ "$DRY" = 1 ]; then
-  kv "Report" "dry-run — nothing written"
+  box_kv "Report" "dry-run — nothing written"
 else
-  kv "Report" "$STATE_DIR/install-report.json"
-  kv "Hardware" "$STATE_DIR/hardware.json"
-  [ -f "$STATE_DIR/config-profile.json" ] && kv "Configs" "$STATE_DIR/config-profile.json"
+  box_kv "Report" "$STATE_DIR/install-report.json"
+  box_kv "Hardware" "$STATE_DIR/hardware.json"
+  [ -f "$STATE_DIR/config-profile.json" ] && box_kv "Configs" "$STATE_DIR/config-profile.json"
 fi
-[ -n "${LOG_FILE:-}" ] && kv "Log" "$STATE_DIR/latest.log"
-hr
+[ -n "${LOG_FILE:-}" ] && box_kv "Log" "$STATE_DIR/latest.log"
+box_bot
 echo "Next steps:"
 echo "  1. Relogin (so fish/swayidle/systemd pick up the environment)."
 echo "  2. Bar:      edots reload        (or: qs -p ~/.config/quickshell/bar/shell.qml)"
