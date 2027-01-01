@@ -217,6 +217,46 @@ box_kv()  { printf '  %s%s%s %s%-9s%s %s\n' "$C_DIM" "$B_V" "$C_RESET" "$C_DIM" 
 box_line(){ printf '  %s%s%s %s\n' "$C_DIM" "$B_V" "$C_RESET" "$*"; }
 box_bot() { printf '  %s%s%s%s%s\n' "$C_DIM" "$B_BL" "$(_rule $((UI_COLS - 4)))" "$B_BR" "$C_RESET"; }
 
+# ── Polished installer TUI (Ryoku / Omarchy-inspired) ──
+tui_clear() {
+  [ "$UI_TTY" = 1 ] && printf '\033[2J\033[H'
+}
+
+tui_header() {
+  local title="$1" step="${2:-0}" total="${3:-0}"
+  local status=""
+  [ "$total" -gt 0 ] && status="$(printf '%02d/%02d' "$step" "$total")"
+  [ "$UI_TTY" = 1 ] && printf '\033[2J\033[H'
+  printf '\n  %s%sEDOTS%s  %s·  NIXOS INSTALLER%s\n' "$C_BOLD$C_ACCENT" "$I_LOGO" "$C_RESET" "$C_DIM" "$C_RESET"
+  printf '  %s%s%s\n' "$C_DIM" "$(_rule $((UI_COLS - 4)))" "$C_RESET"
+  printf '  %s%s%s%s\n\n' "$C_BOLD$C_ACCENT2" "$title" "$C_RESET" "${status:+  $C_DIM$status$C_RESET}"
+}
+
+tui_steps() {
+  local current="$1"
+  local labels=(Environment Apps Components Review)
+  local i label mark
+  printf '  '
+  for i in "${!labels[@]}"; do
+    label="${labels[$i]}"
+    if [ "$i" -eq "$current" ]; then
+      mark="${C_ACCENT2}${I_DOT}${C_RESET}"
+      printf '%s %s%s%s' "$mark" "$C_BOLD" "$label" "$C_RESET"
+    elif [ "$i" -lt "$current" ]; then
+      printf '%s %s%s%s' "${C_GREEN}${I_OK}${C_RESET}" "$C_DIM" "$label" "$C_RESET"
+    else
+      printf '%s %s%s%s' "${C_DIM}${I_EMPTY}${C_RESET}" "$C_DIM" "$label" "$C_RESET"
+    fi
+    [ "$i" -lt $((${#labels[@]} - 1)) ] && printf '   '
+  done
+  printf '\n\n'
+}
+
+tui_footer() {
+  printf '\n  %s↑/↓%s navigate   %sEnter%s confirm   %sEsc%s cancel\n' \
+    "$C_ACCENT2" "$C_RESET" "$C_ACCENT2" "$C_RESET" "$C_DIM" "$C_RESET"
+}
+
 FAILED=(); PKG_INSTALLED=(); PKG_PRESENT=(); PKG_SKIPPED=()
 STEP_NO=0; STEP_TOTAL=0
 section() {
@@ -678,6 +718,8 @@ pick_run_mode() {
 
 banner() {
   local mode="${RUN_MODE:-install}" flags="interactive" ai="local model: none fits" state_str="fresh install"
+  local desktop_platform="Arch · Wayland · MangoWM · Quickshell"
+  [ "$OS" = nixos ] && desktop_platform="NixOS · Wayland · MangoWM · Quickshell"
   [ "$AUTO" -eq 1 ] && flags="auto"
   [ "$DRY" -eq 1 ] && flags="$flags · dry-run"
   [ "$MINIMAL" -eq 1 ] && flags="$flags · minimal"
@@ -690,14 +732,10 @@ banner() {
     fi
   fi
   [ "$UI_TTY" = 1 ] && [ "$SHOW_HW" = 0 ] && printf '\033[2J\033[H'
-  printf '\n'
-  printf '  %s███████╗██████╗  ██████╗ ████████╗███████╗%s\n' "$C_BOLD$C_ACCENT" "$C_RESET"
-  printf '  %s██╔════╝██╔══██╗██╔═══██╗╚══██╔══╝██╔════╝%s\n' "$C_BOLD$C_ACCENT" "$C_RESET"
-  printf '  %s█████╗  ██║  ██║██║   ██║   ██║   ███████╗%s\n' "$C_BOLD$C_ACCENT2" "$C_RESET"
-  printf '  %s██╔══╝  ██║  ██║██║   ██║   ██║   ╚════██║%s\n' "$C_BOLD$C_ACCENT2" "$C_RESET"
-  printf '  %s███████╗██████╔╝╚██████╔╝   ██║   ███████║%s\n' "$C_BOLD$C_CYAN" "$C_RESET"
-  printf '  %s╚══════╝╚═════╝  ╚═════╝    ╚═╝   ╚══════╝%s\n' "$C_DIM" "$C_RESET"
-  printf '  %sArch · Wayland · MangoWM · Quickshell%s\n\n' "$C_DIM" "$C_RESET"
+  tui_header "Welcome to Edots" 1 4
+  tui_steps 0
+  printf '  %s%s%s\n\n' "$C_DIM" "$desktop_platform" "$C_RESET"
+  printf '  %sOne desktop. One configuration. One guided setup.%s\n\n' "$C_DIM" "$C_RESET"
   box_top "Environment"
   box_kv "System"  "$HW_DISTRO · $HW_KERNEL · $HW_ARCH"
   box_kv "Machine" "$(hw_machine)"
@@ -713,6 +751,8 @@ plan_item() { box_kv "$1" "$2"; }
 print_plan() {
   local cpu="${MICROCODE_LABEL:-no microcode package}" mem disk
   [ "$HW_LAPTOP" -eq 1 ] && [ "$HW_CPU_VENDOR" = GenuineIntel ] && [ "$HW_VM" -eq 0 ] && cpu="$cpu + thermald"
+  tui_header "Review setup" 4 4
+  tui_steps 3
   box_top "Tuned for this machine"
   plan_item "CPU" "$cpu"
   plan_item "GPU" "$GPU_PKG_SUMMARY"
@@ -1109,29 +1149,29 @@ pick_one() {
   local descs=("${@:1:$n}")
   [ "$UI_TTY" = 1 ] && [ -r /dev/tty ] || { printf -v "$outvar" '%s' "${keys[0]}"; return 0; }
   local cur=0 i key frame line mark pre nm
-  printf '\n' >/dev/tty
-  box_top "$title" >/dev/tty
-  box_line "${C_DIM}↑/↓ move · enter confirm${C_RESET}" >/dev/tty
-  box_bot >/dev/tty
-  printf '\n' >/dev/tty
   trap 'printf "\033[?25h" >/dev/tty; exit 130' INT
   printf '\033[?25l' >/dev/tty
   while true; do
+    tui_header "$title" 2 4 >/dev/tty
+    tui_steps 1 >/dev/tty
     frame=""
     for ((i = 0; i < n; i++)); do
       if [ "$i" -eq "$cur" ]; then
-        pre="${C_ACCENT}${I_ARROW}${C_RESET}"
+        pre="${C_ACCENT2}${I_ARROW}${C_RESET}"
         mark="${C_ACCENT2}${I_DOT}${C_RESET}"
-        nm="$C_BOLD"
+        nm="$C_BOLD$C_ACCENT2"
       else
         pre=" "
         mark="${C_DIM}${I_EMPTY}${C_RESET}"
         nm=""
       fi
-      printf -v line '\r\033[K  %s %s %s%-16s%s %s%s%s\n' "$pre" "$mark" "$nm" "${names[$i]}" "$C_RESET" "$C_DIM" "${descs[$i]}" "$C_RESET"
+      printf -v line '\r\033[K  %s %s %s%-18s%s  %s%s%s\n' \
+        "$pre" "$mark" "$nm" "${names[$i]}" "$C_RESET" \
+        "$C_DIM" "${descs[$i]}" "$C_RESET"
       frame+="$line"
     done
     printf '%s' "$frame" >/dev/tty
+    tui_footer >/dev/tty
     IFS= read -rsn1 key </dev/tty || break
     case "$key" in
       $'\x1b')
@@ -1239,14 +1279,11 @@ pick_apps_and_style() {
 pick_groups() {
   [ "$UI_TTY" = 1 ] && [ -r /dev/tty ] || return 0
   local n=${#GRP_KEYS[@]} cur=0 i key frame line mark pre nm
-  printf '\n' >/dev/tty
-  box_top "Optional components" >/dev/tty
-  box_line "${C_DIM}↑/↓ move · space toggle · a all · n none · enter confirm${C_RESET}" >/dev/tty
-  box_bot >/dev/tty
-  printf '\n' >/dev/tty
   trap 'printf "\033[?25h" >/dev/tty; exit 130' INT
   printf '\033[?25l' >/dev/tty
   while true; do
+    tui_header "Optional components" 3 4 >/dev/tty
+    tui_steps 2 >/dev/tty
     frame=""
     for ((i = 0; i < n; i++)); do
       if [ "${GRP_SEL[$i]}" = 1 ]; then mark="${C_GREEN}[${I_OK}]${C_RESET}"; else mark="${C_DIM}[ ]${C_RESET}"; fi
@@ -1255,6 +1292,8 @@ pick_groups() {
       frame+="$line"
     done
     printf '%s' "$frame" >/dev/tty
+    printf '\n  %sSpace%s toggle   %sA%s all   %sN%s none   %sEnter%s continue\n' \
+      "$C_ACCENT2" "$C_RESET" "$C_ACCENT2" "$C_RESET" "$C_DIM" "$C_RESET" "$C_ACCENT2" "$C_RESET" >/dev/tty
     IFS= read -rsn1 key </dev/tty || break
     case "$key" in
       $'\x1b')
@@ -2974,6 +3013,8 @@ case "$OS" in
 esac
 # ───────────────────── summary ─────────────────────
 echo
+tui_header "Installation complete" 4 4
+tui_steps 3
 box_top "Summary (${RUN_MODE})"
 if [ "${#FAILED[@]}" -eq 0 ]; then
   box_line "${C_GREEN}${I_OK}${C_RESET} Done in $(fmt_time $(( SECONDS - START_TS ))) — no errors."
