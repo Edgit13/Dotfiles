@@ -6,26 +6,27 @@ let
   cfg = config.edots;
   optionalPackage = name:
     lib.optional (lib.hasAttr name pkgs) pkgs.${name};
+  optionalPackages = names:
+    lib.concatLists (map optionalPackage names);
   appPackages =
-    (lib.optionals (cfg.apps.fileManager == "nautilus") (optionalPackage "nautilus"))
-    ++ (lib.optionals (cfg.apps.fileManager == "dolphin") (optionalPackage "dolphin"))
-    ++ (lib.optionals (cfg.apps.fileManager == "yazi") (optionalPackage "yazi"))
-    ++ (lib.optionals (cfg.apps.browser == "firefox") (optionalPackage "firefox"))
-    ++ (lib.optionals (cfg.apps.browser == "chromium") (optionalPackage "chromium"))
-    ++ (lib.optionals (cfg.apps.browser == "zen") (optionalPackage "zen-browser"))
-    ++ (lib.optionals (cfg.apps.browser == "brave") (optionalPackage "brave"))
-    ++ (lib.optionals (cfg.apps.terminal == "ghostty") (optionalPackage "ghostty"))
-    ++ (lib.optionals (cfg.apps.terminal == "alacritty") (optionalPackage "alacritty"))
-    ++ (lib.optionals (cfg.apps.editor == "vscode") (optionalPackage "vscode"))
-    ++ (lib.optionals (cfg.apps.editor == "zed") (optionalPackage "zed-editor"))
-    ++ (lib.optionals (cfg.apps.editor == "cursor") (optionalPackage "cursor"))
-    ++ (lib.optionals (cfg.apps.media == "vlc") (optionalPackage "vlc"))
-    ++ (lib.optionals (cfg.apps.media == "mpv") (optionalPackage "mpv"))
+    (lib.optionals (cfg.apps.fileManager == "nautilus") [ pkgs.nautilus ])
+    ++ (lib.optionals (cfg.apps.fileManager == "dolphin") [ pkgs.dolphin ])
+    ++ (lib.optionals (cfg.apps.fileManager == "yazi") [ pkgs.yazi ])
+    ++ (lib.optionals (cfg.apps.browser == "firefox") [ pkgs.firefox ])
+    ++ (lib.optionals (cfg.apps.browser == "chromium") [ pkgs.chromium ])
+    ++ (lib.optionals (cfg.apps.terminal == "ghostty") (optionalPackages [ "ghostty" ]))
+    ++ (lib.optionals (cfg.apps.terminal == "alacritty") [ pkgs.alacritty ])
+    ++ (lib.optionals (cfg.apps.editor == "vscode") (optionalPackages [ "vscode" ]))
+    ++ (lib.optionals (cfg.apps.editor == "zed") (optionalPackages [ "zed-editor" ]))
+    ++ (lib.optionals (cfg.apps.editor == "cursor") (optionalPackages [ "cursor" ]))
+    ++ (lib.optionals (cfg.apps.media == "vlc") [ pkgs.vlc ])
+    ++ (lib.optionals (cfg.apps.media == "mpv") [ pkgs.mpv ])
     ++ lib.optionals cfg.components.extraTerminals
-      (optionalPackage "ghostty" ++ optionalPackage "alacritty")
+      (optionalPackages [ "ghostty" "alacritty" ])
     ++ lib.optionals cfg.components.shellExtras
-      (optionalPackage "starship" ++ optionalPackage "tree")
-    ++ lib.optionals cfg.components.ai (optionalPackage "ollama");
+      (optionalPackages [ "starship" "tree" ])
+    ++ lib.optionals cfg.components.ai
+      (optionalPackages [ "ollama"]);
 in
 {
   options.edots = {
