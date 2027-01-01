@@ -1488,6 +1488,26 @@ nix_prepare() {
 }extra-experimental-features = nix-command flakes"
 }
 
+nix_validate_choices() {
+  local invalid=0
+  case "${PICK_FM:-nautilus}" in
+    nautilus|dolphin|yazi|edots-files|none) ;; *) c_err "Invalid file manager: $PICK_FM"; invalid=1 ;; esac
+  case "${PICK_BROWSER:-firefox}" in
+    firefox|chromium|zen|brave|none) ;; *) c_err "Invalid browser: $PICK_BROWSER"; invalid=1 ;; esac
+  case "${PICK_TERM:-kitty}" in
+    kitty|ghostty|alacritty|none) ;; *) c_err "Invalid terminal: $PICK_TERM"; invalid=1 ;; esac
+  case "${PICK_IDE:-neovim}" in
+    neovim|vscode|zed|cursor|none) ;; *) c_err "Invalid editor: $PICK_IDE"; invalid=1 ;; esac
+  case "${PICK_MEDIA:-vlc}" in
+    vlc|mpv|none) ;; *) c_err "Invalid media player: $PICK_MEDIA"; invalid=1 ;; esac
+  case "${PICK_BAR_STYLE:-full}" in
+    full|pill|islands|nothing|punktum) ;; *) c_err "Invalid bar style: $PICK_BAR_STYLE"; invalid=1 ;; esac
+  [ "$invalid" -eq 0 ] || return 1
+
+  c_ok "Installer choices validated"
+  return 0
+}
+
 nix_refresh_edots_input() {
   local etc_dir="$1"
 
@@ -1578,13 +1598,13 @@ Add Edots the duxlabs way (remote input + modules):
     home-manager.users."$USER_NAME" = { osConfig, lib, ... }: {
       imports = [ inputs.edots.homeManagerModules.edots ];
       edots.home.enable = true;
-      edots.home.barStyle = "$PICK_BAR_STYLE";
+      edots.home.barStyle = "${PICK_BAR_STYLE:-full}";
       edots.home.applications = {
-        fileManager = "$PICK_FM";
-        browser = "$PICK_BROWSER";
-        terminal = "$PICK_TERM";
-        editor = "$PICK_IDE";
-        media = "$PICK_MEDIA";
+        fileManager = "${PICK_FM:-nautilus}";
+        browser = "${PICK_BROWSER:-firefox}";
+        terminal = "${PICK_TERM:-kitty}";
+        editor = "${PICK_IDE:-neovim}";
+        media = "${PICK_MEDIA:-vlc}";
       };
       home.stateVersion = lib.mkDefault osConfig.system.stateVersion;
     };
@@ -1683,11 +1703,11 @@ ${hw_import}        ./configuration.nix
         ({ config, lib, pkgs, ... }: {
           edots.enable = true;
           edots.apps = {
-            fileManager = "$PICK_FM";
-            browser = "$PICK_BROWSER";
-            terminal = "$PICK_TERM";
-            editor = "$PICK_IDE";
-            media = "$PICK_MEDIA";
+            fileManager = "${PICK_FM:-nautilus}";
+            browser = "${PICK_BROWSER:-firefox}";
+            terminal = "${PICK_TERM:-kitty}";
+            editor = "${PICK_IDE:-neovim}";
+            media = "${PICK_MEDIA:-vlc}";
           };
           edots.components.extraTerminals = $nix_extra_terminals;
           edots.components.shellExtras = $nix_shell_extras;
@@ -2032,8 +2052,12 @@ install_nixos() {
     fi
   fi
 
+  # Normal NixOS mode uses the same app/style choices as the rest of the installer.
+  # Initialize them here; otherwise their values are empty in the generated flake.
+  pick_apps_and_style
+  nix_validate_choices || exit 1
+  init_groups
   if [ "$AUTO" = 0 ] && [ "$UI_TTY" = 1 ]; then
-    init_groups
     pick_groups
   fi
 
