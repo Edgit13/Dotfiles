@@ -304,7 +304,6 @@ run_spin() {
 }
 
 # ── read from the terminal even when the script itself comes through a pipe (curl | bash) ──
-# ── read from the terminal even when the script itself comes through a pipe (curl | bash) ──
 rd() {  # rd "prompt" VAR
   local _p="$1" _v="$2" _a=""
   if [ -t 0 ]; then read -r -p "$_p" _a || _a=""
@@ -360,7 +359,7 @@ detect_hardware() {
 
   local k v key
   while IFS=':' read -r k v; do
-    key="${k//[[:space:]]/}"          # "model name\t" -> "modelname"
+    key="${k//[[:space:]]/}"
     case "$key" in
       vendor_id) [ -z "$HW_CPU_VENDOR" ] && HW_CPU_VENDOR="${v# }" ;;
       modelname) [ -z "$HW_CPU_MODEL" ]  && HW_CPU_MODEL="${v# }" ;;
@@ -449,7 +448,6 @@ detect_hardware() {
     AuthenticAMD) MICROCODE_PKG="amd-ucode" ;;
     *)            MICROCODE_PKG="" ;;
   esac
-  # Package name the current distro actually uses (arch keeps the plain name).
   MICROCODE_LABEL="$MICROCODE_PKG"
   if [ -n "$MICROCODE_PKG" ]; then
     case "$HW_CPU_VENDOR" in
@@ -485,14 +483,12 @@ classify_profile() {
     if [ -n "$v" ] && [ "$v" -gt "$HW_VRAM_MB" ]; then HW_VRAM_MB=$v; fi
   fi
 
-  # Tier drives UI effects in the bar and the size of the local model.
   HW_TIER="mid"
   if [ "$HW_RAM_MB" -lt 6144 ] || [ "$HW_THREADS" -lt 4 ]; then HW_TIER="low"
   elif [ "$HW_RAM_MB" -ge 15000 ] && [ "$HW_THREADS" -ge 8 ]; then HW_TIER="high"
   fi
   case "$HW_TIER" in low) HW_EFFECTS="minimal" ;; mid) HW_EFFECTS="balanced" ;; *) HW_EFFECTS="full" ;; esac
 
-  # Local LLM sizing (Q4 quantisation): GPU memory if there is enough, else half of RAM.
   HW_LLM_ACCEL="cpu"
   if [ "$HW_VRAM_MB" -ge 3000 ]; then HW_LLM_ACCEL="gpu"; budget=$(( HW_VRAM_MB - 768 ))
   else budget=$(( HW_RAM_MB / 2 - 1024 )); fi
@@ -504,7 +500,6 @@ classify_profile() {
   elif [ "$budget" -ge 1500 ]; then HW_LLM_MODEL="qwen2.5:1.5b"; HW_LLM_SIZE="1.0 GB"
   elif [ "$budget" -ge 700 ];  then HW_LLM_MODEL="qwen2.5:0.5b"; HW_LLM_SIZE="0.4 GB"
   fi
-  # CPU without AVX2 is too slow for anything above 1.5B
   if [ "$HW_LLM_ACCEL" = cpu ] && [ "$HW_AVX2" -eq 0 ]; then
     case "$HW_LLM_MODEL" in qwen2.5:3b|qwen2.5:7b) HW_LLM_MODEL="qwen2.5:1.5b"; HW_LLM_SIZE="1.0 GB" ;; esac
   fi
@@ -813,9 +808,7 @@ choose_hw_pkgs() {
     kpkg=$(pacman -Qoq "/usr/lib/modules/$(uname -r)" 2>/dev/null | head -1 || true)
     [ -n "$kpkg" ] && HW_PKGS+=("${kpkg}-headers") || HW_PKGS+=(linux-headers)
   fi
-  # hybrid graphics (iGPU + dGPU): per-app GPU switching
   [ "${#hw_gpu_vendors[@]}" -ge 2 ] && [ "$HW_VM" -eq 0 ] && HW_PKGS+=(switcheroo-control)
-  # virtual machines: guest integration instead of laptop/power bits
   if [ "$HW_VM" -eq 1 ]; then
     case "$HW_VM_KIND" in
       kvm|qemu) HW_PKGS+=(qemu-guest-agent spice-vdagent) ;;
@@ -837,8 +830,6 @@ choose_hw_pkgs() {
   HW_PKGS=("${out[@]}")
 }
 
-# Hardware logical name → distro package. Defined before the generic path's
-# pkgname() because the plan is printed before that function exists.
 hw_pkgname() {
   local k="$1"
   case "$OS:$k" in
@@ -923,12 +914,10 @@ setup_tuning() {
   section "System tuning"
   if [ "$TWEAKS" -ne 1 ]; then c_info "Skipped (--no-tweaks)."; return 0; fi
 
-  # ── memory: zram for machines up to ~16 GB, then matching sysctl ──
   if swapon --show=NAME --noheadings 2>/dev/null | grep -q 'zram'; then
     TWEAK_ZRAM=1; c_ok "zram swap already active"
   elif [ "$HW_RAM_MB" -le "$HW_ZRAM_MAX_RAM_MB" ]; then
     if [ "$OS" = debian ]; then
-      # Debian/Ubuntu ship zram-tools; its defaults already use zstd.
       if pkg_installed zram-tools; then
         enable_unit zramswap.service && TWEAK_ZRAM=1
       else
@@ -962,7 +951,6 @@ setup_tuning() {
     TWEAK_SYSCTL=1; log_cmd sudo sysctl -p /etc/sysctl.d/99-edots.conf
   fi
 
-  # ── disk: I/O scheduler per device type + periodic TRIM ──
   if [ "$HW_VM" -eq 0 ]; then
     local rules
     rules='# Managed by Edots — I/O scheduler per device type
@@ -980,7 +968,6 @@ ACTION=="add|change", KERNEL=="sd[a-z]", ATTR{queue/rotational}=="1", ATTR{queue
   fi
   [ "$OS" = arch ] && enable_unit paccache.timer "paccache.timer (package cache cleanup)" || true
 
-  # ── power: tlp wins if the user already has it; skipped in VMs ──
   if [ "$HW_VM" -eq 1 ]; then
     c_info "Virtual machine — power management skipped"
   elif pkg_installed tlp; then
@@ -992,14 +979,12 @@ ACTION=="add|change", KERNEL=="sd[a-z]", ATTR{queue/rotational}=="1", ATTR{queue
     enable_unit thermald.service && TWEAK_THERMAL=1
   fi
 
-  # ── bluetooth only when the machine actually has an adapter ──
   if [ -d /sys/class/bluetooth/hci0 ]; then
     enable_unit bluetooth.service && TWEAK_BT=1
   else
     c_info "No Bluetooth adapter — service left alone"
   fi
 
-  # ── hybrid graphics / VM guest services ──
   pkg_installed switcheroo-control && enable_unit switcheroo-control.service
   if [ "$HW_VM" -eq 1 ]; then
     local u
@@ -1010,7 +995,6 @@ ACTION=="add|change", KERNEL=="sd[a-z]", ATTR{queue/rotational}=="1", ATTR{queue
     done
   fi
 
-  # ── NVIDIA: Wayland modeset + suspend/resume hooks ──
   if [ "$NVIDIA_MODE" != "none" ] \
      && { [ "$OS" = arch ] || command -v nvidia-smi >/dev/null 2>&1 || modinfo nvidia >/dev/null 2>&1; }; then
     local nv_conf u
@@ -1029,7 +1013,6 @@ options nvidia NVreg_PreserveVideoMemoryAllocations=1'
     c_info "NVIDIA: driver not installed yet — modprobe options and suspend units skipped"
   fi
 
-  # ── microcode needs to be in the initrd; the package only drops the image ──
   if [ -n "$MICROCODE_PKG" ] && [ "$HW_VM" -eq 0 ] && [ "$OS" = arch ] && [ -f "/boot/${MICROCODE_PKG}.img" ]; then
     c_ok "microcode image present: /boot/${MICROCODE_PKG}.img"
   elif [ -n "$MICROCODE_PKG" ] && [ "$HW_VM" -eq 0 ] && [ "$OS" = arch ] && pkg_installed "$MICROCODE_PKG"; then
@@ -1039,7 +1022,6 @@ options nvidia NVreg_PreserveVideoMemoryAllocations=1'
   fi
 }
 
-# ───────────────────── sudo keep-alive (long AUR builds outlive the sudo timestamp) ─────────────────────
 sudo_keepalive() {
   [ "$DRY" = 1 ] && return 0
   if [ "$EUID" -eq 0 ]; then return 0; fi
@@ -1048,7 +1030,6 @@ sudo_keepalive() {
   SUDO_KA_PID=$!
 }
 
-# ───────────────────── optional component groups ─────────────────────
 GRP_KEYS=(media terminals shell gaming flatpak bluetooth ocr ai)
 GRP_NAME=("Media" "Extra terminals" "Shell extras" "Gaming" "Flatpak" "Bluetooth GUI" "OCR languages" "AI helper")
 GRP_DESC=("VLC + codecs" "Alacritty, Ghostty" "starship, figlet, tree" "gamemode" "Flatpak runtime" "Blueman" "Ukrainian + Russian" "Ollama + local model")
@@ -1100,8 +1081,6 @@ grp_aur() {
   esac
 }
 
-# Interactive single-select menu with Omarchy/Ryoku card header.
-# Usage: pick_one <title> <out_var> <n> <keys...> <names...> <descs...>
 pick_one() {
   local title="$1" outvar="$2" n="$3"; shift 3
   local keys=("${@:1:$n}"); shift "$n"
@@ -1235,7 +1214,6 @@ pick_apps_and_style() {
   fi
 }
 
-# Interactive checklist: ↑/↓ move, space toggle, a/n all/none, enter confirm.
 pick_groups() {
   [ "$UI_TTY" = 1 ] && [ -r /dev/tty ] || return 0
   local n=${#GRP_KEYS[@]} cur=0 i key frame line mark pre nm
@@ -1276,8 +1254,6 @@ pick_groups() {
   trap - INT
 }
 
-# ───────────────────── privileged file / unit helpers ─────────────────────
-# write_sys_file <path> <content> <label> — idempotent; never touches files that are not ours.
 write_sys_file() {
   local path="$1" content="$2" label="${3:-$1}"
   if [ "$DRY" = 1 ]; then c_dry "write $path"; return 0; fi
@@ -1293,7 +1269,6 @@ write_sys_file() {
   c_warn "could not write $path"; return 1
 }
 
-# enable_unit <unit> [label]
 enable_unit() {
   local u="$1" l="${2:-$1}"
   if [ "$DRY" = 1 ]; then c_dry "enable $u"; return 0; fi
@@ -1304,7 +1279,6 @@ enable_unit() {
   c_warn "$l did not start"; return 1
 }
 
-# pkg_installed <name> — is a package already installed on this distro?
 pkg_installed() {
   [ -n "${1:-}" ] || return 1
   case "$OS" in
@@ -1329,10 +1303,9 @@ tune_pacman() {
   return 0
 }
 
-# ───────────────────── hardware profile for the bar assistant ─────────────────────
 write_hw_profile() {
   if [ "$DRY" = 1 ]; then c_dry "write $STATE_DIR/hardware.json"; return 0; fi
-  classify_profile   # re-read VRAM etc.: the GPU driver may have just been installed
+  classify_profile
   if print_hardware_json > "$STATE_DIR/hardware.json" 2>/dev/null; then
     c_ok "hardware profile: $STATE_DIR/hardware.json (tier $HW_TIER)"
   else
@@ -1423,7 +1396,6 @@ ensure_fish_shell() {
     return 0
   fi
 
-  # chsh refuses a shell that is not listed in /etc/shells
   grep -qxF "$fb" /etc/shells 2>/dev/null \
     || echo "$fb" | sudo tee -a /etc/shells >/dev/null 2>&1
 
@@ -1494,47 +1466,33 @@ nix_flake_help() {
 ─────────────────────────────────────────────────────────────
 You already have a flake at /etc/nixos/flake.nix.
 
-Add Edots the duxlabs way (remote input + modules):
+Add Dux Modular Shell (dms) the documented way:
 
   # flake.nix inputs
-  inputs.home-manager.url = "github:nix-community/home-manager";
-  inputs.home-manager.inputs.nixpkgs.follows = "nixpkgs";
-  inputs.mango.url = "github:mangowm/mango";
-  inputs.mango.inputs.nixpkgs.follows = "nixpkgs";
-  inputs.edots = {
-    url = "$EDOTS_FLAKE_URL";
+  inputs.dms = {
+    url = "github:duxlabs-dev/dux-shell/v2.0.0";
     inputs.nixpkgs.follows = "nixpkgs";
-    inputs.home-manager.follows = "home-manager";
-    inputs.mango.follows = "mango";
   };
 
-  # nixosSystem modules
-  inputs.home-manager.nixosModules.home-manager
-  inputs.mango.nixosModules.mango
-  inputs.edots.nixosModules.edots
-  ({ lib, ... }: {
-    edots.enable = true;
-    programs.mango.enable = true;
-    services.displayManager.defaultSession = lib.mkDefault "mango";
-    home-manager.useUserPackages = true;
-    home-manager.useGlobalPkgs = true;
-    home-manager.users."$USER_NAME" = { osConfig, lib, ... }: {
-      imports = [ inputs.edots.homeManagerModules.edots ];
-      edots.home.enable = true;
-      home.stateVersion = lib.mkDefault osConfig.system.stateVersion;
-    };
-  })
+  # NixOS module (system-wide)
+  imports = [ inputs.dms.nixosModules.dank-material-shell ];
+  programs.dank-material-shell.enable = true;
+
+  # or Home-Manager module (per-user)
+  imports = [ inputs.dms.homeModules.dank-material-shell ];
+  programs.dank-material-shell.enable = true;
 
 Then:
   sudo nixos-rebuild switch --flake /etc/nixos#YOUR_HOST
 
-Docs: https://ekhub.pp.ua
+Docs: https://duxlabs.dev/docs/2.0/dms/nixos-flake
 ─────────────────────────────────────────────────────────────
 EOF
 }
 
 # Write a minimal, pure flake that only needs local hardware-configuration.nix.
-# The edots/mango/hm inputs are always remote — no local git, no dirty tree.
+# The dms input is always remote — no local git, no dirty tree.
+# See https://duxlabs.dev/docs/2.0/dms/nixos-flake
 nix_write_flake() {
   local etc_dir="$1" mode="${2:-existing}"
   local arch cfg hw_import="" boot_block="" user_block="" pass_esc tmp dest
@@ -1545,7 +1503,6 @@ nix_write_flake() {
   if [ -f "$etc_dir/hardware-configuration.nix" ]; then
     hw_import="        ./hardware-configuration.nix"$'\n'
   elif [ -f "$cfg" ] && grep -qE 'hardware-configuration\.nix' "$cfg" 2>/dev/null; then
-    # configuration.nix already imports it — don't duplicate
     hw_import=""
   fi
 
@@ -1568,33 +1525,26 @@ nix_write_flake() {
   tmp="$(mktemp)"
   cat > "$tmp" <<EOF
 # Generated by Edots install.sh
-# Edots source is always the remote flake — never a local path.
+# Dux Shell source is always the remote flake — never a local path.
 # Rebuild:  sudo nixos-rebuild switch --flake path:$etc_dir#$EDOTS_FLAKE_HOST
 {
-  description = "Edots NixOS configuration";
+  description = "Edots NixOS configuration with Dux Modular Shell";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+
+    dms = {
+      url = "github:duxlabs-dev/dux-shell/v2.0.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
-    mango = {
-      url = "github:mangowm/mango";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    edots = {
-      url = "$EDOTS_FLAKE_URL";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.home-manager.follows = "home-manager";
-      inputs.mango.follows = "mango";
-    };
   };
 
-  outputs = inputs@{ self, nixpkgs, home-manager, mango, edots, ... }:
+  outputs = inputs@{ self, nixpkgs, home-manager, dms, ... }:
   let
     system = "$arch";
   in {
@@ -1604,12 +1554,9 @@ nix_write_flake() {
       modules = [
 ${hw_import}        ./configuration.nix
         home-manager.nixosModules.home-manager
-        mango.nixosModules.mango
-        edots.nixosModules.edots
+        inputs.dms.nixosModules.dank-material-shell
         ({ config, lib, pkgs, ... }: {
-          edots.enable = true;
-          programs.mango.enable = true;
-          services.displayManager.defaultSession = lib.mkDefault "mango";
+          programs.dank-material-shell.enable = true;
 
           home-manager.useUserPackages = true;
           home-manager.useGlobalPkgs = true;
@@ -1620,8 +1567,8 @@ ${hw_import}        ./configuration.nix
 
 $boot_block$user_block
           home-manager.users."$USER_NAME" = { osConfig, lib, ... }: {
-            imports = [ edots.homeManagerModules.edots ];
-            edots.home.enable = true;
+            imports = [ inputs.dms.homeModules.dank-material-shell ];
+            programs.dank-material-shell.enable = true;
             home.stateVersion = lib.mkDefault osConfig.system.stateVersion;
           };
         })
@@ -1650,7 +1597,7 @@ EOF
   nix_root mkdir -p "$etc_dir"
   nix_root mv "$tmp" "$dest"
   nix_root chmod 644 "$dest"
-  c_ok "wrote $dest (remote edots input)"
+  c_ok "wrote $dest (Dux Modular Shell remote input)"
 }
 
 nix_manual_steps() {
@@ -1678,7 +1625,7 @@ Manual NixOS + Edots (UEFI):
 
 Alternative (already running NixOS):
   Follow the flake snippet printed by the installer help, or see:
-  Docs: https://ekhub.pp.ua
+  Docs: https://duxlabs.dev/docs/2.0/dms/nixos-flake
 EOF
 }
 
@@ -1711,9 +1658,9 @@ nixos_install_target() {
 
   nix_write_flake "$etc" fresh || return 1
 
-  c_info "Installing NixOS with Edots (Nix fetches remote flake inputs)..."
+  c_info "Installing NixOS with Dux Modular Shell (Nix fetches remote flake inputs)..."
   c_dim "  flake: path:$etc#$EDOTS_FLAKE_HOST"
-  c_dim "  edots: $EDOTS_FLAKE_URL"
+  c_dim "  dms:   https://github.com/duxlabs-dev/dux-shell"
 
   if nix_root env NIX_CONFIG="$NIX_CONFIG" \
         nixos-install --flake "path:$etc#$EDOTS_FLAKE_HOST" --no-root-passwd; then
@@ -1727,7 +1674,7 @@ nixos_install_target() {
 
 nixos_reboot_prompt() {
   echo
-  c_ok "DONE. Reboot → SDDM → MangoWM session"
+  c_ok "DONE. Reboot → display manager → Dux Shell session"
   c_info "Login: $USER_NAME / $USER_PASS  → then run: passwd"
   c_info "Updates: sudo nixos-rebuild switch --flake path:/etc/nixos#$EDOTS_FLAKE_HOST"
   if [ "${EDOTS_NO_REBOOT:-0}" = "1" ]; then
@@ -1833,17 +1780,17 @@ nixos_rebuild_current() {
 
   # Existing flake that is not ours → show help, optionally overwrite.
   if [ -f /etc/nixos/flake.nix ]; then
-    if grep -q 'Edots install.sh\|edots.nixosModules\|github:Edgit13/Dotfiles' /etc/nixos/flake.nix 2>/dev/null; then
-      c_info "Edots flake already present — will refresh and rebuild."
+    if grep -q 'Edots install.sh\|dank-material-shell\|duxlabs-dev/dux-shell' /etc/nixos/flake.nix 2>/dev/null; then
+      c_info "Dux/Edots flake already present — will refresh and rebuild."
     else
       echo
-      c_warn "/etc/nixos/flake.nix already exists and does not look like Edots."
+      c_warn "/etc/nixos/flake.nix already exists and does not look like Edots/Dux."
       if [ "$AUTO" = 1 ]; then
         c_info "AUTO: leaving it untouched and printing integration help."
         nix_flake_help
         return 0
       fi
-      echo "  [h] Show how to add Edots to your flake (recommended)"
+      echo "  [h] Show how to add Dux Shell to your flake (recommended)"
       echo "  [o] Overwrite with a generated Edots flake"
       echo "  [q] Quit"
       local ch=""
@@ -1868,22 +1815,22 @@ nixos_rebuild_current() {
   nix_write_flake /etc/nixos existing || return 1
 
   c_info "Building: nixos-rebuild switch --flake path:/etc/nixos#$EDOTS_FLAKE_HOST"
-  c_dim "  edots input: $EDOTS_FLAKE_URL  (remote — no local git required)"
+  c_dim "  dms input: github:duxlabs-dev/dux-shell (remote — no local git required)"
 
   if nix_root env NIX_CONFIG="$NIX_CONFIG" \
         nixos-rebuild switch --flake "path:/etc/nixos#$EDOTS_FLAKE_HOST"; then
     echo
     c_ok "nixos-rebuild: success"
-    c_ok "MangoWM is the default session; bar comes from Edots."
+    c_ok "Dux Modular Shell is enabled; login session available."
     c_info "Next updates: sudo nixos-rebuild switch --flake path:/etc/nixos#$EDOTS_FLAKE_HOST"
-    c_info "Docs: https://ekhub.pp.ua"
+    c_info "Docs: https://duxlabs.dev/docs/2.0/dms/nixos-flake"
     return 0
   fi
 
   c_err "nixos-rebuild failed."
   c_info "If you still see 'git: No such file or directory' or dirty-tree errors,"
   c_info "the flake is still pointing at a local path. Check /etc/nixos/flake.nix"
-  c_info "and ensure the edots input uses:  url = \"$EDOTS_FLAKE_URL\";"
+  c_info "and ensure the dms input uses:  url = \"github:duxlabs-dev/dux-shell/v2.0.0\";"
   return 1
 }
 
@@ -1909,7 +1856,6 @@ install_nixos() {
     esac
   fi
 
-  # Resolve a sensible non-root username.
   if [ -z "${USER_NAME:-}" ] || [ "$USER_NAME" = "root" ]; then
     if [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != "root" ]; then
       USER_NAME="$SUDO_USER"
@@ -1936,7 +1882,7 @@ install_nixos() {
     else
       echo
       c_info "Installed NixOS detected."
-      echo "  [r] Integrate Edots + nixos-rebuild switch  (default)"
+      echo "  [r] Integrate Dux Shell + nixos-rebuild switch  (default)"
       echo "  [i] Fresh install to a disk (WIPES the disk)"
       echo "  [m] Show manual install steps"
       echo "  [q] Quit"
@@ -1955,7 +1901,7 @@ install_nixos() {
     else
       echo
       c_info "Live NixOS / unconfigured host."
-      echo "  [a] Auto install: partition disk + install NixOS with Edots"
+      echo "  [a] Auto install: partition disk + install NixOS with Dux Shell"
       echo "  [i] Install to already-mounted /mnt"
       echo "  [m] Show manual partitioning steps"
       echo "  [q] Quit"
@@ -1976,8 +1922,6 @@ install_nixos() {
   esac
   exit 0
 }
-
-
 
 # ───────────────────── --restore ─────────────────────
 do_restore() {
@@ -2175,9 +2119,6 @@ cd "$REPO_DIR" || exit 1
 post_install() {
   section "Finishing"
   write_hw_profile
-  # ───────────────────── Edots screen tools (capture) ─────────────────────
-  # Screenshot / OCR / Lens / recording live in the bar shell (screentool),
-  # so there is no separate QuickSnip process to install.
   if [ -f "$REPO_DIR/quickshell/bar/screentool/ScreenTool.qml" ]; then
     c_ok "screentool present (part of the bar shell)"
   else
@@ -2185,17 +2126,14 @@ post_install() {
     FAILED+=("screentool:missing")
   fi
 
-  # ───────────────────── pnpm ─────────────────────
   if ! command -v pnpm >/dev/null 2>&1 && command -v npm >/dev/null 2>&1; then
     c_info "pnpm via npm..."
     sudo npm install -g pnpm >/dev/null 2>&1 && c_ok "pnpm" || { c_warn "pnpm failed"; FAILED+=("npm:pnpm"); }
   fi
 
-  # ───────────────────── explicit skips ─────────────────────
   c_warn "SF Pro Display — proprietary, not installed automatically (optional: yay -S otf-san-francisco)."
   c_warn "Cursor 'Moga-Black' — install manually if you want it."
 
-  # ───────────────────── compile pam-auth for the lock screen ─────────────────────
   PAM_SRC="$REPO_DIR/quickshell/bar/lockscreen/pam-auth.c"
   PAM_BIN="$REPO_DIR/quickshell/bar/lockscreen/pam-auth"
   if [ "$DRY" != 1 ] && [ -f "$PAM_SRC" ]; then
@@ -2209,7 +2147,6 @@ post_install() {
     fi
   fi
 
-  # ───────────────────── sync.sh install (symlinks + hardware config gen) ─────────────────────
   if [ -x "$REPO_DIR/sync.sh" ]; then
     c_info "Symlinking configs & generating hardware profile via sync.sh..."
     EDOTS_CONFIG_FORCE=$([ "$RUN_MODE" = "install" ] && echo 1 || echo 0) \
@@ -2217,591 +2154,4 @@ post_install() {
   else
     c_warn "sync.sh not found or not executable — link configs manually."
   fi
-
-  # ───────────────────── apply chosen bar style & default apps ─────────────────────
-  if [ "$DRY" = 1 ]; then
-    c_dry "apply bar style (${PICK_BAR_STYLE:-full}) and default apps (fm=${PICK_FM:-nautilus}, browser=${PICK_BROWSER:-firefox}, term=${PICK_TERM:-kitty}, ide=${PICK_IDE:-neovim}, media=${PICK_MEDIA:-vlc})"
-  elif command -v python3 >/dev/null 2>&1; then
-    local cfg_dir="${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/config"
-    local bar_style="full" theme_design="material"
-    case "${PICK_BAR_STYLE:-full}" in
-      full)    bar_style="full";    theme_design="material" ;;
-      pill)    bar_style="pill";    theme_design="material" ;;
-      islands) bar_style="islands"; theme_design="material" ;;
-      nothing) bar_style="pill";    theme_design="nothing" ;;
-      punktum) bar_style="islands"; theme_design="punktum" ;;
-    esac
-    python3 - "$cfg_dir" "$bar_style" "$theme_design" <<'PY' || true
-import json, pathlib, sys
-cfg_dir, bar_style, theme_design = pathlib.Path(sys.argv[1]), sys.argv[2], sys.argv[3]
-cfg_dir.mkdir(parents=True, exist_ok=True)
-for fname, key, val in [("bar.json", "style", bar_style), ("theme.json", "design", theme_design)]:
-    p = cfg_dir / fname
-    try:
-        data = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
-    except Exception:
-        data = {}
-    if isinstance(data, dict):
-        data[key] = val
-        p.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-PY
-    c_ok "Bar style: ${PICK_BAR_STYLE:-full} (bar=$bar_style, design=$theme_design)"
-
-    if [ -f "$REPO_DIR/edots/bin/apps.py" ]; then
-      local fm_cmd="" br_cmd="" term_cmd="" ed_cmd="" med_cmd=""
-      case "${PICK_FM:-nautilus}" in
-        nautilus)    fm_cmd="nautilus" ;;
-        edots-files) fm_cmd="edots-files" ;;
-        dolphin)     fm_cmd="dolphin" ;;
-        yazi)        fm_cmd="yazi" ;;
-      esac
-      case "${PICK_BROWSER:-firefox}" in
-        firefox)  br_cmd="firefox" ;;
-        zen)      br_cmd="zen-browser" ;;
-        chromium) br_cmd="chromium" ;;
-        brave)    br_cmd="brave" ;;
-      esac
-      case "${PICK_TERM:-kitty}" in
-        kitty)     term_cmd="kitty" ;;
-        ghostty)   term_cmd="ghostty" ;;
-        alacritty) term_cmd="alacritty" ;;
-      esac
-      case "${PICK_IDE:-neovim}" in
-        neovim) ed_cmd="nvim" ;;
-        vscode) ed_cmd="code" ;;
-        zed)    ed_cmd="zeditor" ;;
-        cursor) ed_cmd="cursor" ;;
-      esac
-      case "${PICK_MEDIA:-vlc}" in
-        vlc) med_cmd="vlc" ;;
-        mpv) med_cmd="mpv" ;;
-      esac
-      [ -n "$fm_cmd" ]   && python3 "$REPO_DIR/edots/bin/apps.py" set fileManager "$fm_cmd" >/dev/null 2>&1 || true
-      [ -n "$br_cmd" ]   && python3 "$REPO_DIR/edots/bin/apps.py" set browser "$br_cmd" >/dev/null 2>&1 || true
-      [ -n "$term_cmd" ] && python3 "$REPO_DIR/edots/bin/apps.py" set terminal "$term_cmd" >/dev/null 2>&1 || true
-      [ -n "$ed_cmd" ]   && python3 "$REPO_DIR/edots/bin/apps.py" set editor "$ed_cmd" >/dev/null 2>&1 || true
-      [ -n "$med_cmd" ]  && python3 "$REPO_DIR/edots/bin/apps.py" set video "$med_cmd" >/dev/null 2>&1 || true
-      python3 "$REPO_DIR/edots/bin/apps.py" apply --quiet >/dev/null 2>&1 || true
-      c_ok "Default apps configured (FM: ${PICK_FM:-nautilus}, Browser: ${PICK_BROWSER:-firefox}, Term: ${PICK_TERM:-kitty}, IDE: ${PICK_IDE:-neovim}, Media: ${PICK_MEDIA:-vlc})"
-    fi
-  fi
-
-  # ───────────────────── systemd user services ─────────────────────
-  if [ "$DRY" = 1 ]; then
-    c_dry "enable + start swayidle.service"
-  else
-    mkdir -p "$HOME/.config/systemd/user"
-    systemctl --user daemon-reload || true
-
-    for unit in swayidle; do
-      if [ -f "$HOME/.config/systemd/user/$unit.service" ]; then
-        if systemctl --user enable --now "$unit.service"; then
-          c_ok "$unit.service enabled + started"
-        else
-          c_warn "$unit.service failed to enable"; FAILED+=("systemd:$unit")
-        fi
-      else
-        c_warn "$unit.service missing (sync.sh should have linked it)"
-        FAILED+=("systemd:missing:$unit")
-      fi
-    done
-
-    # Pick up the newly linked D-Bus service file without a re-login, then
-    # restart so xdg-desktop-portal refreshes its backend list.
-    if command -v busctl >/dev/null 2>&1; then
-      busctl --user call org.freedesktop.DBus /org/freedesktop/DBus \
-        org.freedesktop.DBus ReloadConfig >/dev/null 2>&1 || true
-    fi
-    # xdg-desktop-portal picks up the new Edots backend only after a restart.
-    if systemctl --user restart xdg-desktop-portal.service 2>/dev/null; then
-      c_ok "xdg-desktop-portal restarted"
-    else
-      c_warn "xdg-desktop-portal restart failed (it will reload on next login)"
-    fi
-
-    # Older installs shipped a separate logind-watch unit. Locking now goes
-    # through the bar shell's `ilock` IPC, so that unit only restart-loops.
-    if [ -f "$HOME/.config/systemd/user/edots-lockscreen.service" ]; then
-      c_warn "obsolete edots-lockscreen.service found — disable it:"
-      c_warn "  systemctl --user disable --now edots-lockscreen.service"
-      FAILED+=("systemd:obsolete:edots-lockscreen")
-    fi
-
-    # The shell runs its own notification daemon. swaync ships a D-Bus service
-    # file for org.freedesktop.Notifications, so systemd starts it whenever a
-    # notification arrives while the shell is down (restart, crash) — it then
-    # dies with "Could not acquire notification name" and restart-loops.
-    if systemctl --user mask swaync.service 2>/dev/null; then
-      c_ok "swaync.service masked (the shell has its own notification daemon)"
-    else
-      c_warn "could not mask swaync.service"; FAILED+=("systemd:mask:swaync")
-    fi
-  fi
-
-  # ───────────────────── enable initial colour generation ─────────────────────
-  if [ "$DRY" = 1 ]; then
-    c_dry "generate the palette from the first wallpaper"
-  elif command -v python3 >/dev/null; then
-    wp=""
-    # Keep the wallpaper that is currently displayed; never pick a random file.
-    if command -v awww >/dev/null 2>&1; then
-      wp="$(awww query 2>/dev/null | sed -nE 's/.*currently displaying: (image|animated|video): //p' | head -n1 || true)"
-      [ -f "${wp:-}" ] || wp=""
-    fi
-    if [ -z "${wp:-}" ] && [ -f "$HOME/.config/quickshell/config/current-wallpaper.txt" ]; then
-      wp="$(head -n1 "$HOME/.config/quickshell/config/current-wallpaper.txt" 2>/dev/null || true)"
-      [ -f "${wp:-}" ] || wp=""
-    fi
-    if [ -z "${wp:-}" ]; then
-      wp=$(find "$HOME/Pictures/Wallpapers" -type f \
-           \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \) \
-           -print -quit 2>/dev/null)
-    fi
-    if [ -n "${wp:-}" ]; then
-      c_info "Generating palette from $wp ..."
-      python3 "$REPO_DIR/mango/scripts/wallcolors.py" "$wp" \
-        && c_ok "palette generated" \
-        || { c_warn "wallcolors.py failed"; FAILED+=("wallcolors"); }
-    else
-      c_warn "no wallpapers found — palette not generated"
-    fi
-  fi
-
-  # ───────────────────── wallpaper colour index ─────────────────────
-  if [ "$DRY" != 1 ] && [ -f "$REPO_DIR/quickshell/scripts/wallpaper_color_index.py" ] \
-     && command -v python3 >/dev/null; then
-    if python3 -c 'import PIL' >/dev/null 2>&1; then
-      c_info "Indexing wallpapers by colour..."
-      python3 "$REPO_DIR/quickshell/scripts/wallpaper_color_index.py" >/dev/null 2>&1 \
-        && c_ok "wallpaper colour index built" \
-        || { c_warn "wallpaper colour index failed (non-fatal)"; FAILED+=("wallpaper-index"); }
-    else
-      c_warn "Pillow missing — wallpaper colour index skipped (python-pillow / pip install pillow)"
-    fi
-  fi
-
-  # ───────────────────── Firefox chrome files ─────────────────────
-  if [ "$DRY" != 1 ] && command -v firefox >/dev/null 2>&1; then
-    if [ -x "$REPO_DIR/edots/bin/link-firefox-chrome.sh" ]; then
-      c_info "Linking Firefox chrome into the detected profile..."
-      if "$REPO_DIR/edots/bin/link-firefox-chrome.sh"; then
-        c_ok "Firefox chrome linked (restart Firefox to apply)"
-      else
-        c_warn "Firefox chrome not linked — run: $REPO_DIR/edots/bin/link-firefox-chrome.sh"
-        FAILED+=("firefox-chrome")
-      fi
-    fi
-  fi
 }
-
-install_arch() {
-  c_info "Detected Arch-based distribution."
-  sudo_keepalive
-
-  # ───────────────────── pacman (official repos) ─────────────────────
-  PACMAN_PKGS=(
-    # Wayland / compositor
-    xdg-desktop-portal xdg-desktop-portal-wlr xdg-desktop-portal-gtk xdg-utils
-    swayidle wlr-randr
-    # Fonts
-    ttf-material-symbols-variable ttf-fira-code ttf-jetbrains-mono
-    # Networking / bluetooth
-    networkmanager network-manager-applet bluez bluez-utils polkit pciutils
-    # Power / audio
-    power-profiles-daemon wireplumber pipewire pipewire-pulse pipewire-alsa
-    upower
-    # Wayland utils
-    wl-clipboard brightnessctl wlopm iproute2 iputils slurp grim wf-recorder
-    imagemagick
-    # Apps (file managers, browsers, media, ... come from the optional groups)
-    kitty
-    libnotify cpupower playerctl bc
-    inotify-tools python python-pip python-pillow python-gobject
-    # Shell / dev tools
-    fish jq fastfetch neovim git ripgrep fd rofi curl
-    eza bat btop cava yazi fzf github-cli
-    # PAM headers for bar/lockscreen/pam-auth.c
-    gcc pam
-    # Notifications + clipboard history
-    swaync cliphist
-    # Screen capture: OCR, night light, updates, audio studio
-    tesseract tesseract-data-eng
-    gammastep pacman-contrib easyeffects
-  )
-
-  # CPU microcode, GPU userspace, laptop firmware and zram are added only when
-  # the detected machine actually needs them (see choose_hw_pkgs).
-  choose_hw_pkgs
-  PACMAN_PKGS+=("${HW_PKGS[@]}")
-  [ "${#HW_PKGS[@]}" -gt 0 ] && c_info "Hardware packages: ${HW_PKGS[*]}"
-
-  # chosen file manager, browser, terminal, IDE, media player
-  case "${PICK_FM:-nautilus}" in
-    nautilus) PACMAN_PKGS+=(nautilus) ;;
-    dolphin)  PACMAN_PKGS+=(dolphin kdialog) ;;
-    yazi)     PACMAN_PKGS+=(yazi) ;;
-  esac
-  case "${PICK_BROWSER:-firefox}" in
-    firefox)  PACMAN_PKGS+=(firefox) ;;
-    chromium) PACMAN_PKGS+=(chromium) ;;
-  esac
-  case "${PICK_TERM:-kitty}" in
-    ghostty)   PACMAN_PKGS+=(ghostty) ;;
-    alacritty) PACMAN_PKGS+=(alacritty) ;;
-  esac
-  case "${PICK_IDE:-neovim}" in
-    zed)    PACMAN_PKGS+=(zed) ;;
-  esac
-  case "${PICK_MEDIA:-vlc}" in
-    vlc) PACMAN_PKGS+=(vlc vlc-plugins-all) ;;
-    mpv) PACMAN_PKGS+=(mpv) ;;
-  esac
-
-  # optional groups (interactive picker, --with / --without, --minimal)
-  local _g _p
-  for _g in "${GRP_KEYS[@]}"; do
-    for _p in $(grp_pacman "$_g"); do
-      if group_on "$_g"; then PACMAN_PKGS+=("$_p"); else PKG_SKIPPED+=("$_p"); fi
-    done
-  done
-
-  # dedupe: hardware packages may already be in the base list
-  _out=()
-  for _p in "${PACMAN_PKGS[@]}"; do
-    case " ${_out[*]} " in *" $_p "*) ;; *) _out+=("$_p") ;; esac
-  done
-  PACMAN_PKGS=("${_out[@]}")
-
-  section "Official packages"
-  tune_pacman
-  if [ "$RUN_MODE" = "update" ]; then
-    run_spin "Updating system packages (pacman -Syu)" sudo pacman -Syu --noconfirm || c_warn "pacman -Syu failed — see $LOG_FILE"
-  else
-    run_spin "Syncing pacman databases" sudo pacman -Sy --noconfirm || c_warn "pacman -Sy failed — see $LOG_FILE"
-  fi
-  c_info "Installing ${#PACMAN_PKGS[@]} official packages..."
-  local pkg pkg_new=0 pkg_old=0 pkg_bad=0 todo=()
-  for pkg in "${PACMAN_PKGS[@]}"; do
-    if pacman -Qi "$pkg" >/dev/null 2>&1; then
-      pkg_old=$((pkg_old + 1)); PKG_PRESENT+=("$pkg")
-    else
-      todo+=("$pkg")
-    fi
-  done
-  if [ "${#todo[@]}" -gt 0 ]; then
-    # one transaction = parallel downloads and a single dependency solve; fall back to one-by-one
-    if ! run_spin "pacman: ${#todo[@]} packages" sudo pacman -S --needed --noconfirm "${todo[@]}"; then
-      c_warn "batch install failed (a package may be missing) — retrying one by one"
-      pkg_begin "${#todo[@]}"
-      for pkg in "${todo[@]}"; do
-        pkg_tick "$pkg"
-        pkg_run "$pkg" sudo pacman -S --needed --noconfirm "$pkg" || true
-      done
-      pkg_end
-    fi
-    for pkg in "${todo[@]}"; do
-      if [ "$DRY" = 1 ] || pacman -Qi "$pkg" >/dev/null 2>&1; then
-        pkg_new=$((pkg_new + 1)); PKG_INSTALLED+=("$pkg")
-      else
-        pkg_bad=$((pkg_bad + 1)); FAILED+=("pacman:$pkg")
-        c_warn "failed: $pkg (pacman) — see $LOG_FILE"
-      fi
-    done
-  fi
-  c_ok "Official: $pkg_new new, $pkg_old present$([ "$pkg_bad" -gt 0 ] && echo ", $pkg_bad failed")."
-
-  # ───────────────────── Google Sans Flex (GTK UI font) ─────────────────────
-  section "Fonts"
-  FONT_DIR="$HOME/.local/share/fonts"
-  if [ ! -f "$FONT_DIR/GoogleSansFlex-Regular.ttf" ]; then
-    c_info "Downloading Google Sans Flex..."
-    mkdir -p "$FONT_DIR"
-    if curl -fsSL -o "$FONT_DIR/GoogleSansFlex-Regular.ttf" \
-      "https://raw.githubusercontent.com/LineageOS/android_external_google-fonts_google-sans-flex/lineage-23.2/GoogleSansFlex-Regular.ttf"; then
-      fc-cache -f "$FONT_DIR" >/dev/null 2>&1
-      c_ok "Google Sans Flex (Regular)"
-      c_warn "  This is a static Regular instance; for full axes get the variable TTF from fonts.google.com"
-    else
-      c_warn "Google Sans Flex download failed — install manually"
-      FAILED+=("font:google-sans-flex")
-    fi
-  else
-    c_ok "Google Sans Flex already present"
-  fi
-
-  setup_tuning
-
-  # ───────────────────── yay bootstrap ─────────────────────
-  section "AUR helper"
-  if ! command -v yay >/dev/null 2>&1; then
-    c_info "yay not found — building from AUR..."
-    run_spin "Installing base-devel" sudo pacman -S --needed --noconfirm base-devel git
-    local cache_root="${XDG_CACHE_HOME:-$HOME/.cache}"
-    if [ "$DRY" = 1 ]; then
-      tmpdir="/tmp/edots-yay-dry"
-    else
-      mkdir -p "$cache_root"
-      tmpdir=$(mktemp -d "$cache_root/edots-yay.XXXXXX")
-    fi
-    if log_cmd git clone https://aur.archlinux.org/yay.git "$tmpdir/yay" && \
-       (
-         [ "$DRY" = 1 ] || cd "$tmpdir/yay"
-         run_spin "Building yay (Go, a few minutes)" makepkg -s --noconfirm && \
-         ([ "$DRY" = 1 ] || sudo -n true 2>/dev/null || sudo -v) && \
-         run_spin "Installing yay" makepkg -i --noconfirm
-       ); then
-      c_ok "yay installed"
-    else
-      c_err "yay build failed — see $LOG_FILE"; FAILED+=("yay-bootstrap")
-    fi
-    [ "$DRY" = 1 ] || rm -rf "$tmpdir"
-  else
-    c_ok "yay already present"
-  fi
-
-  # ───────────────────── AUR ─────────────────────
-  section "AUR packages"
-  AUR_PKGS=(
-    mangowm-git
-    quickshell
-    ttf-jetbrains-mono-nerd
-    awww
-    matugen
-  )
-  case "${PICK_BROWSER:-firefox}" in
-    zen)   AUR_PKGS+=(zen-browser-bin) ;;
-    brave) AUR_PKGS+=(brave-bin) ;;
-  esac
-  case "${PICK_IDE:-neovim}" in
-    vscode) AUR_PKGS+=(visual-studio-code-bin) ;;
-    cursor) AUR_PKGS+=(cursor-bin) ;;
-  esac
-  for _g in "${GRP_KEYS[@]}"; do
-    group_on "$_g" || continue
-    for _p in $(grp_aur "$_g"); do AUR_PKGS+=("$_p"); done
-  done
-  if command -v yay >/dev/null 2>&1; then
-    if [ "$RUN_MODE" = "update" ]; then
-      run_spin "Updating AUR packages (yay -Sua)" yay -Sua --noconfirm || c_warn "some AUR updates failed — see $LOG_FILE"
-    fi
-    c_info "Installing ${#AUR_PKGS[@]} AUR packages..."
-    pkg_begin "${#AUR_PKGS[@]}"
-    pkg_new=0; pkg_old=0; pkg_bad=0
-    for pkg in "${AUR_PKGS[@]}"; do
-      pkg_tick "$pkg"
-      if pacman -Qi "$pkg" >/dev/null 2>&1; then
-        pkg_old=$((pkg_old + 1)); PKG_PRESENT+=("$pkg"); continue
-      fi
-      if pkg_run "$pkg" yay -S --needed --noconfirm "$pkg"; then
-        pkg_new=$((pkg_new + 1)); PKG_INSTALLED+=("$pkg")
-      else
-        pkg_bad=$((pkg_bad + 1)); FAILED+=("aur:$pkg")
-        pkg_note "failed: $pkg (AUR) — see $LOG_FILE"
-      fi
-    done
-    pkg_end
-    c_ok "AUR: $pkg_new new, $pkg_old present$([ "$pkg_bad" -gt 0 ] && echo ", $pkg_bad failed")."
-  else
-    c_warn "yay unavailable — skipping AUR: ${AUR_PKGS[*]}"
-    FAILED+=("aur:all (no yay)")
-  fi
-
-  section "Login shell"
-  ensure_fish_shell
-  setup_ai
-  post_install
-}
-
-
-# ════════════════════════ DEBIAN / FEDORA / openSUSE / GENTOO ════════════════════════
-# Логічна назва → пакет дистрибутива. «a|b» = пробувати по черзі. Порожньо = нема в репозиторіях → вручну.
-pkgname() {
-  local k="$1" hw
-  hw="$(hw_pkgname "$k")"                # hardware keys live above (see choose_hw_pkgs_generic)
-  [ -n "$hw" ] && { printf '%s\n' "$hw"; return 0; }
-  case "$OS:$k" in
-    debian:nm) echo network-manager ;;           fedora:nm) echo NetworkManager ;;     suse:nm) echo NetworkManager ;;
-    gentoo:nm) echo net-misc/networkmanager ;;
-    debian:swaync) echo sway-notification-center ;; fedora:swaync|suse:swaync) echo SwayNotificationCenter ;;
-    gentoo:swaync) echo gui-apps/swaync ;;
-    debian:notify) echo libnotify-bin ;;    fedora:notify) echo libnotify ;;         suse:notify) echo libnotify-tools ;;  gentoo:notify) echo x11-libs/libnotify ;;
-    debian:imagemagick) echo imagemagick ;;    gentoo:imagemagick) echo media-gfx/imagemagick ;;
-    fedora:imagemagick|suse:imagemagick) echo ImageMagick ;;
-    debian:tesseract|suse:tesseract) echo tesseract-ocr ;; fedora:tesseract) echo tesseract ;; gentoo:tesseract) echo app-text/tesseract ;;
-    debian:python) echo python3 ;; fedora:python|suse:python) echo python3 ;; gentoo:python) echo dev-lang/python ;;
-    debian:python-gobject) echo python3-gi ;; fedora:python-gobject|suse:python-gobject) echo python3-gobject ;; gentoo:python-gobject) echo dev-python/pygobject ;;
-    gentoo:xdg-desktop-portal) echo gui-libs/xdg-desktop-portal ;;
-    gentoo:xdg-desktop-portal-gtk) echo gui-libs/xdg-desktop-portal-gtk ;;
-    gentoo:xdg-desktop-portal-wlr) echo gui-libs/xdg-desktop-portal-wlr ;;
-    debian:pam-dev) echo libpam0g-dev ;;         fedora:pam-dev|suse:pam-dev) echo pam-devel ;; gentoo:pam-dev) echo sys-libs/pam ;;
-    gentoo:gcc) echo sys-devel/gcc ;;
-    debian:fonts-mono) echo fonts-jetbrains-mono ;; fedora:fonts-mono) echo jetbrains-mono-fonts-all ;; suse:fonts-mono) echo jetbrains-mono-fonts ;;
-    fedora:rofi) echo "rofi-wayland|rofi" ;;
-    fedora:quickshell) echo "quickshell" ;;       # потребує COPR (див. install_generic)
-    debian:quickshell|suse:quickshell|gentoo:quickshell) echo "" ;;
-    *:mangowm|*:awww|*:matugen|*:fonts-icons) echo "" ;;
-    gentoo:brightnessctl) echo app-misc/brightnessctl ;;   gentoo:cliphist) echo gui-apps/cliphist ;;
-    gentoo:wl-clipboard) echo gui-apps/wl-clipboard ;;     gentoo:swayidle) echo gui-apps/swayidle ;;
-    gentoo:grim) echo gui-apps/grim ;;                     gentoo:slurp) echo gui-apps/slurp ;;
-    gentoo:wf-recorder) echo gui-apps/wf-recorder ;;       gentoo:wlr-randr) echo gui-apps/wlr-randr ;;
-    gentoo:kitty) echo x11-terms/kitty ;;                  gentoo:rofi) echo x11-misc/rofi ;;
-    gentoo:ppd) echo sys-power/power-profiles-daemon ;;    gentoo:xdg-utils) echo x11-misc/xdg-utils ;;
-    gentoo:pipewire) echo media-video/pipewire ;;          gentoo:wireplumber) echo media-video/wireplumber ;;
-    gentoo:upower) echo sys-power/upower ;;                gentoo:playerctl) echo media-sound/playerctl ;;
-    gentoo:jq) echo app-misc/jq ;;                         gentoo:git) echo dev-vcs/git ;;
-    gentoo:fish) echo app-shells/fish ;;                   gentoo:neovim) echo app-editors/neovim ;;
-    gentoo:fastfetch) echo app-misc/fastfetch ;;           gentoo:curl) echo net-misc/curl ;;
-    gentoo:*) echo "" ;;
-    *:ppd) echo power-profiles-daemon ;;
-    *) echo "$k" ;;                                        # однакова назва (kitty, grim, slurp, jq, fish, ...)
-  esac
-}
-
-pm_install_one() {  # $1 = «a|b|c»  $2 = label for the progress line
-  local alt pkg label="${2:-$1}"; IFS='|' read -ra alt <<< "$1"
-  for pkg in "${alt[@]}"; do
-    case "$OS" in
-      debian) pkg_run "$label" sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y "$pkg" ;;
-      fedora) pkg_run "$label" sudo dnf install -y "$pkg" ;;
-      suse)   pkg_run "$label" sudo zypper --non-interactive install "$pkg" ;;
-      gentoo) pkg_run "$label" sudo emerge --noreplace --quiet "$pkg" ;;
-    esac && return 0
-  done
-  return 1
-}
-
-install_generic() {
-  c_info "Detected $OS — generic path (packages one by one; missing ones are listed at the end)."
-  sudo_keepalive
-  section "Packages"
-  case "$OS" in
-    debian)
-      run_spin "apt-get update" sudo apt-get update || true
-      [ "$RUN_MODE" = "update" ] && { run_spin "apt-get upgrade" sudo apt-get upgrade -y || true; }
-      ;;
-    fedora)
-      sudo dnf copr enable -y errornointernet/quickshell >/dev/null 2>&1 || c_warn "COPR errornointernet/quickshell not enabled"
-      [ "$RUN_MODE" = "update" ] && { run_spin "dnf upgrade" sudo dnf upgrade -y || true; }
-      ;;
-    suse)
-      [ "$RUN_MODE" = "update" ] && { run_spin "zypper up" sudo zypper --non-interactive up || true; }
-      ;;
-  esac
-
-  local CORE=(git curl gcc pam-dev python nm brightnessctl cliphist wl-clipboard notify swaync swayidle wlr-randr ppd
-              pipewire wireplumber upower playerctl grim slurp wf-recorder imagemagick tesseract rofi kitty jq xdg-utils
-              xdg-desktop-portal xdg-desktop-portal-gtk xdg-desktop-portal-wlr python-gobject
-              fonts-mono quickshell mangowm awww matugen fonts-icons)
-  local OPT=(fish neovim fastfetch)
-  local list=("${CORE[@]}"); [ "$MINIMAL" = 0 ] && list+=("${OPT[@]}")
-  list+=("${HW_PKGS_GEN[@]}")
-  local out=() p
-  for p in "${list[@]}"; do
-    case " ${out[*]} " in *" $p "*) ;; *) out+=("$p") ;; esac
-  done
-  list=("${out[@]}")
-  [ "${#HW_PKGS_GEN[@]}" -gt 0 ] && c_info "Hardware extras: ${HW_PKGS_GEN[*]}"
-
-  local k name
-  c_info "Installing ${#list[@]} packages..."
-  pkg_begin "${#list[@]}"
-  for k in "${list[@]}"; do
-    pkg_tick "$k"
-    name="$(pkgname "$k")"
-    if [ -z "$name" ]; then MANUAL+=("$k"); PKG_SKIPPED+=("$k"); continue; fi
-    if pm_install_one "$name" "$k"; then PKG_INSTALLED+=("$k")
-    else pkg_note "failed: $k ($name)"; FAILED+=("pkg:$k ($name)"); fi
-  done
-  pkg_end
-  c_ok "Installed ${#PKG_INSTALLED[@]}; ${#MANUAL[@]} not in the distro repos (listed at the end)."
-
-  # matugen є в crates.io
-  if [[ " ${MANUAL[*]} " == *" matugen "* ]] && command -v cargo >/dev/null 2>&1; then
-    if run_spin "matugen via cargo" cargo install matugen; then MANUAL=("${MANUAL[@]/matugen}"); fi
-  fi
-  for k in "${MANUAL[@]}"; do
-    [ -n "$k" ] && FAILED+=("manual:$k")
-  done
-  c_warn "SF Pro Display — proprietary, install manually if you want it."
-  if [ "$NVIDIA_MODE" != none ] && [[ " ${hw_gpu_vendors[*]} " == *" nvidia "* ]]; then
-    case "$OS" in
-      debian) c_warn "NVIDIA: sudo ubuntu-drivers autoinstall   (or the nvidia-driver package)" ;;
-      fedora) c_warn "NVIDIA: enable RPM Fusion, then sudo dnf install akmod-nvidia" ;;
-      suse)   c_warn "NVIDIA: sudo zypper install nvidia-video-G06" ;;
-      gentoo) c_warn "NVIDIA: sudo emerge x11-drivers/nvidia-drivers" ;;
-    esac
-  fi
-  setup_tuning
-  section "Login shell"
-  ensure_fish_shell
-  post_install
-}
-
-# ───────────────────── dispatch ─────────────────────
-case "$OS" in
-  nixos)
-    if [ "$DRY" = 1 ]; then c_err "--dry-run is not supported on NixOS (the flow partitions/rebuilds)."; exit 1; fi
-    install_nixos ;;
-  arch)
-    if [ "$NODEPS" = 1 ]; then c_info "--no-deps: packages skipped"; post_install; else install_arch; fi ;;
-  debian|fedora|suse|gentoo)
-    if [ "$NODEPS" = 1 ]; then c_info "--no-deps: packages skipped"; post_install; else install_generic; fi ;;
-  *)
-    c_err "Unsupported distribution (no pacman, apt, dnf, zypper or emerge recognised)."
-    c_err "Supported: NixOS, Arch-based, Debian/Ubuntu, Fedora, openSUSE, Gentoo. Try: ./install.sh --no-deps  (configs only)"
-    exit 1
-    ;;
-esac
-# ───────────────────── summary ─────────────────────
-echo
-box_top "Summary (${RUN_MODE})"
-if [ "${#FAILED[@]}" -eq 0 ]; then
-  box_line "${C_GREEN}${I_OK}${C_RESET} Done in $(fmt_time $(( SECONDS - START_TS ))) — no errors."
-else
-  box_line "${C_YELLOW}${I_WARN}${C_RESET} Done in $(fmt_time $(( SECONDS - START_TS ))) with ${#FAILED[@]} skipped items:"
-  for f in "${FAILED[@]}"; do box_line "  - $f"; done
-  box_line "${C_YELLOW}${I_WARN}${C_RESET} Re-run with --fix after resolving, or install manually."
-  for f in "${FAILED[@]}"; do
-    case "$f" in
-      manual:quickshell)  box_line "  quickshell   → https://quickshell.org (build from source / distro overlay)" ;;
-      manual:mangowm)     box_line "  MangoWM      → https://github.com/DreamMaoMao/mangowc (build from source)" ;;
-      manual:matugen)     box_line "  matugen      → cargo install matugen  (or a release from github.com/InioX/matugen)" ;;
-      manual:awww)        box_line "  awww         → https://github.com/LGFae/swww (build from source)" ;;
-      manual:fonts-icons) box_line "  Material Symbols Rounded → fonts.google.com/icons → ~/.local/share/fonts, then fc-cache -f" ;;
-    esac
-  done
-fi
-box_kv "Packages" "${#PKG_INSTALLED[@]} installed · ${#PKG_PRESENT[@]} already present · ${#PKG_SKIPPED[@]} skipped"
-box_kv "Apps"     "FM: ${PICK_FM:-nautilus} · Browser: ${PICK_BROWSER:-firefox} · Term: ${PICK_TERM:-kitty}"
-box_kv "Tools"    "IDE: ${PICK_IDE:-neovim} · Media: ${PICK_MEDIA:-vlc} · Bar: ${PICK_BAR_STYLE:-full}"
-box_kv "Profile"  "tier $HW_TIER · effects $HW_EFFECTS · LLM ${HW_LLM_MODEL:-none}"
-if [ "$TWEAKS" -eq 1 ]; then
-  tw=()
-  [ "$TWEAK_ZRAM" = 1 ]    && tw+=(zram)
-  [ "$TWEAK_TRIM" = 1 ]    && tw+=(fstrim)
-  [ "$TWEAK_SYSCTL" = 1 ]  && tw+=(sysctl)
-  [ "$TWEAK_IOSCHED" = 1 ] && tw+=(io-sched)
-  [ "$TWEAK_PPD" = 1 ]     && tw+=(power)
-  [ "$TWEAK_THERMAL" = 1 ] && tw+=(thermald)
-  [ "$TWEAK_BT" = 1 ]      && tw+=(bluetooth)
-  [ "$TWEAK_NVIDIA" = 1 ]  && tw+=(nvidia)
-  box_kv "Tuning" "${tw[*]:-nothing to change}"
-else
-  box_kv "Tuning" "skipped (--no-tweaks)"
-fi
-if [ "$DRY" = 1 ]; then
-  box_kv "Report" "dry-run — nothing written"
-else
-  box_kv "Report" "$STATE_DIR/install-report.json"
-  box_kv "Hardware" "$STATE_DIR/hardware.json"
-  [ -f "$STATE_DIR/config-profile.json" ] && box_kv "Configs" "$STATE_DIR/config-profile.json"
-fi
-[ -n "${LOG_FILE:-}" ] && box_kv "Log" "$STATE_DIR/latest.log"
-box_bot
-echo "Next steps:"
-echo "  1. Relogin (so fish/swayidle/systemd pick up the environment)."
-echo "  2. Bar:      edots reload        (or: qs -p ~/.config/quickshell/bar/shell.qml)"
-echo "  3. Settings: edots settings"
-echo "  4. Health:   edots doctor"
-echo "  5. Lock:     edots lock"
-echo "  6. Idle/suspend: systemctl --user status swayidle.service"
