@@ -1457,6 +1457,34 @@ if [ "$EUID" -eq 0 ]; then
   exit 1
 fi
 
+# ───────────────────── git helper ─────────────────────
+# Clean NixOS (live ISO / minimal install) has no git in PATH. Pull it from
+# nixpkgs once and use that binary for wallpapers/repo clone/update.
+EDOTS_GIT_BIN=""
+ensure_git() {
+  [ -n "$EDOTS_GIT_BIN" ] && return 0
+  command -v git >/dev/null 2>&1 && return 0
+  if [ "$OS" = nixos ] && command -v nix >/dev/null 2>&1; then
+    c_info "git not found — fetching git from nixpkgs..."
+    local out="" ref
+    for ref in nixpkgs#git github:NixOS/nixpkgs/nixos-unstable#git; do
+      out="$(nix --extra-experimental-features 'nix-command flakes' \
+               build --no-link --print-out-paths "$ref" 2>/dev/null | tail -n1)"
+      [ -n "$out" ] && [ -x "$out/bin/git" ] && break
+      out=""
+    done
+    if [ -n "$out" ] && [ -x "$out/bin/git" ]; then
+      EDOTS_GIT_BIN="$out/bin/git"
+      c_ok "git ready (nixpkgs)"
+      return 0
+    fi
+  fi
+  return 1
+}
+git_run() {
+  if [ -n "$EDOTS_GIT_BIN" ]; then "$EDOTS_GIT_BIN" "$@"; else git "$@"; fi
+}
+
 
 # ───────────────────── --restore ─────────────────────
 do_restore() {
@@ -1547,9 +1575,19 @@ esac
 WALLPAPERS_REPO="https://github.com/Edgit13/Rice-Wallpapers.git"
 WALLPAPERS_DIR="$HOME/Pictures/Wallpapers"
 
+if ! ensure_git; then
+  c_warn "git is not available — skipping wallpapers and repository clone."
+  if [ "$OS" = nixos ]; then
+    c_err "Could not fetch git via Nix. Check network and run: nix shell nixpkgs#git -c git clone $REPO_URL ~/Dotfiles"
+  else
+    c_err "Install git first (e.g. sudo apt install git / sudo pacman -S git), then re-run."
+  fi
+  exit 1
+fi
+
 section "Wallpapers"
 if [ "$RUN_MODE" = "update" ] && [ -d "$WALLPAPERS_DIR/.git" ]; then
-  if run_spin "Updating wallpapers" git -C "$WALLPAPERS_DIR" pull --ff-only; then
+  if run_spin "Updating wallpapers" git_run -C "$WALLPAPERS_DIR" pull --ff-only; then
     c_ok "wallpapers updated"
   else
     c_warn "wallpapers git pull failed"; FAILED+=("wallpapers:pull")
@@ -1566,7 +1604,7 @@ else
     [Yy]*)
       if [ -d "$WALLPAPERS_DIR/.git" ]; then
         c_info "Wallpaper repo exists — pulling..."
-        if git -C "$WALLPAPERS_DIR" pull --ff-only; then c_ok "wallpapers updated"
+        if git_run -C "$WALLPAPERS_DIR" pull --ff-only; then c_ok "wallpapers updated"
         else c_warn "git pull failed"; FAILED+=("wallpapers:pull"); fi
       elif [ -e "$WALLPAPERS_DIR" ]; then
         action=$(ask_conflict "$WALLPAPERS_DIR" skip)
@@ -1577,12 +1615,12 @@ else
             mv "$WALLPAPERS_DIR" "$wp_backup/Wallpapers"
             c_warn "old wallpapers moved to $wp_backup/Wallpapers"
             mkdir -p "$(dirname "$WALLPAPERS_DIR")"
-            git clone "$WALLPAPERS_REPO" "$WALLPAPERS_DIR" && c_ok "wallpapers cloned" \
+            git_run clone "$WALLPAPERS_REPO" "$WALLPAPERS_DIR" && c_ok "wallpapers cloned" \
               || { c_warn "git clone failed"; FAILED+=("wallpapers:clone"); }
             ;;
           append)
             wp_tmp=$(mktemp -d)
-            if git clone "$WALLPAPERS_REPO" "$wp_tmp/Wallpapers" 2>/dev/null; then
+            if git_run clone "$WALLPAPERS_REPO" "$wp_tmp/Wallpapers" 2>/dev/null; then
               cp -rn "$wp_tmp/Wallpapers/." "$WALLPAPERS_DIR/" && c_ok "added new files"
             else
               c_warn "git clone failed"; FAILED+=("wallpapers:clone")
@@ -1594,7 +1632,7 @@ else
       else
         mkdir -p "$(dirname "$WALLPAPERS_DIR")"
         c_info "Cloning wallpapers..."
-        if git clone "$WALLPAPERS_REPO" "$WALLPAPERS_DIR"; then c_ok "wallpapers cloned"
+        if git_run clone "$WALLPAPERS_REPO" "$WALLPAPERS_DIR"; then c_ok "wallpapers cloned"
         else c_warn "git clone failed"; FAILED+=("wallpapers:clone"); fi
       fi
       ;;
@@ -1606,9 +1644,9 @@ fi
 section "Repository"
 if [ -d "$REPO_DIR/.git" ]; then
   if [ "$RUN_MODE" = "update" ]; then
-    if [ -n "$(git -C "$REPO_DIR" status --porcelain 2>/dev/null)" ]; then
+    if [ -n "$(git_run -C "$REPO_DIR" status --porcelain 2>/dev/null)" ]; then
       c_warn "Repo at $REPO_DIR has local changes — skipping git pull"
-    elif run_spin "Updating Dotfiles repo" git -C "$REPO_DIR" pull --ff-only; then
+    elif run_spin "Updating Dotfiles repo" git_run -C "$REPO_DIR" pull --ff-only; then
       c_ok "Dotfiles repo updated"
     else
       c_warn "Dotfiles git pull failed — continuing with current checkout"
@@ -1623,7 +1661,7 @@ elif [ -d "$REPO_DIR" ]; then
       repo_backup="$REPO_DIR.bak-$(date +%Y%m%d-%H%M%S)"
       mv "$REPO_DIR" "$repo_backup"
       c_warn "old $REPO_DIR moved to $repo_backup"
-      git clone "$REPO_URL" "$REPO_DIR" || { c_err "git clone failed"; exit 1; }
+      git_run clone "$REPO_URL" "$REPO_DIR" || { c_err "git clone failed"; exit 1; }
       ;;
     append)
       c_info "Using existing $REPO_DIR as-is."
@@ -1635,7 +1673,7 @@ elif [ -d "$REPO_DIR" ]; then
   esac
 else
   c_info "Cloning into $REPO_DIR..."
-  git clone "$REPO_URL" "$REPO_DIR" || { c_err "git clone failed"; exit 1; }
+  git_run clone "$REPO_URL" "$REPO_DIR" || { c_err "git clone failed"; exit 1; }
 fi
 cd "$REPO_DIR" || exit 1
 
@@ -1863,6 +1901,11 @@ EOF3
   fi
   grep -q 'nix/local-user.nix' "$REPO_DIR/.gitignore" 2>/dev/null || \
     echo 'nix/local-user.nix' >> "$REPO_DIR/.gitignore"
+  # local-user.nix is gitignored, but a local git-repo flake only copies
+  # tracked/staged files — stage it explicitly so nixos-install/rebuild sees it.
+  if [ -d "$REPO_DIR/.git" ]; then
+    ensure_git && git_run -C "$REPO_DIR" add -f nix/local-user.nix 2>/dev/null || true
+  fi
   c_ok "nix/local-user.nix -> user $USER_NAME"
 
   if [ "$MODE" = "install" ]; then
