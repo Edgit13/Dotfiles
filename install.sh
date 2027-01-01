@@ -1757,7 +1757,6 @@ nix_write_configuration_edots() {
   edots.printing.enable = true;
   edots.flatpak.enable = $nix_flatpak;
 
-  networking.networkmanager.enable = true;
   programs.mango.enable = true;
   services.displayManager.defaultSession = "mango";
 
