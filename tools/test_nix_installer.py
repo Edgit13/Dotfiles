@@ -345,6 +345,48 @@ class NixInstallerTests(unittest.TestCase):
         self.assertIn('rm -f -- "$qs_config_home"', home)
         self.assertIn('mkdir -p "$qs_config_home/config"', home)
 
+    def test_home_manager_covers_sync_managed_dotfiles_and_user_tools(self):
+        home = (REPO / "nix" / "home.nix").read_text(encoding="utf-8")
+        for path in (
+            "alacritty",
+            "dolphinrc",
+            "edots",
+            "fish",
+            "ghostty",
+            "gtk-3.0",
+            "gtk-4.0",
+            "kdeglobals",
+            "kitty",
+            "mango",
+            "nvim",
+            "quickshell/bar",
+            "quickshell/scripts",
+            "rofi",
+            "swaync",
+            "xdg-desktop-portal/portals.conf",
+            "xdg-desktop-portal-wlr/config",
+            "systemd/swayidle.service",
+            "edots/tool-manager/upkg",
+            "edots/tool-manager/utimer",
+            "edots/gtk-reload/gtk-reload",
+        ):
+            self.assertIn(f'repo + "/{path}"', home)
+        for path in (
+            "xdg-desktop-portal/edots.portal",
+            "xdg-desktop-portal/edots-portal.service",
+            "edots/edots-picker.desktop",
+            "docs/assets/img/products/edots.svg",
+        ):
+            self.assertIn(f'repo + "/{path}"', home)
+        self.assertIn("rice.mango ++ rice.shell ++ rice.capture ++ rice.barDeps", home)
+        self.assertIn("rice.cli ++ rice.fonts", home)
+
+    def test_fish_browser_default_uses_path_instead_of_usr_bin(self):
+        fish = (REPO / "fish" / "config.fish").read_text(encoding="utf-8")
+        self.assertNotIn("/usr/bin/firefox", fish)
+        self.assertIn("if not set -q BROWSER", fish)
+        self.assertIn("set -gx BROWSER (command -s $browser)", fish)
+
     def test_generated_and_repository_nix_files_parse_when_nix_is_available(self):
         parser = shutil.which("nix-instantiate")
         if parser is None:

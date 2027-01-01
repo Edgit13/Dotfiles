@@ -46,7 +46,9 @@ in
   };
 
   config = lib.mkIf config.edots.home.enable {
-    home.packages = rice.shell ++ rice.capture ++ rice.cli;
+    home.packages =
+      rice.mango ++ rice.shell ++ rice.capture ++ rice.barDeps ++ rice.cli ++ rice.fonts;
+    fonts.fontconfig.enable = true;
 
     xdg.mimeApps.enable = true;
     xdg.mimeApps.defaultApplications =
@@ -107,6 +109,24 @@ in
     xdg.configFile."quickshell/scripts".source = repo + "/quickshell/scripts";
     # colors.json / settings.json / tasks.json / config/ — НЕ керуємо (runtime).
 
+    # Mirror sync.sh's portal configuration while keeping the files in the repo.
+    xdg.configFile."xdg-desktop-portal/portals.conf".source =
+      repo + "/xdg-desktop-portal/portals.conf";
+    xdg.configFile."xdg-desktop-portal/mango-portals.conf".source =
+      repo + "/xdg-desktop-portal/portals.conf";
+    xdg.configFile."xdg-desktop-portal/Mango-portals.conf".source =
+      repo + "/xdg-desktop-portal/portals.conf";
+    xdg.configFile."xdg-desktop-portal/MangoWM-portals.conf".source =
+      repo + "/xdg-desktop-portal/portals.conf";
+    xdg.configFile."xdg-desktop-portal-wlr/config".source =
+      repo + "/xdg-desktop-portal-wlr/config";
+    xdg.configFile."systemd/user/swayidle.service".source = pkgs.writeText
+      "edots-swayidle.service"
+      (builtins.replaceStrings
+        [ "/usr/bin/swayidle" ]
+        [ "${pkgs.swayidle}/bin/swayidle" ]
+        (builtins.readFile (repo + "/systemd/swayidle.service")));
+
     # --- MangoWM (усі conf; blur-рядки дописує CompositorFx — див. README) ---
     xdg.configFile."mango".source = repo + "/mango";
 
@@ -136,6 +156,9 @@ in
     home.file.".local/bin/edots" = { source = repo + "/edots/bin/edots"; executable = true; };
     home.file.".local/bin/edots-portal" = { source = repo + "/quickshell/bar/portal/edots-portal"; executable = true; };
     home.file.".local/bin/edots-portal-chooser" = { source = repo + "/quickshell/bar/portal/edots-portal-chooser"; executable = true; };
+    home.file.".local/bin/upkg" = { source = repo + "/edots/tool-manager/upkg"; executable = true; };
+    home.file.".local/bin/utimer" = { source = repo + "/edots/tool-manager/utimer"; executable = true; };
+    home.file.".local/bin/gtk-reload" = { source = repo + "/edots/gtk-reload/gtk-reload"; executable = true; };
     home.sessionPath = [ "$HOME/.local/bin" ];
 
     # Сесійні змінні Wayland (еквівалент mango/env.conf)

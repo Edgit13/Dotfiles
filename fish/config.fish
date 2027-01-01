@@ -63,7 +63,14 @@ end
 # pnpm end
 # Local tool paths
 set PATH $PATH $HOME/.local/bin
-set -gx BROWSER /usr/bin/firefox
+if not set -q BROWSER
+    for browser in firefox chromium brave brave-browser google-chrome
+        if type -q $browser
+            set -gx BROWSER (command -s $browser)
+            break
+        end
+    end
+end
 # Added by Antigravity CLI installer
 set -gx PATH "$HOME/.local/bin" $PATH
 export PATH="$HOME/.cargo/bin:$PATH"

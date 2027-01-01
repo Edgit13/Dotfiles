@@ -16,6 +16,8 @@
     pkgs.wf-recorder
     (pkgs.tesseract.override { enableLanguages = [ "eng" "ukr" "rus" ]; })
     pkgs.libnotify              # notify-send
+    pkgs.wlrctl                 # optional browser sidebar actions
+    pkgs.wtype
   ];
 
   # --- Поверхні пігулки ---
@@ -43,6 +45,7 @@
     pkgs.fish pkgs.btop pkgs.fastfetch pkgs.cava
     pkgs.eza pkgs.bat pkgs.fzf pkgs.ripgrep pkgs.jq
     pkgs.git pkgs.gh pkgs.curl pkgs.wget pkgs.bc pkgs.unzip
+    pkgs.xdg-utils
     (pkgs.python3.withPackages (ps: [ ps.pillow ps.pygobject3 ]))
   ];
 

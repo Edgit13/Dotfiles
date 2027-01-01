@@ -11,7 +11,7 @@
 | `flake.nix` | inputs (nixpkgs-unstable, home-manager) + модулі |
 | `rice.nix` | пакетне ядро rice (shell/capture/barDeps/cli/terms/fonts) |
 | `module.nix` | NixOS: пакети, шрифти, pipewire/bluetooth/NetworkManager, портали |
-| `home.nix` | home-manager: symlink-конфіги з репо + user-пакети + session vars |
+| `home.nix` | home-manager: dotfiles із `sync.sh`, Nix-сумісна user-служба, user-пакети + session vars |
 | `mango.nix` | опційний повністю декларативний MangoWM (HM `wayland.windowManager.mango.settings`) |
 
 ## Підключення
@@ -54,6 +54,10 @@
 3. **Runtime-файли** `quickshell/{colors.json,settings.json,tasks.json,active-preset,presets/}`
    свідомо НЕ в store: їх пишуть matugen/Config/TasksStore. Вони з'являться самі.
    У репо їх варто додати в `.gitignore`.
+   Home Manager також підключає всі symlink-конфіги та helper-команди з
+   `sync.sh`; оригінальні dotfiles залишаються в репозиторії. Для `swayidle`
+   Nix генерує еквівалентний unit із виконуваним файлом із nixpkgs. Fish
+   знаходить браузер у `PATH`, не покладаючись на `/usr/bin`.
 4. **CompositorFx** дописує `blur_layer` рядки в `mango/config.conf` — symlink
    пропускає запис у робочу копію репо (git diff після зміни blur — норма;
    альтернатива: тримати mango-config окремою копією, не symlink).
