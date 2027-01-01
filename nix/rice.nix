@@ -29,9 +29,8 @@
     pkgs.wlopm                  # swayidle / sessionidle DPMS
     pkgs.networkmanagerapplet   # nm-applet (tray)
     pkgs.blueman
-    pkgs.swaync
     pkgs.swayidle
-    pkgs.swaylock-effects       # AUR -git аналог є в nixpkgs
+    pkgs.swaylock              # lock.sh / idle lock
     pkgs.rofi
     pkgs.kitty                  # upkg / термінал у Task Manager
     pkgs.gammastep              # нічний режим (Night light)
