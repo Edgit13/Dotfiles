@@ -79,12 +79,13 @@ nix eval .#nixosModules.edots --apply 'x: x ? config'   # швидкий sanity
 
 `./install.sh` на NixOS виконує:
 1. `sudo`, вмикає flakes (`experimental-features`), якщо ще ні.
-2. Якщо `/etc/nixos/flake.nix` вже існує — НЕ лізе в нього (покаже сніпет для
-   ручного підключення inputs/modулів).
-3. Інакше: генерує `nix/local-user.nix` під поточного юзера, збирає
-   `nix#edots` (імпортує ваш `/etc/nixos/configuration.nix` як є) і виконує
-   `sudo nixos-rebuild switch --flake <repo>/nix#edots --impure`.
-4. Після успіху — просить reboot. Сесія за замовчуванням: MangoWM.
+2. Обирає apps, profile, hardware і optional компоненти у тому самому TUI.
+3. Записує machine settings у `/etc/nixos/configuration.nix`: користувача, boot,
+   SSH, firewall, NetworkManager, MangoWM, Home Manager, вибрані пакети.
+4. Створює мінімальний `/etc/nixos/flake.nix`, який лише підключає inputs/modулі
+   та імпортує canonical `configuration.nix`.
+5. Оновлює `edots` input у `flake.lock`, перевіряє derivation і виконує rebuild.
+6. Після успіху — просить reboot. Сесія за замовчуванням: MangoWM.
 
 Бар стартує systemd user-сервісом (`edots-bar`) з явним `-p` до вашого
 `shell.qml` + `Restart=on-failure` — після сліпу/падіння піднімається саме
