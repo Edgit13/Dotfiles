@@ -1639,7 +1639,6 @@ Add Edots the duxlabs way (remote input + modules):
     edots.flatpak.enable = $nix_flatpak;
     programs.mango.enable = true;
     services.displayManager.defaultSession = lib.mkDefault "mango";
-    nixpkgs.config.allowUnfree = lib.mkDefault true;
     home-manager.users."$USER_NAME" = { osConfig, lib, ... }: {
       imports = [ inputs.edots.homeManagerModules.edots ];
       edots.home.enable = true;
@@ -1758,7 +1757,6 @@ nix_write_configuration_edots() {
   edots.printing.enable = true;
   edots.flatpak.enable = $nix_flatpak;
 
-  nixpkgs.config.allowUnfree = true;
   networking.networkmanager.enable = true;
   programs.mango.enable = true;
   services.displayManager.defaultSession = "mango";
