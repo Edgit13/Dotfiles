@@ -3,8 +3,8 @@
 # install.sh — повний бутстрап Dotfiles.
 #
 # Adaptive to the OS:
-#   * NixOS                  -> validate nix/ flake, print integration steps,
-#                               optionally run the auto-installer.
+#   * NixOS                  -> native flake installer: live ISO (partition + nixos-install)
+#                               or installed system (generate /etc/nixos/flake.nix + nixos-rebuild).
 #   * Arch-based (Arch/EndeavourOS/Manjaro/CachyOS/...) -> pacman + yay + sync.sh.
 #   * Debian/Ubuntu, Fedora, openSUSE, Gentoo -> generic path: packages are installed ONE BY ONE,
 #     whatever is missing from the distro repos (quickshell, MangoWM, awww, matugen...) is listed
@@ -1042,6 +1042,7 @@ options nvidia NVreg_PreserveVideoMemoryAllocations=1'
 # ───────────────────── sudo keep-alive (long AUR builds outlive the sudo timestamp) ─────────────────────
 sudo_keepalive() {
   [ "$DRY" = 1 ] && return 0
+  if [ "$EUID" -eq 0 ]; then return 0; fi
   sudo -v || { c_err "sudo is required."; exit 1; }
   ( while true; do sudo -n true 2>/dev/null; sleep 45; kill -0 "$$" 2>/dev/null || exit 0; done ) &
   SUDO_KA_PID=$!
@@ -1452,38 +1453,530 @@ detect_os() {
 }
 OS="$(detect_os)"
 
-if [ "$EUID" -eq 0 ]; then
+if [ "$EUID" -eq 0 ] && [ "$OS" != nixos ]; then
   c_err "Do not run as root — the script will ask for sudo when it needs it."
   exit 1
 fi
 
-# ───────────────────── git helper ─────────────────────
-# Clean NixOS (live ISO / minimal install) has no git in PATH. Pull it from
-# nixpkgs once and use that binary for wallpapers/repo clone/update.
-EDOTS_GIT_BIN=""
+# ───────────────────── git helper (non-NixOS path) ─────────────────────
 ensure_git() {
-  [ -n "$EDOTS_GIT_BIN" ] && return 0
-  command -v git >/dev/null 2>&1 && return 0
-  if [ "$OS" = nixos ] && command -v nix >/dev/null 2>&1; then
-    c_info "git not found — fetching git from nixpkgs..."
-    local out="" ref
-    for ref in nixpkgs#git github:NixOS/nixpkgs/nixos-unstable#git; do
-      out="$(nix --extra-experimental-features 'nix-command flakes' \
-               build --no-link --print-out-paths "$ref" 2>/dev/null | tail -n1)"
-      [ -n "$out" ] && [ -x "$out/bin/git" ] && break
-      out=""
-    done
-    if [ -n "$out" ] && [ -x "$out/bin/git" ]; then
-      EDOTS_GIT_BIN="$out/bin/git"
-      c_ok "git ready (nixpkgs)"
-      return 0
-    fi
+  command -v git >/dev/null 2>&1
+}
+git_run() { git "$@"; }
+
+# ════════════════════════ NIXOS (declarative flake flow) ════════════════════════
+# Always consume Edots via the remote flake. Local path: flakes + dirty trees
+# caused the classic "git: No such file or directory" / dirty-tree lock failures.
+# Style inspired by duxlabs DMS NixOS docs: inputs → modules → enable → rebuild.
+EDOTS_FLAKE_URL="${EDOTS_FLAKE_URL:-github:Edgit13/Dotfiles?dir=nix}"
+EDOTS_FLAKE_HOST="${EDOTS_FLAKE_HOST:-edots}"
+
+nix_root() {
+  if [ "$EUID" -eq 0 ]; then "$@"; else sudo "$@"; fi
+}
+
+nix_arch() {
+  case "$(uname -m)" in
+    x86_64|amd64)  echo "x86_64-linux" ;;
+    aarch64|arm64) echo "aarch64-linux" ;;
+    *)             echo "$(uname -m)-linux" ;;
+  esac
+}
+
+nix_prepare() {
+  export NIX_CONFIG="${NIX_CONFIG:+$NIX_CONFIG
+}extra-experimental-features = nix-command flakes"
+}
+
+# ── help text for users who already manage their own flake ──
+nix_flake_help() {
+  cat <<EOF
+─────────────────────────────────────────────────────────────
+You already have a flake at /etc/nixos/flake.nix.
+
+Add Edots the duxlabs way (remote input + modules):
+
+  # flake.nix inputs
+  inputs.home-manager.url = "github:nix-community/home-manager";
+  inputs.home-manager.inputs.nixpkgs.follows = "nixpkgs";
+  inputs.mango.url = "github:mangowm/mango";
+  inputs.mango.inputs.nixpkgs.follows = "nixpkgs";
+  inputs.edots = {
+    url = "$EDOTS_FLAKE_URL";
+    inputs.nixpkgs.follows = "nixpkgs";
+    inputs.home-manager.follows = "home-manager";
+    inputs.mango.follows = "mango";
+  };
+
+  # nixosSystem modules
+  inputs.home-manager.nixosModules.home-manager
+  inputs.mango.nixosModules.mango
+  inputs.edots.nixosModules.edots
+  ({ lib, ... }: {
+    edots.enable = true;
+    programs.mango.enable = true;
+    services.displayManager.defaultSession = lib.mkDefault "mango";
+    home-manager.useUserPackages = true;
+    home-manager.useGlobalPkgs = true;
+    home-manager.users."$USER_NAME" = { osConfig, lib, ... }: {
+      imports = [ inputs.edots.homeManagerModules.edots ];
+      edots.home.enable = true;
+      home.stateVersion = lib.mkDefault osConfig.system.stateVersion;
+    };
+  })
+
+Then:
+  sudo nixos-rebuild switch --flake /etc/nixos#YOUR_HOST
+
+Docs: https://ekhub.pp.ua
+─────────────────────────────────────────────────────────────
+EOF
+}
+
+# Write a minimal, pure flake that only needs local hardware-configuration.nix.
+# The edots/mango/hm inputs are always remote — no local git, no dirty tree.
+nix_write_flake() {
+  local etc_dir="$1" mode="${2:-existing}"
+  local arch cfg hw_import="" boot_block="" user_block="" pass_esc tmp dest
+  arch="$(nix_arch)"
+  cfg="$etc_dir/configuration.nix"
+  dest="$etc_dir/flake.nix"
+
+  if [ -f "$etc_dir/hardware-configuration.nix" ]; then
+    hw_import="        ./hardware-configuration.nix"$'\n'
+  elif [ -f "$cfg" ] && grep -qE 'hardware-configuration\.nix' "$cfg" 2>/dev/null; then
+    # configuration.nix already imports it — don't duplicate
+    hw_import=""
   fi
+
+  pass_esc="${USER_PASS//\\/\\\\}"
+  pass_esc="${pass_esc//\"/\\\"}"
+
+  if [ "$mode" = "fresh" ]; then
+    boot_block="          boot.loader.systemd-boot.enable = lib.mkDefault true;
+          boot.loader.efi.canTouchEfiVariables = lib.mkDefault true;
+"
+    user_block="          users.users.\"$USER_NAME\" = {
+            isNormalUser = lib.mkDefault true;
+            initialPassword = lib.mkDefault \"$pass_esc\";
+            extraGroups = [ \"wheel\" \"networkmanager\" \"video\" \"audio\" \"input\" ];
+          };
+          security.sudo.wheelNeedsPassword = lib.mkDefault false;
+"
+  fi
+
+  tmp="$(mktemp)"
+  cat > "$tmp" <<EOF
+# Generated by Edots install.sh
+# Edots source is always the remote flake — never a local path.
+# Rebuild:  sudo nixos-rebuild switch --flake path:$etc_dir#$EDOTS_FLAKE_HOST
+{
+  description = "Edots NixOS configuration";
+
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+
+    home-manager = {
+      url = "github:nix-community/home-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    mango = {
+      url = "github:mangowm/mango";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    edots = {
+      url = "$EDOTS_FLAKE_URL";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+      inputs.mango.follows = "mango";
+    };
+  };
+
+  outputs = inputs@{ self, nixpkgs, home-manager, mango, edots, ... }:
+  let
+    system = "$arch";
+  in {
+    nixosConfigurations.$EDOTS_FLAKE_HOST = nixpkgs.lib.nixosSystem {
+      inherit system;
+      specialArgs = { inherit inputs; };
+      modules = [
+${hw_import}        ./configuration.nix
+        home-manager.nixosModules.home-manager
+        mango.nixosModules.mango
+        edots.nixosModules.edots
+        ({ config, lib, pkgs, ... }: {
+          edots.enable = true;
+          programs.mango.enable = true;
+          services.displayManager.defaultSession = lib.mkDefault "mango";
+
+          home-manager.useUserPackages = true;
+          home-manager.useGlobalPkgs = true;
+          home-manager.extraSpecialArgs = { inherit inputs; };
+
+          nix.settings.experimental-features = [ "nix-command" "flakes" ];
+          nix.settings.trusted-users = [ "root" "$USER_NAME" ];
+
+$boot_block$user_block
+          home-manager.users."$USER_NAME" = { osConfig, lib, ... }: {
+            imports = [ edots.homeManagerModules.edots ];
+            edots.home.enable = true;
+            home.stateVersion = lib.mkDefault osConfig.system.stateVersion;
+          };
+        })
+      ];
+    };
+  };
+}
+EOF
+
+  if [ -f "$dest" ]; then
+    local action
+    action="$(ask_conflict "$dest" overwrite)"
+    case "$action" in
+      skip)
+        c_info "keeping existing $dest"
+        rm -f "$tmp"
+        return 0
+        ;;
+      append)
+        c_warn "append not supported for flake.nix — overwriting instead"
+        ;;
+    esac
+    nix_root cp -a "$dest" "${dest}.bak.$(date +%Y%m%d-%H%M%S)" 2>/dev/null || true
+  fi
+
+  nix_root mkdir -p "$etc_dir"
+  nix_root mv "$tmp" "$dest"
+  nix_root chmod 644 "$dest"
+  c_ok "wrote $dest (remote edots input)"
+}
+
+nix_manual_steps() {
+  cat <<EOF
+Manual NixOS + Edots (UEFI):
+
+  1) Partition (example: /dev/nvme0n1):
+       sudo parted -s /dev/<disk> -- mklabel gpt
+       sudo parted -s /dev/<disk> -- mkpart ESP fat32 1MiB 1GiB
+       sudo parted -s /dev/<disk> -- set 1 esp on
+       sudo parted -s /dev/<disk> -- mkpart nixos ext4 1GiB 100%
+
+  2) Format:
+       sudo mkfs.fat -F 32 /dev/<disk>1
+       sudo mkfs.ext4 -F -L nixos /dev/<disk>2
+
+  3) Mount:
+       sudo mount /dev/<disk>2 /mnt
+       sudo mkdir -p /mnt/boot
+       sudo mount /dev/<disk>1 /mnt/boot
+
+  4) Re-run this installer and choose [i] (install into mounted /mnt).
+
+  5) After reboot: log in as $USER_NAME / $USER_PASS, then: passwd
+
+Alternative (already running NixOS):
+  Follow the flake snippet printed by the installer help, or see:
+  Docs: https://ekhub.pp.ua
+EOF
+}
+
+nixos_install_target() {
+  if ! mountpoint -q /mnt; then
+    c_err "/mnt is not a mountpoint — mount the target root first."
+    return 1
+  fi
+  command -v nixos-generate-config >/dev/null 2>&1 || {
+    c_err "nixos-generate-config not found (run on the NixOS live ISO)."
+    return 1
+  }
+  command -v nixos-install >/dev/null 2>&1 || {
+    c_err "nixos-install not found (run on the NixOS live ISO)."
+    return 1
+  }
+
+  local etc="/mnt/etc/nixos"
+  if [ ! -f "$etc/configuration.nix" ] || [ ! -f "$etc/hardware-configuration.nix" ]; then
+    c_info "Generating hardware + base config under $etc..."
+    nix_root nixos-generate-config --root /mnt || {
+      c_err "nixos-generate-config failed."
+      return 1
+    }
+  fi
+  [ -f "$etc/configuration.nix" ] || {
+    c_err "missing $etc/configuration.nix"
+    return 1
+  }
+
+  nix_write_flake "$etc" fresh || return 1
+
+  c_info "Installing NixOS with Edots (Nix fetches remote flake inputs)..."
+  c_dim "  flake: path:$etc#$EDOTS_FLAKE_HOST"
+  c_dim "  edots: $EDOTS_FLAKE_URL"
+
+  if nix_root env NIX_CONFIG="$NIX_CONFIG" \
+        nixos-install --flake "path:$etc#$EDOTS_FLAKE_HOST" --no-root-passwd; then
+    c_ok "nixos-install: success"
+    return 0
+  fi
+  c_err "nixos-install failed — see output above."
+  c_info "Common fixes: free disk space, check network, re-run with --fix"
   return 1
 }
-git_run() {
-  if [ -n "$EDOTS_GIT_BIN" ]; then "$EDOTS_GIT_BIN" "$@"; else git "$@"; fi
+
+nixos_reboot_prompt() {
+  echo
+  c_ok "DONE. Reboot → SDDM → MangoWM session"
+  c_info "Login: $USER_NAME / $USER_PASS  → then run: passwd"
+  c_info "Updates: sudo nixos-rebuild switch --flake path:/etc/nixos#$EDOTS_FLAKE_HOST"
+  if [ "${EDOTS_NO_REBOOT:-0}" = "1" ]; then
+    c_info "EDOTS_NO_REBOOT=1 — not rebooting."
+    return 0
+  fi
+  if [ "$AUTO" = "1" ]; then
+    c_warn "AUTO: rebooting in 5 s (Ctrl+C to cancel)..."
+    sleep 5
+    nix_root reboot
+    return $?
+  fi
+  local rb=""
+  rd "Reboot now? [y/N]: " rb
+  case "$rb" in
+    [Yy]*) nix_root reboot ;;
+    *)     c_info "Reboot later: sudo reboot" ;;
+  esac
 }
+
+nixos_auto_install() {
+  echo
+  c_warn "FRESH INSTALL: the chosen disk will be WIPED (GPT: 1G ESP + ext4 root)."
+
+  if [ ! -d /sys/firmware/efi ]; then
+    c_err "BIOS/legacy boot detected. Auto mode is UEFI-only."
+    c_err "Partition manually (see [m]), mount under /mnt, then choose [i]."
+    return 1
+  fi
+
+  local DISK=""
+  if [ -n "$DISK_ARG" ]; then
+    DISK="$DISK_ARG"
+  elif [ "$AUTO" = 1 ]; then
+    DISK="$(lsblk -dno NAME,TYPE,SIZE,MODEL | awk '$2=="disk"{print $1; exit}')"
+    [ -n "$DISK" ] || { c_err "AUTO: no disk found."; return 1; }
+    c_warn "AUTO: using /dev/$DISK"
+  else
+    echo
+    lsblk -dno NAME,SIZE,MODEL,TYPE | awk '$4=="disk"{printf "  /dev/%-8s  %8s  %s\n",$1,$2,$3}'
+    rd "Target disk (e.g. nvme0n1 or sda): " DISK
+    DISK="${DISK#/dev/}"
+  fi
+  [ -b "/dev/$DISK" ] || { c_err "/dev/$DISK is not a block device."; return 1; }
+
+  if [ "$AUTO" != 1 ]; then
+    local conf=""
+    rd "Type YES to wipe /dev/$DISK: " conf
+    [ "$conf" = "YES" ] || { c_info "Cancelled."; return 1; }
+  fi
+
+  for cmd in lsblk parted partprobe mkfs.fat mkfs.ext4 mountpoint nixos-generate-config nixos-install; do
+    command -v "$cmd" >/dev/null 2>&1 || {
+      c_err "Required tool '$cmd' missing — run on the official NixOS live ISO."
+      return 1
+    }
+  done
+
+  local P1 P2
+  if [[ "$DISK" == nvme* ]] || [[ "$DISK" == mmcblk* ]]; then
+    P1="/dev/${DISK}p1"; P2="/dev/${DISK}p2"
+  else
+    P1="/dev/${DISK}1"; P2="/dev/${DISK}2"
+  fi
+
+  c_info "Partitioning /dev/$DISK..."
+  nix_root umount -R /mnt 2>/dev/null || true
+  nix_root parted -s "/dev/$DISK" -- mklabel gpt || return 1
+  nix_root parted -s "/dev/$DISK" -- mkpart ESP fat32 1MiB 1GiB || return 1
+  nix_root parted -s "/dev/$DISK" -- set 1 esp on || return 1
+  nix_root parted -s "/dev/$DISK" -- mkpart nixos ext4 1GiB 100% || return 1
+  nix_root partprobe "/dev/$DISK" 2>/dev/null || true
+  sleep 1
+
+  c_info "Formatting..."
+  nix_root mkfs.fat -F 32 -n ESP "$P1" || return 1
+  nix_root mkfs.ext4 -F -L nixos "$P2" || return 1
+
+  c_info "Mounting..."
+  nix_root mount "$P2" /mnt || return 1
+  nix_root mkdir -p /mnt/boot
+  nix_root mount "$P1" /mnt/boot || return 1
+
+  nixos_install_target || return 1
+  nixos_reboot_prompt
+}
+
+nixos_install_to_mnt() {
+  nixos_install_target || return 1
+  nixos_reboot_prompt
+}
+
+# Integrate into an already-installed NixOS system.
+nixos_rebuild_current() {
+  command -v nixos-rebuild >/dev/null 2>&1 || {
+    c_err "nixos-rebuild not found."
+    return 1
+  }
+  if [ ! -f /etc/nixos/configuration.nix ] && [ ! -f /etc/nixos/hardware-configuration.nix ]; then
+    c_err "No /etc/nixos/configuration.nix or hardware-configuration.nix found."
+    return 1
+  fi
+
+  # Existing flake that is not ours → show help, optionally overwrite.
+  if [ -f /etc/nixos/flake.nix ]; then
+    if grep -q 'Edots install.sh\|edots.nixosModules\|github:Edgit13/Dotfiles' /etc/nixos/flake.nix 2>/dev/null; then
+      c_info "Edots flake already present — will refresh and rebuild."
+    else
+      echo
+      c_warn "/etc/nixos/flake.nix already exists and does not look like Edots."
+      if [ "$AUTO" = 1 ]; then
+        c_info "AUTO: leaving it untouched and printing integration help."
+        nix_flake_help
+        return 0
+      fi
+      echo "  [h] Show how to add Edots to your flake (recommended)"
+      echo "  [o] Overwrite with a generated Edots flake"
+      echo "  [q] Quit"
+      local ch=""
+      rd "Choice [h/o/q]: " ch
+      case "$ch" in
+        [Oo]*) ;;
+        [Qq]*) c_info "Cancelled."; return 0 ;;
+        *)     nix_flake_help; return 0 ;;
+      esac
+    fi
+  fi
+
+  # Ensure hardware config exists (some installs only have configuration.nix).
+  if [ ! -f /etc/nixos/hardware-configuration.nix ]; then
+    c_info "Generating hardware-configuration.nix..."
+    nix_root nixos-generate-config --no-filesystems 2>/dev/null \
+      || nix_root nixos-generate-config || {
+        c_warn "could not generate hardware-configuration.nix — continuing"
+      }
+  fi
+
+  nix_write_flake /etc/nixos existing || return 1
+
+  c_info "Building: nixos-rebuild switch --flake path:/etc/nixos#$EDOTS_FLAKE_HOST"
+  c_dim "  edots input: $EDOTS_FLAKE_URL  (remote — no local git required)"
+
+  if nix_root env NIX_CONFIG="$NIX_CONFIG" \
+        nixos-rebuild switch --flake "path:/etc/nixos#$EDOTS_FLAKE_HOST"; then
+    echo
+    c_ok "nixos-rebuild: success"
+    c_ok "MangoWM is the default session; bar comes from Edots."
+    c_info "Next updates: sudo nixos-rebuild switch --flake path:/etc/nixos#$EDOTS_FLAKE_HOST"
+    c_info "Docs: https://ekhub.pp.ua"
+    return 0
+  fi
+
+  c_err "nixos-rebuild failed."
+  c_info "If you still see 'git: No such file or directory' or dirty-tree errors,"
+  c_info "the flake is still pointing at a local path. Check /etc/nixos/flake.nix"
+  c_info "and ensure the edots input uses:  url = \"$EDOTS_FLAKE_URL\";"
+  return 1
+}
+
+install_nixos() {
+  [ "$DRY" = 1 ] && {
+    c_err "--dry-run is not supported on NixOS (partition / rebuild)."
+    exit 1
+  }
+  command -v nix >/dev/null 2>&1 || {
+    c_err "nix not in PATH."
+    exit 1
+  }
+  sudo_keepalive
+  nix_prepare
+  c_ok "flakes enabled (NIX_CONFIG)"
+
+  local installed=0 mode="" m="" rootfs=""
+  if [ -f /etc/nixos/configuration.nix ] || [ -f /etc/nixos/flake.nix ]; then
+    rootfs="$(findmnt -n -o FSTYPE / 2>/dev/null || true)"
+    case "$rootfs" in
+      tmpfs|overlay|squashfs) ;;
+      *) [ -e /etc/NIXOS ] && installed=1 || installed=1 ;;
+    esac
+  fi
+
+  # Resolve a sensible non-root username.
+  if [ -z "${USER_NAME:-}" ] || [ "$USER_NAME" = "root" ]; then
+    if [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != "root" ]; then
+      USER_NAME="$SUDO_USER"
+    else
+      local auto_u=""
+      auto_u="$(awk -F: '$3 >= 1000 && $3 < 65534 { print $1; exit }' /etc/passwd 2>/dev/null || true)"
+      if [ -n "$auto_u" ] && [ "$installed" = 1 ]; then
+        USER_NAME="$auto_u"
+      elif [ "$AUTO" = 1 ]; then
+        USER_NAME="${EDOTS_USER:-user}"
+      else
+        local u=""
+        rd "Login username for the system [user]: " u
+        USER_NAME="${u:-user}"
+      fi
+    fi
+  fi
+
+  if [ "$installed" = 1 ]; then
+    if [ -n "$DISK_ARG" ] || [ "$RUN_MODE" = "install" ]; then
+      mode="install"
+    elif [ "$AUTO" = 1 ]; then
+      mode="rebuild"
+    else
+      echo
+      c_info "Installed NixOS detected."
+      echo "  [r] Integrate Edots + nixos-rebuild switch  (default)"
+      echo "  [i] Fresh install to a disk (WIPES the disk)"
+      echo "  [m] Show manual install steps"
+      echo "  [q] Quit"
+      rd "Choice [r/i/m/q]: " m
+      case "$m" in
+        [Ii]*) mode="install" ;;
+        [Mm]*) nix_manual_steps; exit 0 ;;
+        [Qq]*) c_info "Cancelled."; exit 0 ;;
+        *)     mode="rebuild" ;;
+      esac
+    fi
+  else
+    if [ "$AUTO" = 1 ]; then
+      mode="install"
+      c_warn "AUTO: live/unconfigured host — installing to disk."
+    else
+      echo
+      c_info "Live NixOS / unconfigured host."
+      echo "  [a] Auto install: partition disk + install NixOS with Edots"
+      echo "  [i] Install to already-mounted /mnt"
+      echo "  [m] Show manual partitioning steps"
+      echo "  [q] Quit"
+      rd "Choice [a/i/m/q]: " m
+      case "$m" in
+        [Ii]*) mode="target" ;;
+        [Mm]*) nix_manual_steps; exit 0 ;;
+        [Qq]*) c_info "Cancelled."; exit 0 ;;
+        *)     mode="install" ;;
+      esac
+    fi
+  fi
+
+  case "$mode" in
+    rebuild) nixos_rebuild_current || exit $? ;;
+    install) nixos_auto_install   || exit $? ;;
+    target)  nixos_install_to_mnt || exit $? ;;
+  esac
+  exit 0
+}
+
 
 
 # ───────────────────── --restore ─────────────────────
@@ -1522,6 +2015,11 @@ detect_install_state
 if [ "$SHOW_HW" = 1 ]; then
   if [ "$JSON_OUT" = 1 ]; then print_hardware_json; else print_hardware_text; fi
   exit 0
+fi
+
+if [ "$OS" = nixos ]; then
+  install_nixos
+  exit $?
 fi
 
 if [ -z "$RUN_MODE" ]; then
@@ -1576,12 +2074,7 @@ WALLPAPERS_REPO="https://github.com/Edgit13/Rice-Wallpapers.git"
 WALLPAPERS_DIR="$HOME/Pictures/Wallpapers"
 
 if ! ensure_git; then
-  c_warn "git is not available — skipping wallpapers and repository clone."
-  if [ "$OS" = nixos ]; then
-    c_err "Could not fetch git via Nix. Check network and run: nix shell nixpkgs#git -c git clone $REPO_URL ~/Dotfiles"
-  else
-    c_err "Install git first (e.g. sudo apt install git / sudo pacman -S git), then re-run."
-  fi
+  c_err "git is required for wallpapers and cloning the repo — install git and re-run."
   exit 1
 fi
 
@@ -1677,256 +2170,6 @@ else
 fi
 cd "$REPO_DIR" || exit 1
 
-# Generate nix/local-user.nix (user + groups + Home-Manager)
-write_lunix() {
-  cat > "$REPO_DIR/nix/local-user.nix" <<EOF
-{ osConfig, lib, ... }:
-{
-  users.users.$USER_NAME = {
-    isNormalUser = lib.mkDefault true;
-    initialPassword = lib.mkDefault "$USER_PASS";   # RUN `passwd` AFTER FIRST LOGIN
-    extraGroups = [ "wheel" "networkmanager" "libvirtd" "input" ];
-  };
-
-  home-manager.users.$USER_NAME = {
-    imports = [ ./home.nix ];
-    edots.home.enable = true;
-    home.stateVersion = lib.mkDefault osConfig.system.stateVersion;
-  };
-}
-EOF
-}
-
-# ════════════════════════ NIXOS ════════════════════════
-nixos_auto_install() {
-  echo
-  c_warn "AUTO-INSTALL: the chosen disk will be WIPED (GPT: 1G ESP + ext4 root)."
-
-  if [ ! -d /sys/firmware/efi ]; then
-    c_err "BIOS boot detected. Auto mode only supports UEFI."
-    c_err "For GRUB/BIOS — do the manual install (steps below)."
-    return 1
-  fi
-
-  echo
-  echo "Available disks:"
-  lsblk -d -e 7,11 -o NAME,SIZE,MODEL | awk 'NR==1{print "  "$0; next}{print "  /dev/"$1"  "$2"  "$3}'
-  echo
-  if [ -n "$DISK_ARG" ]; then
-    DISK="$DISK_ARG"
-  elif [ "$AUTO" = "1" ]; then
-    mapfile -t CAND < <(lsblk -d -n -e 7,11 -o NAME)
-    if [ "${#CAND[@]}" -eq 1 ]; then
-      c_warn "AUTO: single disk ${CAND[0]} chosen — WIPING in 5s (Ctrl+C to cancel)!"
-      sleep 5
-      DISK="${CAND[0]}"
-    else
-      c_err "AUTO: multiple disks — pass: $0 --auto --disk=<name>"
-      return 1
-    fi
-  else
-    rd "Target disk (e.g. nvme0n1 or sda), Enter to cancel: " DISK
-    [ -n "$DISK" ] || { c_info "Cancelled."; return 1; }
-  fi
-  case "$DISK" in /dev/*) ;; *) DISK="/dev/$DISK" ;; esac
-  if [ ! -b "$DISK" ]; then
-    nm="${DISK#/dev/}"
-    for alt in "v$nm" "u$nm" "s$nm" "nvme${nm}n1" "${nm}n1"; do
-      if [ "$alt" != "$nm" ] && [ -b "/dev/$alt" ]; then
-        c_warn "'$nm' does not exist — using '/dev/$alt'."
-        DISK="/dev/$alt"; break
-      fi
-    done
-  fi
-  if [ ! -b "$DISK" ]; then
-    c_err "'$DISK' does not exist. Real disks:"
-    lsblk -d -e 7,11 -o NAME,SIZE,MODEL | sed 's/^/    /'
-    return 1
-  fi
-
-  if lsblk -nr -o MOUNTPOINT "$DISK" | grep -qE '^/'; then
-    c_err "$DISK has mounted partitions — refusing (umount first)."
-    return 1
-  fi
-
-  base=$(basename "$DISK")
-  if [ "$AUTO" = "1" ]; then
-    c_warn "AUTO: $base will be WIPED. Continuing..."
-    sleep 2
-  else
-    rd "CONFIRM: type '$base' again to WIPE all data: " CONFIRM
-    if [ "$CONFIRM" != "$base" ]; then c_info "Mismatch — cancelled."; return 1; fi
-  fi
-
-  command -v sgdisk >/dev/null 2>&1 || { c_err "sgdisk missing — do manual install."; return 1; }
-
-  c_info "Partitioning $DISK (GPT: EFI 1G + ext4 root)..."
-  sudo sgdisk --zap-all "$DISK"
-  sudo sgdisk -n1:0:+1G -t1:ef00 -c1:"EFI" "$DISK"
-  sudo sgdisk -n2:0:0    -t2:8300 -c2:"nixos" "$DISK"
-  sudo partprobe "$DISK" 2>/dev/null || sleep 2
-
-  case "$DISK" in
-    *[0-9]) P1="${DISK}p1"; P2="${DISK}p2" ;;
-    *)      P1="${DISK}1";  P2="${DISK}2" ;;
-  esac
-  [ -b "$P1" ] || P1="${DISK}1"
-  [ -b "$P2" ] || P2="${DISK}2"
-
-  sudo mkfs.fat -F32 "$P1"
-  sudo mkfs.ext4 -F "$P2"
-  sudo mount "$P2" /mnt
-  sudo mkdir -p /mnt/boot
-  sudo mount "$P1" /mnt/boot
-
-  c_info "Generating installed-system config..."
-  sudo nixos-generate-config --root /mnt
-
-  if ! grep -qE '^\s*boot.loader.(grub|systemd-boot|efi).enable = true' /mnt/etc/nixos/configuration.nix; then
-    sudo sed -i \
-      -e 's/^# boot.loader.systemd-boot.enable = true;/boot.loader.systemd-boot.enable = true;/' \
-      -e 's/^# boot.loader.efi.canTouchEfiVariables = true;/boot.loader.efi.canTouchEfiVariables = true;/' \
-      /mnt/etc/nixos/configuration.nix
-    c_ok "systemd-boot enabled in /mnt/etc/nixos/configuration.nix"
-  fi
-
-  c_info "Installing with the rice (this takes a while, downloads inputs)..."
-  if sudo env "NIX_CONFIG=$NIX_CONFIG" EDOTS_HOST_ROOT=/mnt \
-        nixos-install --flake "$REPO_DIR/nix#edots" --impure; then
-    c_ok "nixos-install: success"
-  else
-    c_err "nixos-install failed — see log above."
-    return 1
-  fi
-
-  echo
-  c_ok "DONE. After reboot: sddm → MangoWM session → login: $USER / edots → run 'passwd' first."
-  if [ "$AUTO" = "1" ]; then
-    c_warn "AUTO: rebooting in 5 seconds..."
-    sleep 5
-    sudo reboot
-  fi
-  rd "Reboot now? [y/N]: " rb
-  case "$rb" in
-    [Yy]*) sudo reboot ;;
-    *) c_info "Reboot later: sudo reboot" ;;
-  esac
-  exit 0
-}
-
-install_nixos() {
-  c_info "Detected NixOS."
-  command -v nix >/dev/null 2>&1 || { c_err "nix not in PATH."; exit 1; }
-  sudo_keepalive
-
-  export NIX_CONFIG="${NIX_CONFIG:+$NIX_CONFIG
-}extra-experimental-features = nix-command flakes"
-  if ! nix show-config 2>/dev/null | grep -qE 'experimental-features.*flakes' \
-     && [ -w /etc/nix ] && [ ! -L /etc/nix/nix.conf ]; then
-    c_info "Trying to enable flakes in /etc/nix/nix.conf..."
-    printf 'extra-experimental-features = nix-command flakes\n' | sudo tee -a /etc/nix/nix.conf >/dev/null 2>&1 \
-      && sudo systemctl restart nix-daemon 2>/dev/null || true
-  fi
-  c_ok "flakes: NIX_CONFIG (env) active"
-
-  if [ -f /etc/nixos/flake.nix ]; then
-    cat << 'EOF2'
-─────────────────────────────────────────────────────────────
-/etc/nixos/flake.nix ALREADY EXISTS — auto-integration is unsafe.
-
-Add to your flake manually:
-  inputs.edots.url = "path:~/Dotfiles";
-  inputs.edots.inputs.nixpkgs.follows = "nixpkgs";
-  inputs.mango.url = "github:mangowm/mango";
-  inputs.mango.inputs.nixpkgs.follows = "nixpkgs";
-
-  modules: inputs.mango.nixosModules.mango, inputs.edots.nixosModules.edots,
-    { edots.enable = true; programs.mango.enable = true;
-      services.displayManager.defaultSession = "mango";
-      home-manager.useUserPackages = true;
-      home-manager.users.YOU = { imports = [ inputs.edots.homeManagerModules.edots ]; edots.home.enable = true; }; }
-
-Then: sudo nixos-rebuild switch --flake .#HOST
-─────────────────────────────────────────────────────────────
-EOF2
-    exit 0
-  fi
-
-  if [ -f /etc/nixos/hardware-configuration.nix ] \
-     && grep -q 'fileSystems."/"' /etc/nixos/configuration.nix 2>/dev/null; then
-    MODE="rebuild"
-  else
-    echo
-    echo "Looks like a live CD / unconfigured host."
-    echo "  [a] — AUTO: partition disk + install NixOS with the rice"
-    echo "  [m] — MANUAL (print steps)"
-    echo "  [s] — SKIP (attempt live-session rebuild)"
-    if [ "$AUTO" = "1" ]; then
-      MODE="install"
-      c_warn "AUTO: chose install mode [a]."
-    else
-      rd "Choice [a/m/s]: " m
-      case "$m" in
-        [Aa]*) MODE="install" ;;
-        [Mm]*)
-          cat << 'EOF3'
-Manual install:
-  1) sudo cfdisk /dev/<disk>   # GPT: EFI ~1G + root
-  2) sudo mkfs.fat -F32 <ESP> && sudo mkfs.ext4 <root>
-  3) sudo mount <root> /mnt && sudo mkdir -p /mnt/boot && sudo mount <ESP> /mnt/boot
-  4) sudo nixos-generate-config --root /mnt
-  5) edit /mnt/etc/nixos/configuration.nix (boot.loader...)
-  6) sudo EDOTS_HOST_ROOT=/mnt nixos-install --flake <repo>/nix#edots --impure
-EOF3
-          exit 0 ;;
-        *) MODE="rebuild" ;;
-      esac
-    fi
-  fi
-
-  LUNIX="$REPO_DIR/nix/local-user.nix"
-  if [ -f "$LUNIX" ]; then
-    action=$(ask_conflict "nix/local-user.nix" overwrite)
-    case "$action" in
-      skip) c_info "local-user.nix kept as-is." ;;
-      append)
-        printf '\n  # added by install.sh %s\n  home-manager.users.%s = {\n    imports = [ ./home.nix ];\n    edots.home.enable = true;\n  };\n' "$(date +%F)" "$USER_NAME" >> "$LUNIX"
-        c_ok "local-user.nix appended" ;;
-      *)
-        mv "$LUNIX" "$LUNIX.bak-$(date +%Y%m%d-%H%M%S)"
-        write_lunix ;;
-    esac
-  else
-    write_lunix
-  fi
-  grep -q 'nix/local-user.nix' "$REPO_DIR/.gitignore" 2>/dev/null || \
-    echo 'nix/local-user.nix' >> "$REPO_DIR/.gitignore"
-  # local-user.nix is gitignored, but a local git-repo flake only copies
-  # tracked/staged files — stage it explicitly so nixos-install/rebuild sees it.
-  if [ -d "$REPO_DIR/.git" ]; then
-    ensure_git && git_run -C "$REPO_DIR" add -f nix/local-user.nix 2>/dev/null || true
-  fi
-  c_ok "nix/local-user.nix -> user $USER_NAME"
-
-  if [ "$MODE" = "install" ]; then
-    nixos_auto_install
-    exit $?
-  fi
-
-  c_info "Building: nixos-rebuild switch --flake $REPO_DIR/nix#edots..."
-  if sudo env "NIX_CONFIG=$NIX_CONFIG" \
-        nixos-rebuild switch --flake "$REPO_DIR/nix#edots" --impure; then
-    c_ok "nixos-rebuild: success"
-  else
-    c_err "nixos-rebuild failed. On a live CD that is expected without a target disk;"
-    c_err "run the installer and choose [a]."
-    exit 1
-  fi
-
-  echo
-  c_ok "DONE. MangoWM is the default session; the bar is edots-bar (explicit -p)."
-  c_warn "If mango/autostart.conf has a manual qs launch — remove it (two instances)."
-}
 
 # ════════════════════════ ARCH-BASED ════════════════════════
 post_install() {
