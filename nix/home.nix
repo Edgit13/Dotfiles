@@ -89,13 +89,17 @@ in
         };
 
     home.activation.edotsPreferences = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-      mkdir -p "$HOME/.config/quickshell/config"
+      qs_config_home="$HOME/.config/quickshell"
+      if [ -L "$qs_config_home" ] && [ ! -e "$qs_config_home" ]; then
+        rm -f -- "$qs_config_home"
+      fi
+      mkdir -p "$qs_config_home/config"
       ${pkgs.jq}/bin/jq -n \
         --arg style "${barStyle.bar}" \
-        '{style: $style}' > "$HOME/.config/quickshell/config/bar.json"
+        '{style: $style}' > "$qs_config_home/config/bar.json"
       ${pkgs.jq}/bin/jq -n \
         --arg design "${barStyle.theme}" \
-        '{design: $design}' > "$HOME/.config/quickshell/config/theme.json"
+        '{design: $design}' > "$qs_config_home/config/theme.json"
     '';
 
     # --- Quickshell (бар + Settings/Dashboard/TaskManager) ---

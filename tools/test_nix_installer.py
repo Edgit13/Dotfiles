@@ -339,6 +339,12 @@ class NixInstallerTests(unittest.TestCase):
         self.assertNotIn("github:mangowm/mango", flake)
         self.assertNotIn("mango.nixosModules", flake)
 
+    def test_home_manager_activation_recovers_from_dangling_quickshell_symlink(self):
+        home = (REPO / "nix" / "home.nix").read_text(encoding="utf-8")
+        self.assertIn('if [ -L "$qs_config_home" ] && [ ! -e "$qs_config_home" ]; then', home)
+        self.assertIn('rm -f -- "$qs_config_home"', home)
+        self.assertIn('mkdir -p "$qs_config_home/config"', home)
+
     def test_generated_and_repository_nix_files_parse_when_nix_is_available(self):
         parser = shutil.which("nix-instantiate")
         if parser is None:
