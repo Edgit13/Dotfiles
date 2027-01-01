@@ -56,6 +56,11 @@ shell_running() {
     pgrep -f 'qs .*bar/(shell|ShellNext)\.qml' >/dev/null 2>&1
 }
 
+has_bar_service() {
+    command -v systemctl >/dev/null 2>&1 \
+        && systemctl --user cat edots-bar.service >/dev/null 2>&1
+}
+
 # Never let a dead/stale instance make an `edots` command hang.
 qs_ipc() {
     if command -v timeout >/dev/null 2>&1; then
@@ -70,7 +75,13 @@ start_shell() {
     command -v "$QS" >/dev/null 2>&1 || die "Quickshell (qs) is not installed. See: edots doctor"
     [ -f "$SHELL_QML" ] || die "shell.qml not found: $SHELL_QML — run ./sync.sh install"
 
-    "$QS" -d -p "$SHELL_QML" >/dev/null 2>&1 &
+    if has_bar_service; then
+        systemctl --user start edots-bar.service \
+            || die "could not start edots-bar.service"
+    else
+        "$QS" -d -p "$SHELL_QML" >/dev/null 2>&1 &
+    fi
+
     for _ in $(seq 1 15); do
         shell_running && return 0
         sleep 0.2
@@ -98,7 +109,15 @@ ipc_quiet() {
 
 cmd_reload() {
     [ -f "$RELOAD_SH" ] || die "reload script not found: $RELOAD_SH"
-    bash "$RELOAD_SH"
+    if has_bar_service; then
+        systemctl --user stop edots-bar.service \
+            || die "could not stop edots-bar.service"
+        pkill -f 'qs .*bar/(shell|ShellNext)\.qml' 2>/dev/null || true
+        systemctl --user start edots-bar.service \
+            || die "could not restart edots-bar.service"
+    else
+        bash "$RELOAD_SH"
+    fi
 }
 
 # ───────────────────────────── theme ─────────────────────────────

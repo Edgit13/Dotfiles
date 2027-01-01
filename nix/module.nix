@@ -3,6 +3,9 @@
 
 let
   rice = import ./rice.nix { inherit pkgs; };
+  edotsCli = pkgs.writeShellScriptBin "edots" ''
+    exec ${pkgs.bash}/bin/bash ${../edots/bin/edots} "$@"
+  '';
   mangoSession = (pkgs.runCommand "mango-session" { } ''
     mkdir -p "$out/share/wayland-sessions"
     printf '%s\n' \
@@ -106,7 +109,8 @@ in
       nixpkgs.config.allowUnfree = lib.mkDefault true;
 
       environment.systemPackages =
-        rice.mango ++ rice.shell ++ rice.capture ++ rice.barDeps ++ rice.cli ++ appPackages;
+        rice.mango ++ rice.shell ++ rice.capture ++ rice.barDeps ++ rice.cli ++ appPackages
+        ++ [ edotsCli ];
 
       fonts.packages = rice.fonts;
 

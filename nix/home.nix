@@ -2,7 +2,7 @@
 #
 # ВАЖЛИВО: runtime-файли (~/.config/quickshell/config/*.json,
 # config/active-preset, config/presets/) НЕ лінкуємо — їх пише shell/matugen.
-# Все інше — symlink на робочу копію репо: правки одразу живі.
+# Решта symlink-иться на flake source; на NixOS це immutable /nix/store.
 { config, lib, pkgs, ... }:
 
 let

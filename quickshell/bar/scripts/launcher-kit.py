@@ -15,6 +15,7 @@ only when this script changes (bump EMOJI_VERSION).
 from __future__ import annotations
 
 import argparse
+import configparser
 import json
 import mimetypes
 import os
@@ -360,11 +361,70 @@ def search_files(raw_query: str, limit: int) -> list[dict]:
     return results[:limit]
 
 
+def application_search_dirs() -> list[Path]:
+    home = Path.home()
+    user = os.environ.get("USER") or home.name
+    data_dirs = (os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share").split(":")
+    data_dirs.extend([
+        "/run/current-system/sw/share",
+        str(home / ".nix-profile/share"),
+        str(home / ".local/state/nix/profiles/profile/share"),
+        f"/etc/profiles/per-user/{user}/share",
+    ])
+
+    directories = []
+    data_home = os.environ.get("XDG_DATA_HOME")
+    if data_home:
+        directories.append(Path(data_home) / "applications")
+    directories.append(home / ".local/share/applications")
+    directories.extend(Path(base) / "applications" for base in dict.fromkeys(data_dirs) if base)
+    return directories
+
+
+def application_index() -> list[dict]:
+    apps_by_id = {}
+    for directory in application_search_dirs():
+        if not directory.is_dir():
+            continue
+        for path in directory.rglob("*.desktop"):
+            desktop_id = path.name
+            cp = configparser.ConfigParser(interpolation=None, strict=False)
+            cp.optionxform = str
+            try:
+                cp.read(path, encoding="utf-8")
+            except Exception:
+                continue
+            if "Desktop Entry" not in cp:
+                continue
+            sec = cp["Desktop Entry"]
+            if sec.get("Type", "").strip() != "Application":
+                continue
+            if sec.get("NoDisplay", "").strip().lower() == "true":
+                continue
+            if sec.get("Hidden", "").strip().lower() == "true":
+                continue
+            name = sec.get("Name", "").strip()
+            exec_line = sec.get("Exec", "").strip()
+            if not name or not exec_line or desktop_id in apps_by_id:
+                continue
+            apps_by_id[desktop_id] = {
+                "id": desktop_id,
+                "name": name,
+                "genericName": sec.get("GenericName", "").strip(),
+                "icon": sec.get("Icon", "").strip(),
+                "exec": exec_line,
+                "categories": sec.get("Categories", "").strip(),
+                "path": str(path),
+            }
+    return sorted(apps_by_id.values(), key=lambda app: app["name"].lower())
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Edots launcher data helper")
     sub = parser.add_subparsers(dest="command", required=True)
 
     sub.add_parser("emoji", help="print the emoji index")
+    sub.add_parser("apps", help="print the desktop application index")
 
     files = sub.add_parser("files", help="search files from $HOME or an absolute path")
     files.add_argument("--query", required=True)
@@ -374,6 +434,9 @@ def main() -> int:
     try:
         if args.command == "emoji":
             payload = {"ok": True, "items": emoji_index()}
+        elif args.command == "apps":
+            print(json.dumps(application_index(), ensure_ascii=False))
+            return 0
         else:
             payload = {"ok": True, "items": search_files(args.query, max(1, min(args.limit, 200)))}
         print(json.dumps(payload, ensure_ascii=False))

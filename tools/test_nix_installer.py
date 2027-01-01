@@ -325,6 +325,8 @@ class NixInstallerTests(unittest.TestCase):
         self.assertNotIn("rice.terms", module)
         self.assertIn("pkgs.mangowc", module)
         self.assertIn("services.displayManager.sessionPackages = [ mangoSession ];", module)
+        self.assertIn('pkgs.writeShellScriptBin "edots"', module)
+        self.assertIn("++ [ edotsCli ]", module)
         self.assertNotIn("programs.mango.enable", module)
 
         rice = (REPO / "nix" / "rice.nix").read_text(encoding="utf-8")
@@ -334,6 +336,7 @@ class NixInstallerTests(unittest.TestCase):
         self.assertNotIn("pkgs.noto-fonts-emoji", rice)
         self.assertIn("pkgs.dejavu_fonts", rice)
         self.assertNotIn("pkgs.ttf-dejavu", rice)
+        self.assertIn("pkgs.gtk3", rice)
 
         flake = (REPO / "nix" / "flake.nix").read_text(encoding="utf-8")
         self.assertNotIn("github:mangowm/mango", flake)
@@ -410,6 +413,78 @@ class NixInstallerTests(unittest.TestCase):
                 check=False,
             )
             self.assertEqual(parsed.returncode, 0, f"{path}: {parsed.stdout}")
+
+
+class EdotsRuntimeTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(prefix="edots-runtime-")
+        self.root = Path(self.tmp.name)
+        self.bin_dir = self.root / "bin"
+        self.bin_dir.mkdir()
+        self.home = self.root / "home"
+        self.home.mkdir()
+        self.systemctl_log = self.root / "systemctl.log"
+        self.env = os.environ.copy()
+        self.env.update(
+            {
+                "HOME": str(self.home),
+                "PATH": f"{self.bin_dir}:{os.environ['PATH']}",
+                "SYSTEMCTL_LOG": str(self.systemctl_log),
+            }
+        )
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_reload_restarts_nixos_service_instead_of_spawning_a_second_shell(self):
+        systemctl = self.bin_dir / "systemctl"
+        systemctl.write_text(
+            '#!/bin/sh\n'
+            'printf "%s\\n" "$*" >> "$SYSTEMCTL_LOG"\n'
+            '[ "$2" = "cat" ] && [ "$3" = "edots-bar.service" ] && exit 0\n'
+            '[ "$2" = "stop" ] && [ "$3" = "edots-bar.service" ] && exit 0\n'
+            '[ "$2" = "start" ] && [ "$3" = "edots-bar.service" ] && exit 0\n'
+            'exit 1\n',
+            encoding="utf-8",
+        )
+        systemctl.chmod(0o755)
+
+        result = subprocess.run(
+            ["bash", str(REPO / "edots" / "bin" / "edots"), "reload"],
+            cwd=REPO,
+            env=self.env,
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            check=False,
+        )
+
+        self.assertEqual(result.returncode, 0, result.stdout)
+        calls = self.systemctl_log.read_text(encoding="utf-8").splitlines()
+        self.assertIn("--user stop edots-bar.service", calls)
+        self.assertIn("--user start edots-bar.service", calls)
+
+    def test_reload_keeps_manual_fallback_without_nixos_service(self):
+        systemctl = self.bin_dir / "systemctl"
+        systemctl.write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
+        systemctl.chmod(0o755)
+        reload_script = self.home / ".config" / "quickshell" / "bar" / "reload.sh"
+        reload_script.parent.mkdir(parents=True)
+        marker = self.root / "fallback-ran"
+        reload_script.write_text(f"#!/bin/sh\ntouch {marker}\n", encoding="utf-8")
+
+        result = subprocess.run(
+            ["bash", str(REPO / "edots" / "bin" / "edots"), "reload"],
+            cwd=REPO,
+            env=self.env,
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            check=False,
+        )
+
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertTrue(marker.exists())
 
 
 if __name__ == "__main__":

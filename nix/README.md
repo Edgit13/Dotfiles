@@ -57,7 +57,11 @@
    Home Manager також підключає всі symlink-конфіги та helper-команди з
    `sync.sh`; оригінальні dotfiles залишаються в репозиторії. Для `swayidle`
    Nix генерує еквівалентний unit із виконуваним файлом із nixpkgs. Fish
-   знаходить браузер у `PATH`, не покладаючись на `/usr/bin`.
+   знаходить браузер у `PATH`, не покладаючись на `/usr/bin`. `edots` також
+   доступний у системному `PATH`, щоб його викликали Mango keybinds поза
+   інтерактивним shell.
+   Flake-конфіги в `~/.config` посилаються на immutable `/nix/store`: змінюй
+   їх у checkout репозиторію й перебудовуй систему, а не редагуй посилання напряму.
 4. **CompositorFx** дописує `blur_layer` рядки в `mango/config.conf` — symlink
    пропускає запис у робочу копію репо (git diff після зміни blur — норма;
    альтернатива: тримати mango-config окремою копією, не symlink).

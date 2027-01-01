@@ -38,6 +38,7 @@
     pkgs.kitty                  # upkg / термінал у Task Manager
     pkgs.gammastep              # нічний режим (Night light)
     pkgs.easyeffects            # Audio Studio (EQ / RNNoise)
+    pkgs.gtk3                   # gtk-launch fallback for desktop entries
   ];
 
   # --- CLI/стиль rice ---
