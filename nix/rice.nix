@@ -54,7 +54,7 @@
     pkgs.fira-code
     pkgs.material-symbols        # Material Symbols (іконки бару)
     pkgs.noto-fonts
-    pkgs.noto-fonts-emoji
+    pkgs.noto-fonts-color-emoji
     pkgs.noto-fonts-cjk-sans
     pkgs.ttf-dejavu
     # SF Pro Display / SF Mono — НЕ у вільних репозиторіях (Apple).
