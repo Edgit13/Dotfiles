@@ -59,6 +59,28 @@ class NixInstallerTests(unittest.TestCase):
             check=False,
         )
 
+    def test_missing_lock_file_uses_positional_flake_url(self):
+        bin_dir = self.root / "bin"
+        bin_dir.mkdir()
+        args_log = self.root / "nix-args.txt"
+        nix_stub = bin_dir / "nix"
+        nix_stub.write_text(
+            '#!/bin/sh\nprintf "%s\\n" "$*" >> "$EDOTS_NIX_ARGS_LOG"\n',
+            encoding="utf-8",
+        )
+        nix_stub.chmod(0o755)
+
+        result = self.run_writer(
+            EDOTS_NIX_TEST_REFRESH="1",
+            EDOTS_NIX_ARGS_LOG=str(args_log),
+            PATH=f"{bin_dir}:{os.environ['PATH']}",
+        )
+
+        self.assertEqual(result.returncode, 0, result.stdout)
+        nix_args = args_log.read_text(encoding="utf-8")
+        self.assertIn(f"flake lock path:{self.config}", nix_args)
+        self.assertNotIn("flake lock --flake", nix_args)
+
     def test_writer_preserves_machine_config_and_wires_edots_module(self):
         result = self.run_writer()
         self.assertEqual(result.returncode, 0, result.stdout)

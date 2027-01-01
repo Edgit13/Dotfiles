@@ -1637,7 +1637,7 @@ nix_refresh_edots_input() {
 
   c_info "Creating the flake lock file..."
   if nix_root nix --extra-experimental-features 'nix-command flakes' \
-      flake lock --flake "path:$etc_dir"; then
+      flake lock "path:$etc_dir"; then
     c_ok "Flake inputs are locked"
     return 0
   fi
@@ -2392,6 +2392,9 @@ if [ "${EDOTS_NIX_TEST_MODE:-0}" = "1" ]; then
   GRP_SEL=(1 1 1 1 1 1 0 1)
   if nix_write_flake "$EDOTS_NIX_TEST_DIR" "${EDOTS_NIX_TEST_KIND:-fresh}" \
       "${EDOTS_NIX_TEST_DISK:-}"; then
+    if [ "${EDOTS_NIX_TEST_REFRESH:-0}" = "1" ]; then
+      nix_refresh_edots_input "$EDOTS_NIX_TEST_DIR" || exit 1
+    fi
     exit 0
   fi
   exit 1
