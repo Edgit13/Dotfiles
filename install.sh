@@ -1488,6 +1488,27 @@ nix_prepare() {
 }extra-experimental-features = nix-command flakes"
 }
 
+nix_refresh_edots_input() {
+  local etc_dir="$1"
+
+  c_info "Updating Edots flake input..."
+  if nix_root nix --extra-experimental-features 'nix-command flakes' \
+      flake update edots --flake "path:$etc_dir"; then
+    c_ok "Edots flake input is up to date"
+    return 0
+  fi
+
+  c_warn "Could not update only the Edots input; locking the full flake..."
+  if nix_root nix --extra-experimental-features 'nix-command flakes' \
+      flake lock "path:$etc_dir" --recreate-lock-file; then
+    c_ok "Flake lock refreshed"
+    return 0
+  fi
+
+  c_err "Could not refresh the Edots flake lock."
+  return 1
+}
+
 # Evaluate the final system derivation before nixos-rebuild/nixos-install.
 # This catches broken home-manager links and missing package/module attributes
 # early, while the current system is still untouched.
@@ -1731,6 +1752,7 @@ nixos_install_target() {
   }
 
   nix_write_flake "$etc" fresh || return 1
+  nix_refresh_edots_input "$etc" || return 1
 
   nix_check_config "path:$etc" || return 1
 
@@ -1889,6 +1911,7 @@ nixos_rebuild_current() {
   fi
 
   nix_write_flake /etc/nixos existing || return 1
+  nix_refresh_edots_input /etc/nixos || return 1
 
   nix_check_config "path:/etc/nixos" || return 1
 
