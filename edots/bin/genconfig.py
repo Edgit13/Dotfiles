@@ -971,11 +971,18 @@ def build_configs(hw=None, display=None, loc=None, apps=None, features=None,
     setp("widgets.json", "edit", False, "edit mode off")
 
     # ── capture / updates ──────────────────────────────────────────────
-    setp("capture.json", "ocrLang", "ukr" if loc.get("language") == "uk" else "eng",
-         f"locale {loc.get('locale')}")
+    setp("capture.json", "ocrLang", "auto", "detect OCR language automatically")
     setp("capture.json", "ocrSingleLine", False, "keep paragraphs")
     setp("capture.json", "ocrRaw", False, "re-flow paragraphs")
     setp("capture.json", "ocrNotify", True, "notify after OCR")
+    setp("capture.json", "ocrSearchEngine", "google", "smart OCR search")
+    setp("capture.json", "ocrSearchOpen", "newtab", "open search results in a tab")
+    setp("capture.json", "ocrTranslateLang", "en", "OCR translate target language")
+    setp("capture.json", "ocrTranslateOpen", "newtab", "open translations in a tab")
+    setp("capture.json", "ocrAiProvider", "chatgpt", "OCR AI provider")
+    setp("capture.json", "ocrAiOpen", "newtab", "open AI in a tab")
+    setp("capture.json", "ocrSmartOpen", "newtab", "open smart OCR actions in a tab")
+    setp("capture.json", "ocrAiThreshold", 15, "words before opening AI")
     setp("capture.json", "lensOpen", "newtab", "local Lens page")
     setp("capture.json", "screenshotDir", "~/Pictures/Screenshots", "XDG-friendly default")
 

@@ -18,7 +18,11 @@ Item {
     property bool circleShot: false     // запущено через IPC circle → після пошуку повертаємо режим Region
 
     function start()   { intent = ""; active = true }
-    function startWith(kind) { intent = kind; active = true }
+    function startWith(kind) {
+        if (kind === "ocr") mode = "region"
+        intent = kind
+        active = true
+    }
     // Circle to Search: обведи будь-що на екрані → одразу Google Lens
     function startCircle() { circleShot = true; mode = "circle"; intent = "lens"; active = true }
     function dismiss() {
@@ -38,13 +42,23 @@ Item {
         || (Quickshell.env("HOME") + "/Pictures/Screenshots")).replace("~", Quickshell.env("HOME"))
 
     // Capture settings (Settings → Capture & recording)
-    readonly property string ocrLang:       String(Settings.get("capture", "ocrLang") || "eng")
+    readonly property string ocrLang:       String(Settings.get("capture", "ocrLang") || "auto")
     readonly property bool   ocrSingleLine: Settings.get("capture", "ocrSingleLine") === true
     readonly property bool   ocrRaw:        Settings.get("capture", "ocrRaw") === true
     readonly property bool   ocrNotify:     Settings.get("capture", "ocrNotify") !== false
     readonly property bool   circleAuto:    Settings.get("capture", "circleAutoSearch") !== false
     readonly property string lensOpen:      String(Settings.get("capture", "lensOpen") || "newtab")
     readonly property string lensBrowser:   String(Settings.get("general", "browser") || "firefox").split("/").pop()
+
+    // QuickSnip-style OCR smart actions (Settings → Capture & recording)
+    readonly property string ocrSearchEngine:  String(Settings.get("capture", "ocrSearchEngine") || "google")
+    readonly property string ocrSearchOpen:    String(Settings.get("capture", "ocrSearchOpen") || "newtab")
+    readonly property string ocrTranslateLang: String(Settings.get("capture", "ocrTranslateLang") || "en")
+    readonly property string ocrTranslateOpen: String(Settings.get("capture", "ocrTranslateOpen") || "newtab")
+    readonly property string ocrAiProvider:    String(Settings.get("capture", "ocrAiProvider") || "chatgpt")
+    readonly property string ocrAiOpen:        String(Settings.get("capture", "ocrAiOpen") || "newtab")
+    readonly property string ocrSmartOpen:     String(Settings.get("capture", "ocrSmartOpen") || "newtab")
+    readonly property int    ocrAiThreshold:   Number(Settings.get("capture", "ocrAiThreshold") || 15)
 
     Ocr  { id: ocr }
     Lens { id: lens; bgColor: M3.surfaceContainerHigh; fgColor: M3.fgSurface }
@@ -57,12 +71,16 @@ Item {
     // OCR / Lens run after the overlay closes; they must not touch the capture state.
     Process { id: actionProc }
 
-    function runOcr(image, x, y, w, h) {
+    function runOcr(image, x, y, w, h, single, raw, lang, notify) {
         if (w < 2 || h < 2) return
         dismiss()
+        const sl = single === undefined ? ocrSingleLine : single
+        const rm = raw === undefined ? ocrRaw : raw
+        const lg = lang === undefined ? ocrLang : lang
+        const nt = notify === undefined ? ocrNotify : notify
         actionProc.command = ["sh", "-c",
             ocr.getCommand(image, Math.round(x), Math.round(y), Math.round(w), Math.round(h),
-                           ocrSingleLine, ocrRaw, ocrLang, ocrNotify)]
+                           sl, rm, lg, nt)]
         actionProc.running = true
     }
 
@@ -76,6 +94,139 @@ Item {
             lens.getCommand(image, jpg, html, Math.round(x), Math.round(y), Math.round(w), Math.round(h),
                             lensOpen, lensBrowser)]
         actionProc.running = true
+    }
+
+    function ocrTsvCommand(image, x, y, w, h, lang) {
+        return ocr.getTsvCommand(image, x, y, w, h, lang)
+    }
+
+    function shellQuote(text) {
+        return String(text || "").replace(/'/g, "'\\''")
+    }
+
+    function sanitizeOcrText(text) {
+        return String(text || "").replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F-\x9F]/g, "")
+    }
+
+    function cleanOcrUrl(text) {
+        let url = String(text || "").trim().replace(/\s+/g, "")
+        url = url.replace(/[|]/g, "l")
+        url = url.replace(/[{}\[\]<>]/g, "")
+        url = url.replace(/,,/g, ",")
+        url = url.replace(/\.\./g, ".")
+        if (!url.match(/^https?:\/\//i)) {
+            if (url.startsWith("www.")) url = "https://" + url
+            else if (url.match(/^[a-zA-Z0-9-]+\.[a-zA-Z]{2,}/)) url = "https://" + url
+        }
+        return url
+    }
+
+    function analyzeOcrText(text) {
+        if (!text) return "search"
+        const trimmed = String(text).trim()
+        if (!trimmed) return "search"
+        const noSpaces = trimmed.replace(/\s+/g, "")
+        const strictUrl = /^(https?:\/\/.*|www\..*|([a-zA-Z0-9-]+\.)+(com|org|net|io|co|us|uk|dev|app|me|info|edu|gov|tv|ai|gg|to|ru|de|cn|jp|br|eu|in)(\/.*)?|(\d{1,3}\.){3}\d{1,3}(:\d+)?(\/.*)?)$/i
+        if (strictUrl.test(noSpaces)) return "url"
+        const codeRegex = /\{|\}|;|function|const|var|let|if|while|import|return/g
+        const codeMatches = trimmed.match(codeRegex)
+        if (codeMatches && codeMatches.length > 3) return "code"
+        const words = trimmed.split(/\s+/).filter(function(w) { return w.length > 0 })
+        if (words.length <= 2) {
+            if (/[.\/\\?&=]/.test(trimmed)) return "search"
+            return "dictionary"
+        }
+        if (words.length >= ocrAiThreshold) return "ai"
+        return "search"
+    }
+
+    function buildSearchUrl(text) {
+        const query = encodeURIComponent(text)
+        const engines = {
+            "google": "https://www.google.com/search?q=%s&cs=1",
+            "duckduckgo": "https://duckduckgo.com/?q=%s",
+            "ddg": "https://duckduckgo.com/?q=%s",
+            "bing": "https://www.bing.com/search?q=%s",
+            "brave": "https://search.brave.com/search?q=%s"
+        }
+        const key = String(ocrSearchEngine || "google").trim().toLowerCase()
+        let format = engines[key] || engines.google
+        return format.replace("%s", query)
+    }
+
+    function buildAiUrl(text) {
+        const query = encodeURIComponent(text)
+        const providers = {
+            "chatgpt": "https://chatgpt.com/?q=%s",
+            "claude": "https://claude.ai/new?q=%s",
+            "grok": "https://grok.com/?q=%s"
+        }
+        const key = String(ocrAiProvider || "chatgpt").trim().toLowerCase()
+        let format = providers[key] || providers.chatgpt
+        return format.replace("%s", query)
+    }
+
+    function copyOcrText(text) {
+        const clean = sanitizeOcrText(text)
+        if (clean.length === 0) return
+        const escaped = shellQuote(clean)
+        let cmd = "printf '%s' '" + escaped + "' | wl-copy"
+        if (ocrNotify) {
+            const oneLine = clean.replace(/\n/g, " ").replace(/\s+/g, " ").trim()
+            const truncated = oneLine.length > 100 ? oneLine.substring(0, 97) + "..." : oneLine
+            cmd += " && notify-send -a OCR 'Copied' '" + shellQuote(truncated) + "' -t 3000"
+        }
+        dismiss()
+        actionProc.command = ["sh", "-c", cmd]
+        actionProc.running = true
+    }
+
+    function openOcrUrl(url, openIn) {
+        const cleanUrl = sanitizeOcrText(String(url || "").trim())
+        if (cleanUrl.length === 0) return
+        if (openIn === "sidebar") {
+            const escaped = shellQuote(cleanUrl)
+            const browser = shellQuote(lensBrowser || "firefox")
+            const cmd = "OLD_CLIP=$(wl-paste --no-newline --type text/plain 2>/dev/null || true); " +
+                "printf '%s' '" + escaped + "' | wl-copy && " +
+                "sleep 0.1 && wlrctl window focus " + browser + " && " +
+                "sleep 0.2 && wtype -M alt -k s -m alt && " +
+                "sleep 0.3 && if [ \"$(wl-paste)\" = \"OPEN_SIDEBAR_PLEASE\" ]; then " +
+                "wtype -M alt -k g -m alt && " +
+                "sleep 0.1 && printf '%s' '" + escaped + "' | wl-copy; fi; " +
+                "sleep 1; printf '%s' \"$OLD_CLIP\" | wl-copy"
+            dismiss()
+            actionProc.command = ["sh", "-c", cmd]
+            actionProc.running = true
+        } else {
+            dismiss()
+            Quickshell.execDetached(["xdg-open", cleanUrl])
+        }
+    }
+
+    function runOcrSmartAction(text) {
+        const sanitized = sanitizeOcrText(text).trim()
+        if (sanitized.length === 0) return
+        const action = analyzeOcrText(sanitized)
+        if (action === "url")
+            openOcrUrl(cleanOcrUrl(sanitized), ocrSmartOpen)
+        else if (action === "code")
+            openOcrUrl(buildAiUrl("Explain this code and show errors if any:\n\n" + sanitized), ocrAiOpen)
+        else if (action === "dictionary")
+            openOcrUrl(buildSearchUrl("define " + sanitized), ocrSearchOpen)
+        else if (action === "ai")
+            openOcrUrl(buildAiUrl(sanitized), ocrAiOpen)
+        else
+            openOcrUrl(buildSearchUrl(sanitized), ocrSearchOpen)
+    }
+
+    function translateOcrText(text) {
+        const clean = sanitizeOcrText(text)
+        if (clean.length === 0) return
+        const lang = encodeURIComponent(String(ocrTranslateLang || "en").trim() || "en")
+        const query = encodeURIComponent(clean)
+        openOcrUrl("https://translate.google.com/?sl=auto&tl=" + lang + "&text=" + query + "&op=translate",
+                   ocrTranslateOpen)
     }
 
     function _q()   { return String.fromCharCode(34) }   // "  (без \ в QML-джерелі)
@@ -127,6 +278,13 @@ Item {
             property bool ready: false
             property var lasso: []                 // точки обводки (Circle to Search)
             property real hueShift: 0
+            property string ocrPhase: ""            // "" | loading | words
+            property bool ocrDirect: false
+            property bool ocrSingleMode: false
+            property bool ocrRawMode: false
+            property int ocrToken: 0
+            readonly property string activeOcrMode: ocrDirect ? "direct" : ocrSingleMode ? "single" : ocrRawMode ? "raw" : ""
+            readonly property bool ocrActive: ocrPhase !== ""
             readonly property string shotPath: "/tmp/edots-screenshot-" + (screen ? screen.name : "x") + ".png"
             readonly property real sx: Math.min(x1, x2)
             readonly property real sy: Math.min(y1, y2)
@@ -138,6 +296,12 @@ Item {
                 ? shotImage.sourceSize.width / canvas.width
                 : 1
 
+            OcrSelect {
+                id: selectMode
+                stripNewlines: root.ocrSingleLine || win.ocrSingleMode
+                rawMode: root.ocrRaw || win.ocrRawMode
+            }
+
             function selectionRect() {
                 if (root.mode === "screen")
                     return { x: 0, y: 0,
@@ -148,9 +312,100 @@ Item {
                 return { x: sx * k, y: sy * k, w: sw * k, h: sh * k }
             }
 
+            function resetOcrState() {
+                ocrToken++
+                ocrPhase = ""
+                ocrDirect = false
+                ocrSingleMode = false
+                ocrRawMode = false
+                selectMode.reset()
+                selectMode.regionX = 0
+                selectMode.regionY = 0
+                selectMode.regionW = 0
+                selectMode.regionH = 0
+                selectMode.monitorScale = 1
+                if (ocrTsvProc.running) ocrTsvProc.running = false
+            }
+
+            function setOcrMode(mode) {
+                if (mode === "direct") ocrDirect = !ocrDirect
+                else if (mode === "single") ocrSingleMode = !ocrSingleMode
+                else if (mode === "raw") ocrRawMode = !ocrRawMode
+                if (mode === "direct" && ocrDirect) { ocrSingleMode = false; ocrRawMode = false }
+                if (mode === "single" && ocrSingleMode) { ocrDirect = false; ocrRawMode = false }
+                if (mode === "raw" && ocrRawMode) { ocrDirect = false; ocrSingleMode = false }
+            }
+
+            function startOcrRect(r) {
+                if (!r || r.w < 2 || r.h < 2) return
+                const ps = shotScale > 0 ? shotScale : 1
+                selectMode.reset()
+                selectMode.regionX = r.x / ps
+                selectMode.regionY = r.y / ps
+                selectMode.regionW = r.w / ps
+                selectMode.regionH = r.h / ps
+                selectMode.loading = true
+                ocrPhase = "loading"
+                const area = r.w * r.h
+                const isSmall = area < 40000
+                const isTiny = r.h < 30
+                let factor = 1.0
+                if (isTiny) factor = 4.0
+                else if (isSmall) factor = 2.0
+                selectMode.monitorScale = ps * factor
+                ocrToken++
+                ocrTsvProc._token = ocrToken
+                ocrTsvProc._collected = ""
+                ocrTsvProc.command = ["sh", "-c",
+                    root.ocrTsvCommand(shotPath, Math.round(r.x), Math.round(r.y),
+                                       Math.round(r.w), Math.round(r.h), root.ocrLang)]
+                ocrTsvProc.running = true
+            }
+
             function doOcr() {
+                if (ocrPhase !== "") return
                 const r = selectionRect()
-                if (r) root.runOcr(shotPath, r.x, r.y, r.w, r.h)
+                if (!r) return
+                const x = Math.round(r.x)
+                const y = Math.round(r.y)
+                const w = Math.round(r.w)
+                const h = Math.round(r.h)
+                if (w < 2 || h < 2) return
+                // Persistent settings (ocrSingleLine / ocrRaw) only change how
+                // selected words are formatted; the QuickSnip-style keys
+                // S/R/D switch to direct one-shot OCR for this overlay session.
+                if (ocrDirect || ocrSingleMode || ocrRawMode) {
+                    root.runOcr(shotPath, x, y, w, h,
+                                root.ocrSingleLine || ocrSingleMode,
+                                root.ocrRaw || ocrRawMode,
+                                root.ocrLang, root.ocrNotify)
+                } else {
+                    startOcrRect({ x: x, y: y, w: w, h: h })
+                }
+            }
+
+            function copySelectedOcr() {
+                const text = selectMode.getSelectedText()
+                if (text.length > 0) root.copyOcrText(text)
+            }
+
+            function smartSelectedOcr() {
+                const text = selectMode.getSelectedText()
+                if (text.length > 0) root.runOcrSmartAction(text)
+            }
+
+            function translateSelectedOcr() {
+                const text = selectMode.getSelectedText()
+                if (text.length > 0) root.translateOcrText(text)
+            }
+
+            function lensSelectedOcr() {
+                const ps = shotScale > 0 ? shotScale : 1
+                const x = Math.round(selectMode.regionX * ps)
+                const y = Math.round(selectMode.regionY * ps)
+                const w = Math.round(selectMode.regionW * ps)
+                const h = Math.round(selectMode.regionH * ps)
+                root.runLens(shotPath, x, y, w, h)
             }
 
             function doLens() {
@@ -186,6 +441,7 @@ Item {
                 win.x1 = win.x2 = win.y1 = win.y2 = 0
                 win.dragging = false
                 win.lasso = []
+                win.resetOcrState()
                 grabProc.running = true
             }
 
@@ -195,11 +451,45 @@ Item {
                 onExited: win.ready = true
             }
 
+            Process {
+                id: ocrTsvProc
+                property string _collected: ""
+                property int _token: 0
+                running: false
+
+                stdout: StdioCollector {
+                    onStreamFinished: ocrTsvProc._collected = text || ""
+                }
+                stderr: StdioCollector {
+                    onStreamFinished: {
+                        if (text && text.trim().length > 0)
+                            console.log("[edots-ocr] " + text.trim())
+                    }
+                }
+                onExited: (code) => {
+                    if (_token !== win.ocrToken) {
+                        _collected = ""
+                        return
+                    }
+                    if (code === 0 && _collected.length > 0)
+                        selectMode.words = selectMode.parseTSV(_collected)
+                    else
+                        selectMode.words = []
+                    selectMode.loading = false
+                    win.ocrPhase = "words"
+                    _collected = ""
+                }
+            }
+
             Connections {
                 target: root
                 function onActiveChanged() {
                     if (root.active) win.resetAndGrab()
-                    else win.ready = false
+                    else {
+                        win.resetOcrState()
+                        win.ready = false
+                        win.hasSel = false
+                    }
                 }
             }
 
@@ -208,13 +498,33 @@ Item {
                 anchors.fill: parent
                 focus: true
                 Keys.onEscapePressed: root.dismiss()
-                Keys.onReturnPressed: win.doCapture()
-                Keys.onEnterPressed: win.doCapture()
+                Keys.onReturnPressed: {
+                    if (win.ocrPhase === "words") win.copySelectedOcr()
+                    else if (win.ocrPhase === "") win.doCapture()
+                }
+                Keys.onEnterPressed: {
+                    if (win.ocrPhase === "words") win.copySelectedOcr()
+                    else if (win.ocrPhase === "") win.doCapture()
+                }
                 Keys.onPressed: e => {
-                    if (e.key === Qt.Key_R) { win.doRecord(); e.accepted = true }
-                    else if (e.key === Qt.Key_O) { win.doOcr(); e.accepted = true }
-                    else if (e.key === Qt.Key_L) { win.doLens(); e.accepted = true }
-                    else if (e.key === Qt.Key_C) { root.mode = "circle"; win.hasSel = false; win.lasso = []; e.accepted = true }
+                    if (e.isAutoRepeat) return
+                    if (win.ocrPhase !== "") return
+                    if (e.key === Qt.Key_R) {
+                        if (e.modifiers & Qt.ShiftModifier) win.doRecord()
+                        else win.setOcrMode("raw")
+                        e.accepted = true
+                    } else if (e.key === Qt.Key_D) {
+                        win.setOcrMode("direct"); e.accepted = true
+                    } else if (e.key === Qt.Key_S) {
+                        win.setOcrMode("single"); e.accepted = true
+                    } else if (e.key === Qt.Key_O) {
+                        win.doOcr(); e.accepted = true
+                    } else if (e.key === Qt.Key_L) {
+                        if (win.ocrPhase === "words") win.lensSelectedOcr(); else win.doLens()
+                        e.accepted = true
+                    } else if (e.key === Qt.Key_C) {
+                        root.mode = "circle"; win.hasSel = false; win.lasso = []; e.accepted = true
+                    }
                 }
 
                 onVisibleChanged: if (visible) canvas.forceActiveFocus()
@@ -241,7 +551,7 @@ Item {
                             width: canvas.width; height: canvas.height - (win.sy + win.sh) }
 
                 Rectangle {
-                    visible: root.mode === "screen"
+                    visible: root.mode === "screen" && !win.ocrActive
                     anchors.fill: parent
                     anchors.margins: 6
                     radius: M3.nothing ? 22 : 28
@@ -253,7 +563,7 @@ Item {
                 MouseArea {
                     id: area
                     anchors.fill: parent
-                    enabled: root.mode === "region"
+                    enabled: root.mode === "region" && !win.ocrActive
                     cursorShape: Qt.CrossCursor
                     property string op: ""
                     property real lx: 0
@@ -307,7 +617,7 @@ Item {
                 MouseArea {
                     id: lassoArea
                     anchors.fill: parent
-                    enabled: root.mode === "circle"
+                    enabled: root.mode === "circle" && !win.ocrActive
                     visible: enabled
                     cursorShape: Qt.CrossCursor
                     onPressed: mouse => {
@@ -349,7 +659,7 @@ Item {
                 Canvas {
                     id: lassoCanvas
                     anchors.fill: parent
-                    visible: root.mode === "circle"
+                    visible: root.mode === "circle" && !win.ocrActive
                     // палітра Google: синій → червоний → жовтий → зелений
                     readonly property var pal: [[66, 133, 244], [234, 67, 53], [251, 188, 5], [52, 168, 83]]
                     function col(t, a) {
@@ -379,7 +689,7 @@ Item {
                 }
 
                 Rectangle {
-                    visible: win.showSel && root.mode === "region"
+                    visible: win.showSel && root.mode === "region" && !win.ocrActive
                     x: win.sx; y: win.sy; width: win.sw; height: win.sh
                     color: "transparent"
                     border.color: M3.nothing ? M3.fgSurface : M3.primary
@@ -388,7 +698,7 @@ Item {
                 }
 
                 Rectangle {
-                    visible: win.showSel && root.mode === "region" && win.sw > 24
+                    visible: win.showSel && root.mode === "region" && win.sw > 24 && !win.ocrActive
                     height: 28
                     width: sizeText.implicitWidth + 24
                     radius: height / 2
@@ -414,7 +724,7 @@ Item {
                         required property int index
                         readonly property bool isRight: index % 2 === 1
                         readonly property bool isBottom: index > 1
-                        visible: win.showSel && root.mode === "region" && !win.dragging
+                        visible: win.showSel && root.mode === "region" && !win.dragging && !win.ocrActive
                         width: 16; height: 16; radius: 8
                         color: M3.nothing ? M3.red : M3.primary
                         border.color: M3.nothing ? M3.fgSurface : M3.fgPrimary
@@ -440,7 +750,7 @@ Item {
                 }
 
                 Rectangle {
-                    visible: root.mode === "screen" || !win.hasSel || root.mode === "circle"
+                    visible: (root.mode === "screen" || !win.hasSel || root.mode === "circle") && !win.ocrActive
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: 48
                     height: 44
@@ -456,16 +766,61 @@ Item {
                         font.pixelSize: M3.nothing ? 11 : 14
                         font.family: M3.nothing ? M3.monoFont : Qt.application.font.family
                         font.letterSpacing: M3.nothing ? 1.5 : 0
-                        text: root.mode === "circle"
+                        text: root.intent === "ocr"
+                              ? "Select region to recognise text  ·  D/S/R OCR mode  ·  Esc cancel"
+                              : root.mode === "circle"
                               ? "Circle to Search  ·  draw around anything  ·  C circle  ·  O OCR  ·  Esc cancel"
                               : root.mode === "screen"
-                              ? "Entire screen  ·  Enter capture  ·  O OCR  ·  L lens  ·  R record  ·  Esc cancel"
-                              : "Drag to select  ·  Enter capture  ·  O OCR  ·  L lens  ·  R record  ·  Esc cancel"
+                              ? "Entire screen  ·  Enter capture  ·  O OCR  ·  L lens  ·  Shift+R record  ·  Esc cancel"
+                              : "Drag to select  ·  Enter capture  ·  O OCR  ·  L lens  ·  D/S/R OCR mode  ·  Shift+R record  ·  Esc cancel"
+                    }
+                }
+
+                HoverHandler {
+                    id: canvasHover
+                    target: null
+                }
+
+                Column {
+                    visible: win.activeOcrMode !== "" && win.ocrPhase === ""
+                    z: 60
+                    spacing: 4
+                    x: Math.min(canvas.width - width - 8, canvasHover.point.position.x + 15)
+                    y: Math.min(canvas.height - height - 8, canvasHover.point.position.y + 15)
+
+                    Repeater {
+                        model: [
+                            { show: win.ocrDirect, key: "direct" },
+                            { show: win.ocrSingleMode, key: "single" },
+                            { show: win.ocrRawMode, key: "raw" }
+                        ]
+
+                        Rectangle {
+                            required property var modelData
+                            visible: modelData.show
+                            width: modeLabel.implicitWidth + 16
+                            height: 24
+                            radius: M3.nothing ? 12 : 8
+                            color: M3.nothing ? M3.surfaceContainerHigh : M3.secondaryContainer
+                            border.width: M3.nothing ? 1 : 0
+                            border.color: M3.outlineVariant
+
+                            Text {
+                                id: modeLabel
+                                anchors.centerIn: parent
+                                text: Lang.t("ui.ocr.mode." + modelData.key)
+                                color: M3.nothing ? M3.fgSurface : M3.fgSecondaryContainer
+                                font.pixelSize: M3.nothing ? 11 : 12
+                                font.family: M3.nothing ? M3.monoFont : Qt.application.font.family
+                                font.letterSpacing: M3.nothing ? 1.5 : 0
+                            }
+                        }
                     }
                 }
 
                 Rectangle {
                     id: bar
+                    visible: !win.ocrActive && root.intent !== "ocr"
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.bottom: parent.bottom
                     anchors.bottomMargin: 40
@@ -518,11 +873,6 @@ Item {
                             onClicked: root.toFile = !root.toFile
                         }
                         MButton {
-                            label: "OCR"; icon: "document_scanner"
-                            enabled: root.mode === "screen" || win.hasSel
-                            onClicked: win.doOcr()
-                        }
-                        MButton {
                             label: "Lens"; icon: "image_search"
                             enabled: root.mode === "screen" || win.hasSel
                             onClicked: win.doLens()
@@ -559,6 +909,41 @@ Item {
                             onClicked: win.doRecord()
                         }
                     }
+                }
+
+                WordOverlay {
+                    id: wordOverlay
+                    visible: win.ocrActive
+                    words: selectMode.words
+                    selectedIndices: selectMode.selectedIndices
+                    startIndex: selectMode.startIndex
+                    endIndex: selectMode.endIndex
+                    isMultiSelect: selectMode.isMultiSelect
+                    regionX: selectMode.regionX
+                    regionY: selectMode.regionY
+                    regionW: selectMode.regionW
+                    regionH: selectMode.regionH
+                    monitorScale: selectMode.monitorScale
+                    loading: selectMode.loading
+
+                    onWordTapped: (index) => selectMode.selectWord(index)
+                    onWordToggled: (index) => selectMode.toggleWord(index)
+                    onWordRangeExtended: (index) => selectMode.extendToWord(index)
+                    onCtrlReleased: selectMode.convertToRange()
+                    onHandleStartDragged: (index) => selectMode.setStartIndex(index)
+                    onHandleEndDragged: (index) => selectMode.setEndIndex(index)
+                    onSelectAllRequested: selectMode.selectAll()
+                    onWordDoubleTapped: (index) => {
+                        if (selectMode.selectedIndices.indexOf(index) === -1)
+                            selectMode.selectWord(index)
+                        win.smartSelectedOcr()
+                    }
+                    onCopyRequested: win.copySelectedOcr()
+                    onSmartRequested: win.smartSelectedOcr()
+                    onTranslateRequested: win.translateSelectedOcr()
+                    onLensRequested: win.lensSelectedOcr()
+                    onCancelRequested: root.dismiss()
+                    onModeToggleRequested: (mode) => win.setOcrMode(mode)
                 }
             }
         }

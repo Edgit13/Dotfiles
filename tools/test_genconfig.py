@@ -250,7 +250,7 @@ class DisplayAndLocaleTests(unittest.TestCase):
         self.assertFalse(configs["clock.json"]["hour12"])
         self.assertTrue(configs["lockscreen.json"]["clock24h"])
         self.assertEqual(configs["clock.json"]["dateFormat"], "d MMMM")
-        self.assertEqual(configs["capture.json"]["ocrLang"], "ukr")
+        self.assertEqual(configs["capture.json"]["ocrLang"], "auto")
 
     def test_us_locale(self):
         configs, _ = build(loc=LOCALE_EN)
