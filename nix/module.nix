@@ -4,10 +4,60 @@
 let
   rice = import ./rice.nix { inherit pkgs; };
   cfg = config.edots;
+  optionalPackage = name:
+    lib.optional (lib.hasAttr name pkgs) pkgs.${name};
+  appPackages =
+    (lib.optionals (cfg.apps.fileManager == "nautilus") (optionalPackage "nautilus"))
+    ++ (lib.optionals (cfg.apps.fileManager == "dolphin") (optionalPackage "dolphin"))
+    ++ (lib.optionals (cfg.apps.fileManager == "yazi") (optionalPackage "yazi"))
+    ++ (lib.optionals (cfg.apps.browser == "firefox") (optionalPackage "firefox"))
+    ++ (lib.optionals (cfg.apps.browser == "chromium") (optionalPackage "chromium"))
+    ++ (lib.optionals (cfg.apps.browser == "zen") (optionalPackage "zen-browser"))
+    ++ (lib.optionals (cfg.apps.browser == "brave") (optionalPackage "brave"))
+    ++ (lib.optionals (cfg.apps.terminal == "ghostty") (optionalPackage "ghostty"))
+    ++ (lib.optionals (cfg.apps.terminal == "alacritty") (optionalPackage "alacritty"))
+    ++ (lib.optionals (cfg.apps.editor == "vscode") (optionalPackage "vscode"))
+    ++ (lib.optionals (cfg.apps.editor == "zed") (optionalPackage "zed-editor"))
+    ++ (lib.optionals (cfg.apps.editor == "cursor") (optionalPackage "cursor"))
+    ++ (lib.optionals (cfg.apps.media == "vlc") (optionalPackage "vlc"))
+    ++ (lib.optionals (cfg.apps.media == "mpv") (optionalPackage "mpv"))
+    ++ lib.optionals cfg.components.extraTerminals
+      (optionalPackage "ghostty" ++ optionalPackage "alacritty")
+    ++ lib.optionals cfg.components.shellExtras
+      (optionalPackage "starship" ++ optionalPackage "tree")
+    ++ lib.optionals cfg.components.ai (optionalPackage "ollama");
 in
 {
   options.edots = {
     enable = lib.mkEnableOption "Edots rice (MangoWM + Quickshell)";
+    apps = {
+      fileManager = lib.mkOption {
+        type = lib.types.enum [ "nautilus" "dolphin" "yazi" "edots-files" "none" ];
+        default = "nautilus";
+      };
+      browser = lib.mkOption {
+        type = lib.types.enum [ "firefox" "chromium" "zen" "brave" "none" ];
+        default = "firefox";
+      };
+      terminal = lib.mkOption {
+        type = lib.types.enum [ "kitty" "ghostty" "alacritty" "none" ];
+        default = "kitty";
+      };
+      editor = lib.mkOption {
+        type = lib.types.enum [ "neovim" "vscode" "zed" "cursor" "none" ];
+        default = "neovim";
+      };
+      media = lib.mkOption {
+        type = lib.types.enum [ "vlc" "mpv" "none" ];
+        default = "vlc";
+      };
+    };
+    components = {
+      extraTerminals = lib.mkOption { type = lib.types.bool; default = true; };
+      shellExtras = lib.mkOption { type = lib.types.bool; default = true; };
+      ai = lib.mkOption { type = lib.types.bool; default = false; };
+      gaming = lib.mkOption { type = lib.types.bool; default = true; };
+    };
     bluetooth.enable = lib.mkOption {
       type = lib.types.bool; default = true;
       description = "Bluetooth (hardware.bluetooth).";
@@ -38,7 +88,7 @@ in
       nixpkgs.config.allowUnfree = lib.mkDefault true;
 
       environment.systemPackages =
-        rice.mango ++ rice.shell ++ rice.capture ++ rice.barDeps ++ rice.cli ++ rice.terms;
+        rice.mango ++ rice.shell ++ rice.capture ++ rice.barDeps ++ rice.cli ++ rice.terms ++ appPackages;
 
       fonts.packages = rice.fonts;
 

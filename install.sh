@@ -1556,6 +1556,20 @@ Add Edots the duxlabs way (remote input + modules):
   inputs.edots.nixosModules.edots
   ({ lib, ... }: {
     edots.enable = true;
+    edots.apps = {
+      fileManager = "${PICK_FM:-nautilus}";
+      browser = "${PICK_BROWSER:-firefox}";
+      terminal = "${PICK_TERM:-kitty}";
+      editor = "${PICK_IDE:-neovim}";
+      media = "${PICK_MEDIA:-vlc}";
+    };
+    edots.components.extraTerminals = $nix_extra_terminals;
+    edots.components.shellExtras = $nix_shell_extras;
+    edots.components.ai = $nix_ai;
+    edots.components.gaming = $nix_gaming;
+    edots.bluetooth.enable = $nix_bluetooth;
+    edots.steam.enable = $nix_gaming;
+    edots.flatpak.enable = $nix_flatpak;
     programs.mango.enable = true;
     services.displayManager.defaultSession = lib.mkDefault "mango";
     nixpkgs.config.allowUnfree = lib.mkDefault true;
@@ -1564,6 +1578,14 @@ Add Edots the duxlabs way (remote input + modules):
     home-manager.users."$USER_NAME" = { osConfig, lib, ... }: {
       imports = [ inputs.edots.homeManagerModules.edots ];
       edots.home.enable = true;
+      edots.home.barStyle = "$PICK_BAR_STYLE";
+      edots.home.applications = {
+        fileManager = "$PICK_FM";
+        browser = "$PICK_BROWSER";
+        terminal = "$PICK_TERM";
+        editor = "$PICK_IDE";
+        media = "$PICK_MEDIA";
+      };
       home.stateVersion = lib.mkDefault osConfig.system.stateVersion;
     };
   })
@@ -1581,6 +1603,8 @@ EOF
 nix_write_flake() {
   local etc_dir="$1" mode="${2:-existing}"
   local arch cfg hw_import="" boot_block="" user_block="" pass_esc tmp dest
+  local nix_extra_terminals="false" nix_shell_extras="false"
+  local nix_ai="false" nix_gaming="true" nix_flatpak="true" nix_bluetooth="true"
   arch="$(nix_arch)"
   cfg="$etc_dir/configuration.nix"
   dest="$etc_dir/flake.nix"
@@ -1594,6 +1618,13 @@ nix_write_flake() {
 
   pass_esc="${USER_PASS//\\/\\\\}"
   pass_esc="${pass_esc//\"/\\\"}"
+
+  group_on terminals && nix_extra_terminals="true"
+  group_on shell && nix_shell_extras="true"
+  group_on ai && nix_ai="true"
+  group_on gaming && nix_gaming="true" || nix_gaming="false"
+  group_on flatpak && nix_flatpak="true" || nix_flatpak="false"
+  group_on bluetooth && nix_bluetooth="true" || nix_bluetooth="false"
 
   if [ "$mode" = "fresh" ]; then
     boot_block="          boot.loader.systemd-boot.enable = lib.mkDefault true;
@@ -1651,6 +1682,20 @@ ${hw_import}        ./configuration.nix
         edots.nixosModules.edots
         ({ config, lib, pkgs, ... }: {
           edots.enable = true;
+          edots.apps = {
+            fileManager = "$PICK_FM";
+            browser = "$PICK_BROWSER";
+            terminal = "$PICK_TERM";
+            editor = "$PICK_IDE";
+            media = "$PICK_MEDIA";
+          };
+          edots.components.extraTerminals = $nix_extra_terminals;
+          edots.components.shellExtras = $nix_shell_extras;
+          edots.components.ai = $nix_ai;
+          edots.components.gaming = $nix_gaming;
+          edots.bluetooth.enable = $nix_bluetooth;
+          edots.steam.enable = $nix_gaming;
+          edots.flatpak.enable = $nix_flatpak;
           programs.mango.enable = true;
           services.displayManager.defaultSession = lib.mkDefault "mango";
 
@@ -1667,6 +1712,14 @@ $boot_block$user_block
           home-manager.users."$USER_NAME" = { osConfig, lib, ... }: {
             imports = [ edots.homeManagerModules.edots ];
             edots.home.enable = true;
+            edots.home.barStyle = "${PICK_BAR_STYLE:-full}";
+            edots.home.applications = {
+              fileManager = "${PICK_FM:-nautilus}";
+              browser = "${PICK_BROWSER:-firefox}";
+              terminal = "${PICK_TERM:-kitty}";
+              editor = "${PICK_IDE:-neovim}";
+              media = "${PICK_MEDIA:-vlc}";
+            };
             home.stateVersion = lib.mkDefault osConfig.system.stateVersion;
           };
         })
@@ -1977,6 +2030,11 @@ install_nixos() {
         USER_NAME="${u:-user}"
       fi
     fi
+  fi
+
+  if [ "$AUTO" = 0 ] && [ "$UI_TTY" = 1 ]; then
+    init_groups
+    pick_groups
   fi
 
   if [ "$installed" = 1 ]; then

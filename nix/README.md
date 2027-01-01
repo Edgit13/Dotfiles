@@ -96,4 +96,14 @@ nix eval .#nixosModules.edots --apply 'x: x ? config'   # швидкий sanity
 користувача додано в групу `libvirtd`) · `edots.vmGuest` (`none|virtualbox|vmware` — guest additions,
 якщо NixOS ВСЕРЕДИНІ ВМ) · `edots.steam.enable` · `edots.printing.enable` · `edots.flatpak.enable`.
 
+`edots.apps` повторює вибір normal-інсталлера:
+`fileManager` (`nautilus|dolphin|yazi|edots-files|none`) ·
+`browser` (`firefox|chromium|zen|brave|none`) ·
+`terminal` (`kitty|ghostty|alacritty|none`) ·
+`editor` (`neovim|vscode|zed|cursor|none`) ·
+`media` (`vlc|mpv|none`).
+
+Пакети, яких немає у поточному nixpkgs, пропускаються, а для бару та default-apps
+використовується Home Manager через `edots.home.barStyle` і `edots.home.applications`.
+
 Пароль першого входу після nixos-install: `edots` → одразу зміни: `passwd`.
