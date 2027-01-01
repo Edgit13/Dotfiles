@@ -22,7 +22,7 @@
 # caps build jobs on low-RAM machines.
 #
 # Flags:
-#   --auto|--quickstart no questions (defaults everywhere)
+#   --auto|--quickstart no questions (NixOS disk erase still needs explicit consent)
 #   --yes               alias of --auto
 #   --minimal           skip optional apps (vlc, nautilus, dolphin, firefox, flatpak, ...)
 #   --no-deps           skip packages, only deploy configs (sync.sh) and finishing steps
@@ -55,7 +55,8 @@ PICK_FM=""; PICK_BROWSER=""; PICK_TERM=""; PICK_IDE=""; PICK_MEDIA=""; PICK_BAR_
 DISK_ARG=""
 WITH_LIST=""; WITHOUT_LIST=""
 USER_NAME="${USER:-user}"
-USER_PASS="edots"
+USER_PASS=""
+ERASE_DISK=0
 for a in "$@"; do
   case "$a" in
     --auto|--quickstart|--yes|-y) AUTO=1 ;;
@@ -80,15 +81,17 @@ for a in "$@"; do
     --with=*)     WITH_LIST="${WITH_LIST:+$WITH_LIST,}${a#--with=}" ;;
     --without=*)  WITHOUT_LIST="${WITHOUT_LIST:+$WITHOUT_LIST,}${a#--without=}" ;;
     --disk=*)     DISK_ARG="${a#--disk=}" ;;
+    --erase-disk) ERASE_DISK=1 ;;
     --user=*)     USER_NAME="${a#--user=}" ;;
     --password=*) USER_PASS="${a#--password=}" ;;
     -h|--help)
       cat <<EOF
 Usage: $0 [--auto|--quickstart] [--fix|--update|--reinstall] [--minimal] [--no-deps]
           [--dry-run] [--restore] [--hardware [--json]] [--nvidia=open|proprietary|none]
-          [--no-tweaks] [--disk=nvme0n1] [--user=name] [--password=pass]
+          [--no-tweaks] [--disk=/dev/nvme0n1] [--erase-disk] [--user=name]
+          [--password=pass]
 
-  --auto           skip every prompt (alias: --quickstart, --yes)
+  --auto           skip prompts; disk install still needs --disk and --erase-disk
   --fix, --resume  repair/resume: install missing/failed items and re-sync configs
   --update         pull latest Dotfiles, update system + AUR packages, re-sync configs
   --reinstall      run full fresh installation even if already installed
@@ -108,13 +111,15 @@ Usage: $0 [--auto|--quickstart] [--fix|--update|--reinstall] [--minimal] [--no-d
   --no-tweaks      skip zram, sysctl, I/O scheduler, fstrim, power-profiles-daemon, bluetooth
   --with=a,b       enable optional groups: files browsers media terminals shell gaming
                    flatpak bluetooth ocr ai   (--without=a,b disables them)
-  --disk=<dev>     target disk for the NixOS auto-installer
+  --disk=<dev>     target disk for NixOS guided install (for example /dev/nvme0n1)
+  --erase-disk     allow --auto to erase the explicitly selected disk
   --user=<name>    initial user name (NixOS)
-  --password=<p>   initial password (NixOS)
+  --password=<p>   initial password (prefer hidden prompt or EDOTS_PASSWORD)
 
 Env fallbacks:
-  EDOTS_AUTO=1 EDOTS_MODE=install|fix|update EDOTS_DISK=sda EDOTS_USER=user $0
-  EDOTS_NVIDIA=open|proprietary|none  EDOTS_NO_TWEAKS=1
+  EDOTS_AUTO=1 EDOTS_MODE=install|fix|update EDOTS_DISK=/dev/sda EDOTS_USER=user $0
+  EDOTS_ERASE_DISK=1 EDOTS_PASSWORD=... EDOTS_NVIDIA=open|proprietary|none
+  EDOTS_NO_TWEAKS=1
 EOF
       exit 0 ;;
   esac
@@ -122,6 +127,7 @@ done
 [ "${EDOTS_AUTO:-0}" = "1" ]      && AUTO=1
 [ -n "${EDOTS_MODE:-}" ]          && RUN_MODE="$EDOTS_MODE"
 [ -n "${EDOTS_DISK:-}" ]          && DISK_ARG="$EDOTS_DISK"
+[ "${EDOTS_ERASE_DISK:-0}" = "1" ] && ERASE_DISK=1
 [ -n "${EDOTS_USER:-}" ]          && USER_NAME="$EDOTS_USER"
 [ -n "${EDOTS_PASSWORD:-}" ]      && USER_PASS="$EDOTS_PASSWORD"
 [ -n "${EDOTS_NVIDIA:-}" ]        && NVIDIA_MODE="$EDOTS_NVIDIA"
@@ -1194,28 +1200,42 @@ pick_one() {
 pick_apps_and_style() {
   if [ -z "$PICK_FM" ]; then
     if [ "$AUTO" = 0 ] && [ "$UI_TTY" = 1 ]; then
-      pick_one "File manager" PICK_FM 5 \
-        "nautilus" "edots-files" "dolphin" "yazi" "none" \
-        "Nautilus" "Edots Files" "Dolphin" "Yazi" "Skip" \
-        "GNOME Files (default)" \
-        "Built-in Edots Rust/GTK4 file manager" \
-        "KDE Files (feature-rich Qt)" \
-        "Blazing fast terminal file manager" \
-        "Keep system default / skip"
+      if [ "$OS" = nixos ]; then
+        pick_one "File manager" PICK_FM 4 \
+          "nautilus" "dolphin" "yazi" "none" \
+          "Nautilus" "Dolphin" "Yazi" "Skip" \
+          "GNOME Files" "KDE Files" "Terminal file manager" "Keep system default / skip"
+      else
+        pick_one "File manager" PICK_FM 5 \
+          "nautilus" "edots-files" "dolphin" "yazi" "none" \
+          "Nautilus" "Edots Files" "Dolphin" "Yazi" "Skip" \
+          "GNOME Files (default)" \
+          "Built-in Edots Rust/GTK4 file manager" \
+          "KDE Files (feature-rich Qt)" \
+          "Blazing fast terminal file manager" \
+          "Keep system default / skip"
+      fi
     else
       PICK_FM="nautilus"
     fi
   fi
   if [ -z "$PICK_BROWSER" ]; then
     if [ "$AUTO" = 0 ] && [ "$UI_TTY" = 1 ]; then
-      pick_one "Browser" PICK_BROWSER 5 \
-        "firefox" "zen" "chromium" "brave" "none" \
-        "Firefox" "Zen Browser" "Chromium" "Brave" "Skip" \
-        "Mozilla Firefox (official repos, fast)" \
-        "Privacy-focused Firefox fork (AUR)" \
-        "Open-source Chromium (official repos)" \
-        "Brave Browser (AUR)" \
-        "Keep system default / skip"
+      if [ "$OS" = nixos ]; then
+        pick_one "Browser" PICK_BROWSER 4 \
+          "firefox" "chromium" "brave" "none" \
+          "Firefox" "Chromium" "Brave" "Skip" \
+          "Mozilla Firefox" "Open-source Chromium" "Brave Browser" "Keep system default / skip"
+      else
+        pick_one "Browser" PICK_BROWSER 5 \
+          "firefox" "zen" "chromium" "brave" "none" \
+          "Firefox" "Zen Browser" "Chromium" "Brave" "Skip" \
+          "Mozilla Firefox (official repos, fast)" \
+          "Privacy-focused Firefox fork (AUR)" \
+          "Open-source Chromium (official repos)" \
+          "Brave Browser (AUR)" \
+          "Keep system default / skip"
+      fi
     else
       PICK_BROWSER="firefox"
     fi
@@ -1235,14 +1255,21 @@ pick_apps_and_style() {
   fi
   if [ -z "$PICK_IDE" ]; then
     if [ "$AUTO" = 0 ] && [ "$UI_TTY" = 1 ]; then
-      pick_one "IDE / Editor" PICK_IDE 5 \
-        "neovim" "vscode" "zed" "cursor" "none" \
-        "Neovim" "VS Code" "Zed" "Cursor" "Skip" \
-        "Terminal IDE with pre-configured Edots nvim/" \
-        "Visual Studio Code (AUR)" \
-        "High-performance Rust GPU editor" \
-        "AI-first code editor (AUR)" \
-        "Keep system default / skip"
+      if [ "$OS" = nixos ]; then
+        pick_one "IDE / Editor" PICK_IDE 4 \
+          "neovim" "vscode" "zed" "none" \
+          "Neovim" "VS Code" "Zed" "Skip" \
+          "Terminal IDE with Edots config" "Visual Studio Code" "Zed editor" "Keep system default / skip"
+      else
+        pick_one "IDE / Editor" PICK_IDE 5 \
+          "neovim" "vscode" "zed" "cursor" "none" \
+          "Neovim" "VS Code" "Zed" "Cursor" "Skip" \
+          "Terminal IDE with pre-configured Edots nvim/" \
+          "Visual Studio Code" \
+          "High-performance Rust GPU editor" \
+          "AI-first code editor" \
+          "Keep system default / skip"
+      fi
     else
       PICK_IDE="neovim"
     fi
@@ -1509,8 +1536,13 @@ git_run() { git "$@"; }
 # Style inspired by duxlabs DMS NixOS docs: inputs → modules → enable → rebuild.
 EDOTS_FLAKE_URL="${EDOTS_FLAKE_URL:-github:Edgit13/Dotfiles?dir=nix}"
 EDOTS_FLAKE_HOST="${EDOTS_FLAKE_HOST:-edots}"
+NIX_CONFIG_BACKUP=""
+NIX_FLAKE_BACKUP=""
+NIX_FLAKE_CREATED=0
+NIX_PASSWORD_HASH=""
 
 nix_root() {
+  if [ "${EDOTS_NIX_TEST_MODE:-0}" = "1" ]; then "$@"; return $?; fi
   if [ "$EUID" -eq 0 ]; then "$@"; else sudo "$@"; fi
 }
 
@@ -1538,41 +1570,114 @@ EOF
 nix_validate_choices() {
   local invalid=0
   case "${PICK_FM:-nautilus}" in
-    nautilus|dolphin|yazi|edots-files|none) ;; *) c_err "Invalid file manager: $PICK_FM"; invalid=1 ;; esac
+    nautilus|dolphin|yazi|none) ;; *) c_err "Unsupported NixOS file manager: $PICK_FM"; invalid=1 ;; esac
   case "${PICK_BROWSER:-firefox}" in
-    firefox|chromium|zen|brave|none) ;; *) c_err "Invalid browser: $PICK_BROWSER"; invalid=1 ;; esac
+    firefox|chromium|brave|none) ;; *) c_err "Unsupported NixOS browser: $PICK_BROWSER (choose firefox, chromium, brave, or none)"; invalid=1 ;; esac
   case "${PICK_TERM:-kitty}" in
     kitty|ghostty|alacritty|none) ;; *) c_err "Invalid terminal: $PICK_TERM"; invalid=1 ;; esac
   case "${PICK_IDE:-neovim}" in
-    neovim|vscode|zed|cursor|none) ;; *) c_err "Invalid editor: $PICK_IDE"; invalid=1 ;; esac
+    neovim|vscode|zed|none) ;; *) c_err "Unsupported NixOS editor: $PICK_IDE (choose neovim, vscode, zed, or none)"; invalid=1 ;; esac
   case "${PICK_MEDIA:-vlc}" in
     vlc|mpv|none) ;; *) c_err "Invalid media player: $PICK_MEDIA"; invalid=1 ;; esac
   case "${PICK_BAR_STYLE:-full}" in
     full|pill|islands|nothing|punktum) ;; *) c_err "Invalid bar style: $PICK_BAR_STYLE"; invalid=1 ;; esac
+  if [[ ! "${USER_NAME:-}" =~ ^[a-z_][a-z0-9_-]*$ ]]; then
+    c_err "Choose a lowercase username beginning with a letter or '_' and using only letters, digits, '_' or '-'."
+    invalid=1
+  fi
+  if [[ ! "${EDOTS_FLAKE_HOST:-edots}" =~ ^[a-zA-Z_][a-zA-Z0-9_-]*$ ]]; then
+    c_err "Invalid NixOS flake host name: ${EDOTS_FLAKE_HOST:-}"
+    invalid=1
+  fi
   [ "$invalid" -eq 0 ] || return 1
 
   c_ok "Installer choices validated"
   return 0
 }
 
+nix_get_password_hash() {
+  [ -n "$NIX_PASSWORD_HASH" ] && return 0
+  local password="" confirmation=""
+
+  if [ -n "$USER_PASS" ]; then
+    password="$USER_PASS"
+  elif [ "$AUTO" = 1 ] || [ "$UI_TTY" != 1 ] || [ ! -r /dev/tty ]; then
+    c_err "A new account needs a password. Use the hidden prompt or set EDOTS_PASSWORD for --auto."
+    return 1
+  else
+    IFS= read -r -s -p "New account password (8+ characters): " password </dev/tty || return 1
+    printf '\n' >/dev/tty
+    IFS= read -r -s -p "Confirm password: " confirmation </dev/tty || return 1
+    printf '\n' >/dev/tty
+    if [ "$password" != "$confirmation" ]; then
+      unset password confirmation
+      c_err "Passwords do not match."
+      return 1
+    fi
+    unset confirmation
+  fi
+
+  if [ "${#password}" -lt 8 ]; then
+    unset password USER_PASS
+    c_err "Use a password with at least 8 characters."
+    return 1
+  fi
+  if ! command -v openssl >/dev/null 2>&1; then
+    unset password USER_PASS
+    c_err "openssl is required to hash the new account password."
+    return 1
+  fi
+  NIX_PASSWORD_HASH="$(printf '%s\n' "$password" | openssl passwd -6 -stdin)" || {
+    unset password USER_PASS
+    c_err "Could not hash the new account password."
+    return 1
+  }
+  unset password USER_PASS
+  case "$NIX_PASSWORD_HASH" in
+    '$6$'*) return 0 ;;
+    *) NIX_PASSWORD_HASH=""; c_err "Password hashing returned an unexpected result."; return 1 ;;
+  esac
+}
+
+nix_write_password_hash() {
+  local target_root="$1" tmp
+  [ -n "$NIX_PASSWORD_HASH" ] || {
+    c_err "No hashed password is available for the new account."
+    return 1
+  }
+  tmp="$(mktemp)" || return 1
+  (umask 077; printf '%s\n' "$NIX_PASSWORD_HASH" > "$tmp") || {
+    rm -f "$tmp"
+    c_err "Could not write the temporary password hash."
+    return 1
+  }
+  if ! nix_root install -D -m 600 "$tmp" "$target_root/etc/edots-password-hash"; then
+    rm -f "$tmp"
+    c_err "Could not securely write the password hash to the target system."
+    return 1
+  fi
+  rm -f "$tmp"
+}
+
 nix_refresh_edots_input() {
   local etc_dir="$1"
 
   c_info "Updating Edots flake input..."
-  if nix_root nix --extra-experimental-features 'nix-command flakes' \
-      flake update edots --flake "path:$etc_dir"; then
+  if [ -f "$etc_dir/flake.lock" ] \
+     && nix_root nix --extra-experimental-features 'nix-command flakes' \
+          flake update edots --flake "path:$etc_dir"; then
     c_ok "Edots flake input is up to date"
     return 0
   fi
 
-  c_warn "Could not update only the Edots input; locking the full flake..."
+  c_info "Creating the flake lock file..."
   if nix_root nix --extra-experimental-features 'nix-command flakes' \
-      flake lock "path:$etc_dir" --recreate-lock-file; then
-    c_ok "Flake lock refreshed"
+      flake lock --flake "path:$etc_dir"; then
+    c_ok "Flake inputs are locked"
     return 0
   fi
 
-  c_err "Could not refresh the Edots flake lock."
+  c_err "Could not create or update the flake lock."
   return 1
 }
 
@@ -1603,60 +1708,46 @@ nix_flake_help() {
 ─────────────────────────────────────────────────────────────
 You already have a flake at /etc/nixos/flake.nix.
 
-Add Edots the duxlabs way (remote input + modules):
+Keep your flake and add Edots as an input and module:
 
-  # flake.nix inputs
+  # In inputs:
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
   inputs.home-manager.url = "github:nix-community/home-manager";
   inputs.home-manager.inputs.nixpkgs.follows = "nixpkgs";
   inputs.mango.url = "github:mangowm/mango";
   inputs.mango.inputs.nixpkgs.follows = "nixpkgs";
-  inputs.edots = {
-    url = "$EDOTS_FLAKE_URL";
-    inputs.nixpkgs.follows = "nixpkgs";
-    inputs.home-manager.follows = "home-manager";
-    inputs.mango.follows = "mango";
-  };
+  inputs.edots.url = "$EDOTS_FLAKE_URL";
+  inputs.edots.inputs.nixpkgs.follows = "nixpkgs";
+  inputs.edots.inputs.home-manager.follows = "home-manager";
+  inputs.edots.inputs.mango.follows = "mango";
 
-  # nixosSystem modules
+  # In nixosSystem.modules:
   inputs.home-manager.nixosModules.home-manager
   inputs.mango.nixosModules.mango
   inputs.edots.nixosModules.edots
-  ({ lib, ... }: {
-    edots.enable = true;
-    edots.apps = {
-      fileManager = "${PICK_FM:-nautilus}";
-      browser = "${PICK_BROWSER:-firefox}";
-      terminal = "${PICK_TERM:-kitty}";
-      editor = "${PICK_IDE:-neovim}";
-      media = "${PICK_MEDIA:-vlc}";
-    };
-    edots.components.extraTerminals = $nix_extra_terminals;
-    edots.components.shellExtras = $nix_shell_extras;
-    edots.components.ai = $nix_ai;
-    edots.components.gaming = $nix_gaming;
-    edots.bluetooth.enable = $nix_bluetooth;
-    edots.steam.enable = $nix_gaming;
-    edots.flatpak.enable = $nix_flatpak;
-    programs.mango.enable = true;
-    services.displayManager.defaultSession = lib.mkDefault "mango";
-    home-manager.users."$USER_NAME" = { osConfig, lib, ... }: {
-      imports = [ inputs.edots.homeManagerModules.edots ];
-      edots.home.enable = true;
-      edots.home.barStyle = "${PICK_BAR_STYLE:-full}";
-      edots.home.applications = {
-        fileManager = "${PICK_FM:-nautilus}";
-        browser = "${PICK_BROWSER:-firefox}";
-        terminal = "${PICK_TERM:-kitty}";
-        editor = "${PICK_IDE:-neovim}";
-        media = "${PICK_MEDIA:-vlc}";
-      };
-      home.stateVersion = lib.mkDefault osConfig.system.stateVersion;
-    };
+  ({ ... }: {
+    home-manager.sharedModules = [ inputs.edots.homeManagerModules.edots ];
   })
 
-Then:
-  sudo nix --extra-experimental-features 'nix-command flakes' \
-    flake update edots --flake /etc/nixos
+Then put these options in configuration.nix:
+
+  edots.enable = true;
+  edots.apps = {
+    fileManager = "${PICK_FM:-nautilus}";
+    browser = "${PICK_BROWSER:-firefox}";
+    terminal = "${PICK_TERM:-kitty}";
+    editor = "${PICK_IDE:-neovim}";
+    media = "${PICK_MEDIA:-vlc}";
+  };
+  programs.mango.enable = true;
+  home-manager.users."$USER_NAME" = { osConfig, lib, ... }: {
+    edots.home.enable = true;
+    edots.home.barStyle = "${PICK_BAR_STYLE:-full}";
+    home.stateVersion = lib.mkDefault osConfig.system.stateVersion;
+  };
+
+Update and rebuild:
+  sudo nix flake update edots --flake /etc/nixos
   sudo nixos-rebuild switch --flake path:/etc/nixos#YOUR_HOST
 
 Docs: https://ekhub.pp.ua
@@ -1664,78 +1755,107 @@ Docs: https://ekhub.pp.ua
 EOF
 }
 
-# Write configuration.nix as the canonical machine configuration.
-# flake.nix only provides inputs, modules and the nixosConfigurations entry.
+# Write the generated options into configuration.nix. The flake only wires inputs.
 nix_write_configuration_edots() {
-  local etc_dir="$1" mode="${2:-existing}"
-  local cfg="$etc_dir/configuration.nix"
-  local tmp clean boot_block="" user_block="" package_list=""
-  local pass_esc="${USER_PASS//\\/\\\\}"
-  pass_esc="${pass_esc//\"/\\\"}"
+  local etc_dir="$1" mode="${2:-existing}" disk="${3:-}"
+  local cfg="$etc_dir/configuration.nix" tmp clean closing backup
+  local disk_block="" user_block=""
+  NIX_CONFIG_BACKUP=""
   [ -f "$cfg" ] || return 1
 
-  case "${PICK_FM:-nautilus}" in
-    nautilus) package_list+=" pkgs.nautilus" ;;
-    dolphin) package_list+=" pkgs.dolphin" ;;
-    yazi) package_list+=" pkgs.yazi" ;;
-  esac
-  case "${PICK_BROWSER:-firefox}" in
-    firefox) package_list+=" pkgs.firefox" ;;
-    chromium) package_list+=" pkgs.chromium" ;;
-  esac
-  case "${PICK_TERM:-kitty}" in
-    kitty) package_list+=" pkgs.kitty" ;;
-    ghostty) package_list+=" pkgs.ghostty" ;;
-    alacritty) package_list+=" pkgs.alacritty" ;;
-  esac
-  case "${PICK_IDE:-neovim}" in
-    neovim) package_list+=" pkgs.neovim" ;;
-    zed) package_list+=" pkgs.zed-editor" ;;
-  esac
-  case "${PICK_MEDIA:-vlc}" in
-    vlc) package_list+=" pkgs.vlc" ;;
-    mpv) package_list+=" pkgs.mpv" ;;
-  esac
-
   if [ "$mode" = "fresh" ]; then
-    boot_block="  boot.loader.systemd-boot.enable = true;
-  boot.loader.efi.canTouchEfiVariables = true;
-
-"
     user_block="  users.users.\"$USER_NAME\" = {
     isNormalUser = true;
-    initialPassword = \"$pass_esc\";
-    extraGroups = [ \"wheel\" \"networkmanager\" \"video\" \"audio\" \"input\" ];
+    hashedPasswordFile = \"/etc/edots-password-hash\";
+    extraGroups = [ \"wheel\" \"networkmanager\" \"video\" \"audio\" \"input\" \"libvirtd\" ];
   };
-  security.sudo.wheelNeedsPassword = false;
+
+"
+  fi
+
+  if [ -n "$disk" ]; then
+    [[ "$disk" =~ ^/dev/[a-zA-Z0-9._/-]+$ ]] || {
+      c_err "Invalid disk path for the generated NixOS configuration: $disk"
+      return 1
+    }
+    disk_block="  disko.devices.disk.main = {
+    type = \"disk\";
+    device = \"$disk\";
+    content = {
+      type = \"gpt\";
+      partitions = {
+        ESP = {
+          type = \"EF00\";
+          size = \"1G\";
+          content = {
+            type = \"filesystem\";
+            format = \"vfat\";
+            mountpoint = \"/boot\";
+            mountOptions = [ \"umask=0077\" ];
+          };
+        };
+        root = {
+          size = \"100%\";
+          content = {
+            type = \"filesystem\";
+            format = \"ext4\";
+            mountpoint = \"/\";
+          };
+        };
+      };
+    };
+  };
 
 "
   fi
 
   clean="$(mktemp)"
-  awk '
-    BEGIN { skip=0; signature=0 }
-    /^# >>> EDOTS CONFIG BEGIN/ { skip=1; next }
-    /^# <<< EDOTS CONFIG END/ { skip=0; next }
-    !skip {
-      if (!signature && $0 ~ /^\{.*\.\.\..*\}:$/) {
-        if ($0 !~ /inputs/) sub(/\.\.\./, "inputs, ...")
-        signature=1
-      }
-      print
-    }
-  ' "$cfg" > "$clean"
+  if ! awk '
+    BEGIN { skip=0; malformed=0 }
+    /^# >>> EDOTS CONFIG BEGIN$/ { if (skip) malformed=1; skip=1; next }
+    /^# <<< EDOTS CONFIG END$/ { if (!skip) malformed=1; skip=0; next }
+    !skip { print }
+    END { if (skip || malformed) exit 2 }
+  ' "$cfg" > "$clean"; then
+    rm -f "$clean"
+    c_err "$cfg contains an incomplete Edots block; refusing to rewrite it."
+    return 1
+  fi
+
+  if grep -Eq '^[[:space:]]*(edots\.|home-manager([.]|[[:space:]]*=)|programs\.mango\.enable[[:space:]]*=)' "$clean" \
+     || { [ "$mode" = "fresh" ] \
+          && grep -Eq "^[[:space:]]*users\\.users(\\.\"$USER_NAME\"|\\.$USER_NAME|[[:space:]]*=)" "$clean"; } \
+     || { [ -n "$disk" ] \
+          && grep -Eq '^[[:space:]]*disko\.devices([.]|[[:space:]]*=)' "$clean"; }; then
+    rm -f "$clean"
+    c_err "$cfg already defines options this installer needs to manage."
+    c_info "No changes were made. Merge the Edots options into that configuration manually."
+    return 1
+  fi
 
   tmp="$(mktemp)"
-  awk '{
-    lines[NR]=$0
-  }
-  END {
-    i=NR
-    while (i > 0 && lines[i] ~ /^[[:space:]]*$/) i--
-    if (i > 0 && lines[i] ~ /^[[:space:]]*}[[:space:]]*$/) i--
-    for (j=1; j<=i; j++) print lines[j]
-  }' "$clean" > "$tmp"
+  closing="$(awk 'NF { line=$0 } END { print line }' "$clean")"
+  case "$closing" in
+    '}'|'};') ;;
+    *)
+      rm -f "$clean" "$tmp"
+      c_err "$cfg does not end with a plain NixOS module attrset; refusing to modify it."
+      c_info "Keep your configuration unchanged and add Edots manually using the integration guide."
+      return 1 ;;
+  esac
+  if ! awk '
+    { lines[NR]=$0 }
+    END {
+      last=NR
+      while (last > 0 && lines[last] ~ /^[[:space:]]*$/) last--
+      if (last == 0) exit 2
+      for (i=1; i<last; i++) print lines[i]
+    }
+  ' "$clean" > "$tmp"; then
+    rm -f "$clean" "$tmp"
+    c_err "Could not locate the end of $cfg."
+    return 1
+  fi
 
   cat >> "$tmp" <<EOF
 
@@ -1757,26 +1877,10 @@ nix_write_configuration_edots() {
   edots.printing.enable = true;
   edots.flatpak.enable = $nix_flatpak;
 
-  networking.networkmanager.enable = true;
   programs.mango.enable = true;
-  services.displayManager.defaultSession = "mango";
-
-  services.openssh.enable = true;
-  networking.firewall.allowedTCPPorts = [ 22 ];
-
-$boot_block$user_block
-  nix.settings.experimental-features = [ "nix-command" "flakes" ];
-  nix.settings.trusted-users = [ "root" "$USER_NAME" ];
-
-  home-manager.extraSpecialArgs = { inherit inputs; };
   home-manager.useUserPackages = true;
   home-manager.useGlobalPkgs = true;
-
-  environment.systemPackages = lib.mkAfter (with pkgs; [${package_list}
-  ]);
-
   home-manager.users."$USER_NAME" = { osConfig, lib, ... }: {
-    imports = [ inputs.edots.homeManagerModules.edots ];
     edots.home.enable = true;
     edots.home.barStyle = "${PICK_BAR_STYLE:-full}";
     edots.home.applications = {
@@ -1788,29 +1892,53 @@ $boot_block$user_block
     };
     home.stateVersion = lib.mkDefault osConfig.system.stateVersion;
   };
+
+$disk_block$user_block
 # <<< EDOTS CONFIG END
-}
 EOF
 
-  nix_root mv "$tmp" "$cfg"
-  nix_root chmod 644 "$cfg"
+  printf '%s\n' "$closing" >> "$tmp"
+  backup="${cfg}.bak.$(date +%Y%m%d-%H%M%S).$$"
+  if ! nix_root cp -a "$cfg" "$backup"; then
+    rm -f "$clean" "$tmp"
+    c_err "Could not back up $cfg; leaving it untouched."
+    return 1
+  fi
+  if ! nix_root install -m 644 "$tmp" "${cfg}.new.$$" \
+      || ! nix_root mv "${cfg}.new.$$" "$cfg"; then
+    nix_root rm -f "${cfg}.new.$$"
+    rm -f "$clean" "$tmp"
+    c_err "Could not safely update $cfg. Original backup: $backup"
+    return 1
+  fi
+  NIX_CONFIG_BACKUP="$backup"
+  NIX_FLAKE_BACKUP=""
   rm -f "$clean"
+  rm -f "$tmp"
   c_ok "updated $cfg (canonical machine configuration)"
 }
 
 # Write a minimal flake that imports the canonical configuration.nix.
 nix_write_flake() {
-  local etc_dir="$1" mode="${2:-existing}"
-  local arch cfg tmp dest hw_import=""
+  local etc_dir="$1" mode="${2:-existing}" disk="${3:-}"
+  local arch cfg tmp dest hw_import="" backup
   local nix_extra_terminals="false" nix_shell_extras="false"
   local nix_ai="false" nix_gaming="true" nix_flatpak="true" nix_bluetooth="true"
   arch="$(nix_arch)"
   cfg="$etc_dir/configuration.nix"
   dest="$etc_dir/flake.nix"
+  NIX_FLAKE_BACKUP=""
+  NIX_FLAKE_CREATED=0
 
   if [ -f "$etc_dir/hardware-configuration.nix" ] \
      && ! grep -q 'hardware-configuration\.nix' "$cfg" 2>/dev/null; then
     hw_import="        ./hardware-configuration.nix"$'\n'
+  fi
+
+  if [ -f "$dest" ] \
+     && ! grep -Eq 'Generated by Edots install\.sh|github:Edgit13/Dotfiles\?dir=nix' "$dest"; then
+    c_err "$dest is not an Edots-generated flake; it was left untouched."
+    return 1
   fi
 
   group_on terminals && nix_extra_terminals="true"
@@ -1820,7 +1948,7 @@ nix_write_flake() {
   group_on flatpak && nix_flatpak="true" || nix_flatpak="false"
   group_on bluetooth && nix_bluetooth="true" || nix_bluetooth="false"
 
-  nix_write_configuration_edots "$etc_dir" "$mode" || return 1
+  nix_write_configuration_edots "$etc_dir" "$mode" "$disk" || return 1
 
   tmp="$(mktemp)"
   cat > "$tmp" <<EOF
@@ -1843,6 +1971,11 @@ nix_write_flake() {
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    disko = {
+      url = "github:nix-community/disko/latest";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     edots = {
       url = "$EDOTS_FLAKE_URL";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -1851,18 +1984,21 @@ nix_write_flake() {
     };
   };
 
-  outputs = inputs@{ self, nixpkgs, home-manager, mango, edots, ... }:
+  outputs = { self, nixpkgs, home-manager, mango, disko, edots, ... }:
   let
     system = "$arch";
   in {
     nixosConfigurations.$EDOTS_FLAKE_HOST = nixpkgs.lib.nixosSystem {
       inherit system;
-      specialArgs = { inherit inputs; };
       modules = [
 ${hw_import}        ./configuration.nix
         home-manager.nixosModules.home-manager
         mango.nixosModules.mango
+        disko.nixosModules.disko
         edots.nixosModules.edots
+        ({ ... }: {
+          home-manager.sharedModules = [ edots.homeManagerModules.edots ];
+        })
       ];
     };
   };
@@ -1870,49 +2006,41 @@ ${hw_import}        ./configuration.nix
 EOF
 
   if [ -f "$dest" ]; then
-    local action
-    action="$(ask_conflict "$dest" overwrite)"
-    case "$action" in
-      skip)
-        c_info "keeping existing $dest"
-        rm -f "$tmp"
-        return 0
-        ;;
-      append)
-        c_warn "append not supported for flake.nix — overwriting instead"
-        ;;
-    esac
-    nix_root cp -a "$dest" "${dest}.bak.$(date +%Y%m%d-%H%M%S)" 2>/dev/null || true
+    backup="${dest}.bak.$(date +%Y%m%d-%H%M%S).$$"
+    if ! nix_root cp -a "$dest" "$backup"; then
+      rm -f "$tmp"
+      c_err "Could not back up $dest; leaving it untouched."
+      return 1
+    fi
+    NIX_FLAKE_BACKUP="$backup"
+  else
+    NIX_FLAKE_CREATED=1
   fi
 
   nix_root mkdir -p "$etc_dir"
-  nix_root mv "$tmp" "$dest"
-  nix_root chmod 644 "$dest"
+  if ! nix_root install -m 644 "$tmp" "${dest}.new.$$" \
+      || ! nix_root mv "${dest}.new.$$" "$dest"; then
+    nix_root rm -f "${dest}.new.$$"
+    rm -f "$tmp"
+    c_err "Could not safely update $dest."
+    return 1
+  fi
+  rm -f "$tmp"
   c_ok "wrote $dest (remote edots input)"
 }
 
 nix_manual_steps() {
   cat <<EOF
-Manual NixOS + Edots (UEFI):
+NixOS + Edots install choices:
 
-  1) Partition (example: /dev/nvme0n1):
-       sudo parted -s /dev/<disk> -- mklabel gpt
-       sudo parted -s /dev/<disk> -- mkpart ESP fat32 1MiB 1GiB
-       sudo parted -s /dev/<disk> -- set 1 esp on
-       sudo parted -s /dev/<disk> -- mkpart nixos ext4 1GiB 100%
+  Guided install uses nix-community/disko with a GPT + EFI + ext4 layout.
+  The selected disk is erased only after an exact-path confirmation.
+  Use the mounted-target option for Btrfs, LUKS, swap, dual-boot, BIOS or
+  any custom partition layout; mount the target at /mnt first.
 
-  2) Format:
-       sudo mkfs.fat -F 32 /dev/<disk>1
-       sudo mkfs.ext4 -F -L nixos /dev/<disk>2
-
-  3) Mount:
-       sudo mount /dev/<disk>2 /mnt
-       sudo mkdir -p /mnt/boot
-       sudo mount /dev/<disk>1 /mnt/boot
-
-  4) Re-run this installer and choose [i] (install into mounted /mnt).
-
-  5) After reboot: log in as $USER_NAME / $USER_PASS, then: passwd
+  You can inspect disks with: lsblk -f
+  Official NixOS guide: https://wiki.nixos.org/wiki/NixOS_Installation_Guide
+  Disko templates: https://github.com/nix-community/disko-templates
 
 Alternative (already running NixOS):
   Follow the flake snippet printed by the installer help, or see:
@@ -1936,27 +2064,46 @@ nixos_install_target() {
     return 1
   }
 
-  local etc="/mnt/etc/nixos"
-  if [ ! -f "$etc/configuration.nix" ] || [ ! -f "$etc/hardware-configuration.nix" ]; then
-    c_info "Generating hardware + base config under $etc..."
-    nix_root nixos-generate-config --root /mnt || {
-      c_err "nixos-generate-config failed."
-      return 1
-    }
+  local etc="/mnt/etc/nixos" disk="${1:-}"
+  if [ ! -f "$etc/configuration.nix" ]; then
+    c_info "Generating a base NixOS configuration under $etc..."
+    if [ -n "$disk" ]; then
+      nix_root nixos-generate-config --no-filesystems --root /mnt || {
+        c_err "nixos-generate-config failed."
+        return 1
+      }
+    else
+      nix_root nixos-generate-config --root /mnt || {
+        c_err "nixos-generate-config failed."
+        return 1
+      }
+    fi
+  fi
+  if [ ! -f "$etc/hardware-configuration.nix" ]; then
+    c_err "Missing $etc/hardware-configuration.nix."
+    c_info "Generate hardware configuration for the mounted target, then re-run."
+    return 1
   fi
   [ -f "$etc/configuration.nix" ] || {
     c_err "missing $etc/configuration.nix"
     return 1
   }
 
-  nix_write_flake "$etc" fresh || return 1
-  nix_refresh_edots_input "$etc" || return 1
+  if ! nix_get_password_hash || ! nix_write_password_hash /mnt; then
+    return 1
+  fi
 
+  nix_write_flake "$etc" fresh "$disk" || {
+    nix_restore_after_failure "$etc"
+    return 1
+  }
+  nix_refresh_edots_input "$etc" || return 1
   nix_check_config "path:$etc" || return 1
 
-  c_info "Installing NixOS with Edots (Nix fetches remote flake inputs)..."
-  c_dim "  flake: path:$etc#$EDOTS_FLAKE_HOST"
-  c_dim "  edots: $EDOTS_FLAKE_URL"
+  c_info "Installing NixOS with Edots..."
+  c_dim "  config: path:$etc#$EDOTS_FLAKE_HOST"
+  c_dim "  disk:   ${disk:-already mounted at /mnt}"
+  c_dim "  flake:  $EDOTS_FLAKE_URL"
 
   if nix_root env NIX_CONFIG="$NIX_CONFIG" \
         nixos-install --flake "path:$etc#$EDOTS_FLAKE_HOST" --no-root-passwd; then
@@ -1964,17 +2111,16 @@ nixos_install_target() {
     return 0
   fi
   c_err "nixos-install failed — see output above."
-  c_info "Common fixes: free disk space, check network, re-run with --fix"
+  c_info "The target system remains mounted at /mnt so you can inspect or retry."
   return 1
 }
 
 nixos_reboot_prompt() {
   echo
   c_ok "DONE. Reboot → SDDM → MangoWM session"
-  c_info "Login: $USER_NAME / $USER_PASS  → then run: passwd"
+  c_info "Login: $USER_NAME"
   c_info "Updates: sudo nixos-rebuild switch --flake path:/etc/nixos#$EDOTS_FLAKE_HOST"
-  c_dim "With flakes disabled in your shell:"
-  c_dim "  sudo nix --extra-experimental-features 'nix-command flakes' flake update edots --flake /etc/nixos"
+  c_dim "Update Edots: sudo nix --extra-experimental-features 'nix-command flakes' flake update edots --flake /etc/nixos"
   if [ "${EDOTS_NO_REBOOT:-0}" = "1" ]; then
     c_info "EDOTS_NO_REBOOT=1 — not rebooting."
     return 0
@@ -1995,68 +2141,116 @@ nixos_reboot_prompt() {
 
 nixos_auto_install() {
   echo
-  c_warn "FRESH INSTALL: the chosen disk will be WIPED (GPT: 1G ESP + ext4 root)."
+  c_warn "Guided install will erase every partition on the selected disk."
 
   if [ ! -d /sys/firmware/efi ]; then
-    c_err "BIOS/legacy boot detected. Auto mode is UEFI-only."
-    c_err "Partition manually (see [m]), mount under /mnt, then choose [i]."
+    c_err "This guided layout requires UEFI. For BIOS or custom layouts, mount partitions under /mnt and use the mounted-target option."
+    return 1
+  fi
+  if [ "$AUTO" = 1 ] && { [ -z "$DISK_ARG" ] || [ "$ERASE_DISK" != 1 ]; }; then
+    c_err "--auto will not guess or erase a disk. Specify both --disk=/dev/... and --erase-disk."
     return 1
   fi
 
-  local DISK=""
-  if [ -n "$DISK_ARG" ]; then
-    DISK="$DISK_ARG"
-  elif [ "$AUTO" = 1 ]; then
-    DISK="$(lsblk -dno NAME,TYPE,SIZE,MODEL | awk '$2=="disk"{print $1; exit}')"
-    [ -n "$DISK" ] || { c_err "AUTO: no disk found."; return 1; }
-    c_warn "AUTO: using /dev/$DISK"
-  else
+  local disk="${DISK_ARG:-}" disk_type mounted confirmation disk_config
+  if [ -z "$disk" ]; then
     echo
-    lsblk -dno NAME,SIZE,MODEL,TYPE | awk '$4=="disk"{printf "  /dev/%-8s  %8s  %s\n",$1,$2,$3}'
-    rd "Target disk (e.g. nvme0n1 or sda): " DISK
-    DISK="${DISK#/dev/}"
+    lsblk -dnpo NAME,TYPE,SIZE,MODEL | awk '$2=="disk"{printf "  %-22s %8s  %s\n",$1,$3,$4}'
+    rd "Target disk (full path, e.g. /dev/nvme0n1): " disk
   fi
-  [ -b "/dev/$DISK" ] || { c_err "/dev/$DISK is not a block device."; return 1; }
+  case "$disk" in
+    /dev/*) ;;
+    *) disk="/dev/$disk" ;;
+  esac
+  case "$disk" in
+    /dev/*) ;;
+    *) c_err "Invalid disk path: $disk"; return 1 ;;
+  esac
+  [[ "$disk" =~ ^/dev/[a-zA-Z0-9._/-]+$ ]] || {
+    c_err "Invalid characters in disk path: $disk"
+    return 1
+  }
+  [ -b "$disk" ] || { c_err "$disk is not a block device."; return 1; }
+  disk_type="$(lsblk -dnro TYPE "$disk" 2>/dev/null || true)"
+  [ "$disk_type" = "disk" ] || { c_err "$disk is not a whole disk."; return 1; }
 
-  if [ "$AUTO" != 1 ]; then
-    local conf=""
-    rd "Type YES to wipe /dev/$DISK: " conf
-    [ "$conf" = "YES" ] || { c_info "Cancelled."; return 1; }
+  mounted="$(lsblk -nrpo MOUNTPOINTS "$disk" 2>/dev/null | sed '/^[[:space:]]*$/d' || true)"
+  if [ -n "$mounted" ]; then
+    c_err "Refusing to erase a disk with mounted filesystems:"
+    printf '%s\n' "$mounted" | sed 's/^/  /'
+    return 1
+  fi
+  if mountpoint -q /mnt; then
+    c_err "/mnt is already mounted. Unmount it or use the mounted-target install instead."
+    return 1
   fi
 
-  for cmd in lsblk parted partprobe mkfs.fat mkfs.ext4 mountpoint nixos-generate-config nixos-install; do
-    command -v "$cmd" >/dev/null 2>&1 || {
-      c_err "Required tool '$cmd' missing — run on the official NixOS live ISO."
+  echo
+  lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS,MODEL "$disk"
+  if [ "$AUTO" = 1 ]; then
+    c_warn "Explicit --erase-disk authorization received for $disk."
+  else
+    rd "To erase this disk, type ERASE $disk: " confirmation
+    [ "$confirmation" = "ERASE $disk" ] || {
+      c_info "Cancelled; no disk changes were made."
       return 1
     }
-  done
-
-  local P1 P2
-  if [[ "$DISK" == nvme* ]] || [[ "$DISK" == mmcblk* ]]; then
-    P1="/dev/${DISK}p1"; P2="/dev/${DISK}p2"
-  else
-    P1="/dev/${DISK}1"; P2="/dev/${DISK}2"
   fi
 
-  c_info "Partitioning /dev/$DISK..."
-  nix_root umount -R /mnt 2>/dev/null || true
-  nix_root parted -s "/dev/$DISK" -- mklabel gpt || return 1
-  nix_root parted -s "/dev/$DISK" -- mkpart ESP fat32 1MiB 1GiB || return 1
-  nix_root parted -s "/dev/$DISK" -- set 1 esp on || return 1
-  nix_root parted -s "/dev/$DISK" -- mkpart nixos ext4 1GiB 100% || return 1
-  nix_root partprobe "/dev/$DISK" 2>/dev/null || true
-  sleep 1
+  if ! nix_get_password_hash; then
+    return 1
+  fi
+  command -v nix >/dev/null 2>&1 || { c_err "nix is not available."; return 1; }
+  command -v nixos-generate-config >/dev/null 2>&1 || { c_err "nixos-generate-config is missing."; return 1; }
+  command -v nixos-install >/dev/null 2>&1 || { c_err "nixos-install is missing."; return 1; }
 
-  c_info "Formatting..."
-  nix_root mkfs.fat -F 32 -n ESP "$P1" || return 1
-  nix_root mkfs.ext4 -F -L nixos "$P2" || return 1
+  disk_config="$(mktemp)" || return 1
+  cat > "$disk_config" <<EOF
+{
+  disko.devices.disk.main = {
+    type = "disk";
+    device = "$disk";
+    content = {
+      type = "gpt";
+      partitions = {
+        ESP = {
+          type = "EF00";
+          size = "1G";
+          content = {
+            type = "filesystem";
+            format = "vfat";
+            mountpoint = "/boot";
+            mountOptions = [ "umask=0077" ];
+          };
+        };
+        root = {
+          size = "100%";
+          content = {
+            type = "filesystem";
+            format = "ext4";
+            mountpoint = "/";
+          };
+        };
+      };
+    };
+  };
+}
+EOF
 
-  c_info "Mounting..."
-  nix_root mount "$P2" /mnt || return 1
-  nix_root mkdir -p /mnt/boot
-  nix_root mount "$P1" /mnt/boot || return 1
-
-  nixos_install_target || return 1
+  c_info "Partitioning and formatting with nix-community/disko..."
+  if ! nix_root env NIX_CONFIG="$NIX_CONFIG" \
+      nix run github:nix-community/disko/latest -- \
+        --mode destroy,format,mount "$disk_config"; then
+    rm -f "$disk_config"
+    c_err "Disko failed. Review the output before retrying."
+    return 1
+  fi
+  rm -f "$disk_config"
+  mountpoint -q /mnt || {
+    c_err "Disko completed but /mnt is not mounted; refusing to continue."
+    return 1
+  }
+  nixos_install_target "$disk" || return 1
   nixos_reboot_prompt
 }
 
@@ -2065,119 +2259,105 @@ nixos_install_to_mnt() {
   nixos_reboot_prompt
 }
 
+nix_restore_after_failure() {
+  local etc_dir="$1"
+  if [ -n "$NIX_CONFIG_BACKUP" ] && [ -f "$NIX_CONFIG_BACKUP" ]; then
+    nix_root cp -a "$NIX_CONFIG_BACKUP" "$etc_dir/configuration.nix"
+    c_warn "Restored configuration.nix; the backup is $NIX_CONFIG_BACKUP"
+  fi
+  if [ -n "$NIX_FLAKE_BACKUP" ] && [ -f "$NIX_FLAKE_BACKUP" ]; then
+    nix_root cp -a "$NIX_FLAKE_BACKUP" "$etc_dir/flake.nix"
+  elif [ "$NIX_FLAKE_CREATED" = 1 ]; then
+    nix_root rm -f "$etc_dir/flake.nix"
+  fi
+}
+
 # Integrate into an already-installed NixOS system.
 nixos_rebuild_current() {
   command -v nixos-rebuild >/dev/null 2>&1 || {
     c_err "nixos-rebuild not found."
     return 1
   }
-  if [ ! -f /etc/nixos/configuration.nix ] && [ ! -f /etc/nixos/hardware-configuration.nix ]; then
-    c_err "No /etc/nixos/configuration.nix or hardware-configuration.nix found."
+  [ -f /etc/nixos/configuration.nix ] || {
+    c_err "No /etc/nixos/configuration.nix found; refusing to invent a system configuration."
     return 1
+  }
+
+  if [ -f /etc/nixos/flake.nix ] \
+     && ! grep -q 'Generated by Edots install\.sh' /etc/nixos/flake.nix; then
+    c_warn "/etc/nixos/flake.nix belongs to another configuration and will not be overwritten."
+    nix_flake_help
+    c_info "No files were changed; apply the integration snippet and rerun."
+    return 2
   fi
 
-  # Existing flake that is not ours → show help, optionally overwrite.
-  if [ -f /etc/nixos/flake.nix ]; then
-    if grep -q 'Edots install.sh\|edots.nixosModules\|github:Edgit13/Dotfiles' /etc/nixos/flake.nix 2>/dev/null; then
-      c_info "Edots flake already present — will refresh and rebuild."
-    else
-      echo
-      c_warn "/etc/nixos/flake.nix already exists and does not look like Edots."
-      if [ "$AUTO" = 1 ]; then
-        c_info "AUTO: leaving it untouched and printing integration help."
-        nix_flake_help
-        return 0
-      fi
-      echo "  [h] Show how to add Edots to your flake (recommended)"
-      echo "  [o] Overwrite with a generated Edots flake"
-      echo "  [q] Quit"
-      local ch=""
-      rd "Choice [h/o/q]: " ch
-      case "$ch" in
-        [Oo]*) ;;
-        [Qq]*) c_info "Cancelled."; return 0 ;;
-        *)     nix_flake_help; return 0 ;;
-      esac
-    fi
-  fi
-
-  # Ensure hardware config exists (some installs only have configuration.nix).
-  if [ ! -f /etc/nixos/hardware-configuration.nix ]; then
-    c_info "Generating hardware-configuration.nix..."
-    nix_root nixos-generate-config --no-filesystems 2>/dev/null \
-      || nix_root nixos-generate-config || {
-        c_warn "could not generate hardware-configuration.nix — continuing"
-      }
-  fi
-
-  nix_write_flake /etc/nixos existing || return 1
-  nix_refresh_edots_input /etc/nixos || return 1
-
-  nix_check_config "path:/etc/nixos" || return 1
+  nix_write_flake /etc/nixos existing || {
+    nix_restore_after_failure /etc/nixos
+    return 1
+  }
+  nix_refresh_edots_input /etc/nixos || {
+    nix_restore_after_failure /etc/nixos
+    return 1
+  }
+  nix_check_config "path:/etc/nixos" || {
+    nix_restore_after_failure /etc/nixos
+    return 1
+  }
 
   c_info "Building: nixos-rebuild switch --flake path:/etc/nixos#$EDOTS_FLAKE_HOST"
-  c_dim "  edots input: $EDOTS_FLAKE_URL  (remote — no local git required)"
-
   if nix_root env NIX_CONFIG="$NIX_CONFIG" \
         nixos-rebuild switch --flake "path:/etc/nixos#$EDOTS_FLAKE_HOST"; then
     echo
     c_ok "nixos-rebuild: success"
-    c_ok "MangoWM is the default session; bar comes from Edots."
+    c_ok "MangoWM is the default session; the selected applications are in the system profile."
     c_info "Next updates: sudo nixos-rebuild switch --flake path:/etc/nixos#$EDOTS_FLAKE_HOST"
     c_info "Docs: https://ekhub.pp.ua"
     return 0
   fi
 
-  c_err "nixos-rebuild failed."
-  c_info "If you still see 'git: No such file or directory' or dirty-tree errors,"
-  c_info "the flake is still pointing at a local path. Check /etc/nixos/flake.nix"
-  c_info "and ensure the edots input uses:  url = \"$EDOTS_FLAKE_URL\";"
+  c_err "nixos-rebuild failed; the running system was not switched."
+  nix_restore_after_failure /etc/nixos
   return 1
 }
 
 install_nixos() {
   [ "$DRY" = 1 ] && {
-    c_err "--dry-run is not supported on NixOS (partition / rebuild)."
+    c_err "--dry-run is not supported on NixOS yet."
     exit 1
   }
   command -v nix >/dev/null 2>&1 || {
     c_err "nix not in PATH."
     exit 1
   }
+  if [ "$AUTO" != 1 ] && [ "$UI_TTY" != 1 ]; then
+    c_err "The NixOS installer needs a terminal. Re-run in a terminal or use --auto with explicit disk authorization."
+    exit 1
+  fi
   sudo_keepalive
   nix_prepare
-  c_ok "flakes enabled (NIX_CONFIG)"
+  c_ok "flakes enabled for this installer run"
 
-  local installed=0 mode="" m="" rootfs=""
-  if [ -f /etc/nixos/configuration.nix ] || [ -f /etc/nixos/flake.nix ]; then
-    rootfs="$(findmnt -n -o FSTYPE / 2>/dev/null || true)"
-    case "$rootfs" in
-      tmpfs|overlay|squashfs) ;;
-      *) [ -e /etc/NIXOS ] && installed=1 || installed=1 ;;
-    esac
-  fi
+  local installed=0 mode="" selection="" rootfs=""
+  rootfs="$(findmnt -n -o FSTYPE / 2>/dev/null || true)"
+  case "$rootfs" in
+    tmpfs|overlay|squashfs|ramfs|iso9660) installed=0 ;;
+    *) [ -e /etc/NIXOS ] && installed=1 ;;
+  esac
 
-  # Resolve a sensible non-root username.
   if [ -z "${USER_NAME:-}" ] || [ "$USER_NAME" = "root" ]; then
     if [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != "root" ]; then
       USER_NAME="$SUDO_USER"
+    elif [ "$installed" = 1 ]; then
+      USER_NAME="$(awk -F: '$3 >= 1000 && $3 < 65534 { print $1; exit }' /etc/passwd 2>/dev/null || true)"
+      [ -n "$USER_NAME" ] || USER_NAME="user"
+    elif [ "$AUTO" = 1 ]; then
+      USER_NAME="${EDOTS_USER:-user}"
     else
-      local auto_u=""
-      auto_u="$(awk -F: '$3 >= 1000 && $3 < 65534 { print $1; exit }' /etc/passwd 2>/dev/null || true)"
-      if [ -n "$auto_u" ] && [ "$installed" = 1 ]; then
-        USER_NAME="$auto_u"
-      elif [ "$AUTO" = 1 ]; then
-        USER_NAME="${EDOTS_USER:-user}"
-      else
-        local u=""
-        rd "Login username for the system [user]: " u
-        USER_NAME="${u:-user}"
-      fi
+      rd "New login username [user]: " USER_NAME
+      USER_NAME="${USER_NAME:-user}"
     fi
   fi
 
-  # Normal NixOS mode uses the same app/style choices as the rest of the installer.
-  # Initialize them here; otherwise their values are empty in the generated flake.
   pick_apps_and_style
   nix_validate_choices || exit 1
   init_groups
@@ -2193,12 +2373,12 @@ install_nixos() {
     else
       echo
       c_info "Installed NixOS detected."
-      echo "  [r] Integrate Edots + nixos-rebuild switch  (default)"
-      echo "  [i] Fresh install to a disk (WIPES the disk)"
+      echo "  [r] Add Edots to this system and rebuild (default)"
+      echo "  [i] Fresh install to a disk (requires exact erase confirmation)"
       echo "  [m] Show manual install steps"
       echo "  [q] Quit"
-      rd "Choice [r/i/m/q]: " m
-      case "$m" in
+      rd "Choice [r/i/m/q]: " selection
+      case "$selection" in
         [Ii]*) mode="install" ;;
         [Mm]*) nix_manual_steps; exit 0 ;;
         [Qq]*) c_info "Cancelled."; exit 0 ;;
@@ -2208,16 +2388,15 @@ install_nixos() {
   else
     if [ "$AUTO" = 1 ]; then
       mode="install"
-      c_warn "AUTO: live/unconfigured host — installing to disk."
     else
       echo
-      c_info "Live NixOS / unconfigured host."
-      echo "  [a] Auto install: partition disk + install NixOS with Edots"
-      echo "  [i] Install to already-mounted /mnt"
-      echo "  [m] Show manual partitioning steps"
+      c_info "NixOS installation media or unconfigured host detected."
+      echo "  [a] Guided install (UEFI, erases one selected disk)"
+      echo "  [i] Install into an already mounted /mnt"
+      echo "  [m] Show manual/custom disk-layout steps"
       echo "  [q] Quit"
-      rd "Choice [a/i/m/q]: " m
-      case "$m" in
+      rd "Choice [a/i/m/q]: " selection
+      case "$selection" in
         [Ii]*) mode="target" ;;
         [Mm]*) nix_manual_steps; exit 0 ;;
         [Qq]*) c_info "Cancelled."; exit 0 ;;
@@ -2234,6 +2413,25 @@ install_nixos() {
   exit 0
 }
 
+if [ "${EDOTS_NIX_TEST_MODE:-0}" = "1" ]; then
+  [ -n "${EDOTS_NIX_TEST_DIR:-}" ] || {
+    c_err "EDOTS_NIX_TEST_DIR is required in Nix installer test mode."
+    exit 2
+  }
+  USER_NAME="${EDOTS_USER:-testuser}"
+  PICK_FM="${EDOTS_FM:-nautilus}"
+  PICK_BROWSER="${EDOTS_BROWSER:-firefox}"
+  PICK_TERM="${EDOTS_TERM:-kitty}"
+  PICK_IDE="${EDOTS_IDE:-neovim}"
+  PICK_MEDIA="${EDOTS_MEDIA:-vlc}"
+  PICK_BAR_STYLE="${EDOTS_BAR_STYLE:-full}"
+  GRP_SEL=(1 1 1 1 1 1 0 1)
+  if nix_write_flake "$EDOTS_NIX_TEST_DIR" "${EDOTS_NIX_TEST_KIND:-fresh}" \
+      "${EDOTS_NIX_TEST_DISK:-}"; then
+    exit 0
+  fi
+  exit 1
+fi
 
 
 # ───────────────────── --restore ─────────────────────

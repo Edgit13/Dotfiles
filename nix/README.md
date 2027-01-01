@@ -75,17 +75,36 @@ nix flake check          # у теці nix/ репо (потребує flake-р�
 nix eval .#nixosModules.edots --apply 'x: x ? config'   # швидкий sanity
 ```
 
-## Повний автоматичний шлях (install.sh на NixOS)
+## Інсталятор NixOS
 
-`./install.sh` на NixOS виконує:
-1. `sudo`, вмикає flakes (`experimental-features`), якщо ще ні.
-2. Обирає apps, profile, hardware і optional компоненти у тому самому TUI.
-3. Записує machine settings у `/etc/nixos/configuration.nix`: користувача, boot,
-   SSH, firewall, NetworkManager, MangoWM, Home Manager, вибрані пакети.
-4. Створює мінімальний `/etc/nixos/flake.nix`, який лише підключає inputs/modулі
-   та імпортує canonical `configuration.nix`.
-5. Оновлює `edots` input у `flake.lock`, перевіряє derivation і виконує rebuild.
-6. Після успіху — просить reboot. Сесія за замовчуванням: MangoWM.
+`./install.sh` розрізняє встановлену систему й live ISO. На встановленій системі
+додає Edots до `configuration.nix`, перевіряє evaluation, і лише потім запускає
+`nixos-rebuild switch`. Існуючий сторонній `flake.nix` не перезаписує: показує
+інструкції для ручної інтеграції.
+
+Для нового UEFI-інсталу guided mode використовує `nix-community/disko` з GPT,
+EFI та ext4. Перед форматуванням показує повний диск і вимагає ввести точний
+рядок `ERASE /dev/...`; `--auto` не обирає диск самостійно та вимагає явно
+передати `--disk=/dev/... --erase-disk`. Для BIOS, Btrfs, LUKS, dual-boot чи
+іншого custom layout вручну розміть і змонтуй розділи в `/mnt`, потім вибери
+встановлення на змонтований target.
+
+У свіжому інсталі вибрані програми, компоненти, користувач, пароль-хеш і
+`disko.devices` записуються в `/mnt/etc/nixos/configuration.nix`. Пароль
+запитується приховано та зберігається окремо як hash у target-системі; він не
+потрапляє до Nix store. `/mnt/etc/nixos/flake.nix` лише підключає inputs і
+модулі. Конфіги перед оновленням зберігаються з timestamp backup; невдала
+evaluation або rebuild на встановленій системі повертає попередній конфіг.
+
+Guided disk mode свідомо обмежений UEFI + ext4. Інші filesystem, шифрування,
+swap, BIOS та dual-boot мають пройти через ручне монтування — інсталятор не
+вгадує небезпечну або machine-specific розмітку.
+
+Цей потік спирається на стандартну послідовність NixOS `nixos-generate-config`
+→ `nixos-install` та на реальні шаблони `disko`:
+[NixOS Installation Guide](https://wiki.nixos.org/wiki/NixOS_Installation_Guide),
+[disko quickstart](https://github.com/nix-community/disko/blob/master/docs/quickstart.md),
+[disko templates](https://github.com/nix-community/disko-templates).
 
 Бар стартує systemd user-сервісом (`edots-bar`) з явним `-p` до вашого
 `shell.qml` + `Restart=on-failure` — після сліпу/падіння піднімається саме
@@ -98,13 +117,16 @@ nix eval .#nixosModules.edots --apply 'x: x ? config'   # швидкий sanity
 якщо NixOS ВСЕРЕДИНІ ВМ) · `edots.steam.enable` · `edots.printing.enable` · `edots.flatpak.enable`.
 
 `edots.apps` повторює вибір normal-інсталлера:
-`fileManager` (`nautilus|dolphin|yazi|edots-files|none`) ·
-`browser` (`firefox|chromium|zen|brave|none`) ·
+`fileManager` (`nautilus|dolphin|yazi|none`) ·
+`browser` (`firefox|chromium|brave|none`) ·
 `terminal` (`kitty|ghostty|alacritty|none`) ·
-`editor` (`neovim|vscode|zed|cursor|none`) ·
+`editor` (`neovim|vscode|zed|none`) ·
 `media` (`vlc|mpv|none`).
 
-Пакети, яких немає у поточному nixpkgs, пропускаються, а для бару та default-apps
-використовується Home Manager через `edots.home.barStyle` і `edots.home.applications`.
+Вибрані програми явно додаються в `environment.systemPackages`. Якщо вибраний
+пакет відсутній у nixpkgs, evaluation завершується з поясненням замість тихого
+пропуску. Zen Browser, Cursor та Edots Files не пропонуються NixOS UI: для них
+ще немає перевіреного package mapping, тож інсталятор не обіцяє їх встановити.
 
-Пароль першого входу після nixos-install: `edots` → одразу зміни: `passwd`.
+Після першого входу пароль вже заданий під час встановлення; за потреби його
+можна змінити командою `passwd`.

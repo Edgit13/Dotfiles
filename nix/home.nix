@@ -23,7 +23,6 @@ let
       yazi = "yazi.desktop";
       firefox = "firefox.desktop";
       chromium = "chromium.desktop";
-      zen = "zen.desktop";
       brave = "brave-browser.desktop";
       kitty = "kitty.desktop";
       ghostty = "com.mitchellh.ghostty.desktop";
@@ -31,7 +30,6 @@ let
       neovim = "nvim.desktop";
       vscode = "code.desktop";
       zed = "dev.zed.Zed.desktop";
-      cursor = "cursor.desktop";
       vlc = "vlc.desktop";
       mpv = "mpv.desktop";
     };

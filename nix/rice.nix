@@ -39,14 +39,11 @@
 
   # --- CLI/стиль rice ---
   cli = [
-    pkgs.fish pkgs.starship pkgs.btop pkgs.fastfetch pkgs.cava
-    pkgs.yazi pkgs.eza pkgs.bat pkgs.fzf pkgs.ripgrep pkgs.jq
+    pkgs.fish pkgs.btop pkgs.fastfetch pkgs.cava
+    pkgs.eza pkgs.bat pkgs.fzf pkgs.ripgrep pkgs.jq
     pkgs.git pkgs.gh pkgs.curl pkgs.wget pkgs.bc pkgs.unzip
     (pkgs.python3.withPackages (ps: [ ps.pillow ps.pygobject3 ]))
   ];
-
-  # --- Термінали/редактори rice (конфіги — file-based symlinks у home.nix) ---
-  terms = [ pkgs.kitty pkgs.alacritty pkgs.ghostty pkgs.neovim ];
 
   # --- Шрифти ---
   fonts = [

@@ -4,42 +4,44 @@
 let
   rice = import ./rice.nix { inherit pkgs; };
   cfg = config.edots;
-  optionalPackage = name:
-    lib.optional (lib.hasAttr name pkgs) pkgs.${name};
-  optionalPackages = names:
-    lib.concatLists (map optionalPackage names);
+  requiredPackage = name:
+    let package = lib.attrByPath (lib.splitString "." name) null pkgs;
+    in if package != null then package
+    else throw "Edots: the selected NixOS package `${name}` is not available in nixpkgs.";
+  selectedPackage = choice: option: name:
+    lib.optional (choice == option) (requiredPackage name);
   appPackages =
-    (lib.optionals (cfg.apps.fileManager == "nautilus") [ pkgs.nautilus ])
-    ++ (lib.optionals (cfg.apps.fileManager == "dolphin") [ pkgs.dolphin ])
-    ++ (lib.optionals (cfg.apps.fileManager == "yazi") [ pkgs.yazi ])
-    ++ (lib.optionals (cfg.apps.browser == "firefox") [ pkgs.firefox ])
-    ++ (lib.optionals (cfg.apps.browser == "chromium") [ pkgs.chromium ])
-    ++ (lib.optionals (cfg.apps.browser == "zen") (optionalPackages [ "zen-browser" ]))
-    ++ (lib.optionals (cfg.apps.browser == "brave") (optionalPackages [ "brave" ]))
-    ++ (lib.optionals (cfg.apps.terminal == "ghostty") (optionalPackages [ "ghostty" ]))
-    ++ (lib.optionals (cfg.apps.terminal == "alacritty") [ pkgs.alacritty ])
-    ++ (lib.optionals (cfg.apps.editor == "vscode") (optionalPackages [ "vscode" ]))
-    ++ (lib.optionals (cfg.apps.editor == "zed") (optionalPackages [ "zed-editor" ]))
-    ++ (lib.optionals (cfg.apps.editor == "cursor") (optionalPackages [ "cursor" ]))
-    ++ (lib.optionals (cfg.apps.media == "vlc") [ pkgs.vlc ])
-    ++ (lib.optionals (cfg.apps.media == "mpv") [ pkgs.mpv ])
+    selectedPackage cfg.apps.fileManager "nautilus" "nautilus"
+    ++ selectedPackage cfg.apps.fileManager "dolphin" "kdePackages.dolphin"
+    ++ selectedPackage cfg.apps.fileManager "yazi" "yazi"
+    ++ selectedPackage cfg.apps.browser "firefox" "firefox"
+    ++ selectedPackage cfg.apps.browser "chromium" "chromium"
+    ++ selectedPackage cfg.apps.browser "brave" "brave"
+    ++ selectedPackage cfg.apps.terminal "kitty" "kitty"
+    ++ selectedPackage cfg.apps.terminal "ghostty" "ghostty"
+    ++ selectedPackage cfg.apps.terminal "alacritty" "alacritty"
+    ++ selectedPackage cfg.apps.editor "neovim" "neovim"
+    ++ selectedPackage cfg.apps.editor "vscode" "vscode"
+    ++ selectedPackage cfg.apps.editor "zed" "zed-editor"
+    ++ selectedPackage cfg.apps.media "vlc" "vlc"
+    ++ selectedPackage cfg.apps.media "mpv" "mpv"
     ++ lib.optionals cfg.components.extraTerminals
-      (optionalPackages [ "ghostty" "alacritty" ])
+      [ (requiredPackage "ghostty") (requiredPackage "alacritty") ]
     ++ lib.optionals cfg.components.shellExtras
-      (optionalPackages [ "starship" "tree" ])
+      [ (requiredPackage "starship") (requiredPackage "tree") ]
     ++ lib.optionals cfg.components.ai
-      (optionalPackages [ "ollama"]);
+      [ (requiredPackage "ollama") ];
 in
 {
   options.edots = {
     enable = lib.mkEnableOption "Edots rice (MangoWM + Quickshell)";
     apps = {
       fileManager = lib.mkOption {
-        type = lib.types.enum [ "nautilus" "dolphin" "yazi" "edots-files" "none" ];
+        type = lib.types.enum [ "nautilus" "dolphin" "yazi" "none" ];
         default = "nautilus";
       };
       browser = lib.mkOption {
-        type = lib.types.enum [ "firefox" "chromium" "zen" "brave" "none" ];
+        type = lib.types.enum [ "firefox" "chromium" "brave" "none" ];
         default = "firefox";
       };
       terminal = lib.mkOption {
@@ -47,7 +49,7 @@ in
         default = "kitty";
       };
       editor = lib.mkOption {
-        type = lib.types.enum [ "neovim" "vscode" "zed" "cursor" "none" ];
+        type = lib.types.enum [ "neovim" "vscode" "zed" "none" ];
         default = "neovim";
       };
       media = lib.mkOption {
@@ -91,7 +93,7 @@ in
       nixpkgs.config.allowUnfree = lib.mkDefault true;
 
       environment.systemPackages =
-        rice.mango ++ rice.shell ++ rice.capture ++ rice.barDeps ++ rice.cli ++ rice.terms ++ appPackages;
+        rice.mango ++ rice.shell ++ rice.capture ++ rice.barDeps ++ rice.cli ++ appPackages;
 
       fonts.packages = rice.fonts;
 
