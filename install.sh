@@ -1629,15 +1629,15 @@ nix_refresh_edots_input() {
 
   c_info "Updating Edots flake input..."
   if [ -f "$etc_dir/flake.lock" ] \
-     && nix_root nix --extra-experimental-features 'nix-command flakes' \
-          flake update edots --flake "path:$etc_dir"; then
+     && (cd "$etc_dir" && nix_root nix --extra-experimental-features \
+          'nix-command flakes' flake update edots); then
     c_ok "Edots flake input is up to date"
     return 0
   fi
 
   c_info "Creating the flake lock file..."
-  if nix_root nix --extra-experimental-features 'nix-command flakes' \
-      flake lock "path:$etc_dir"; then
+  if (cd "$etc_dir" && nix_root nix --extra-experimental-features \
+      'nix-command flakes' flake lock); then
     c_ok "Flake inputs are locked"
     return 0
   fi
@@ -1716,7 +1716,7 @@ Then put these options in configuration.nix:
   };
 
 Update and rebuild:
-  sudo nix flake update edots --flake /etc/nixos
+  cd /etc/nixos && sudo nix flake update edots
   sudo nixos-rebuild switch --flake path:/etc/nixos#YOUR_HOST
 
 Docs: https://ekhub.pp.ua
@@ -2079,7 +2079,7 @@ nixos_reboot_prompt() {
   c_ok "DONE. Reboot → display manager → Edots MangoWM session"
   c_info "Login: $USER_NAME"
   c_info "Updates: sudo nixos-rebuild switch --flake path:/etc/nixos#$EDOTS_FLAKE_HOST"
-  c_dim "Update Edots: sudo nix --extra-experimental-features 'nix-command flakes' flake update edots --flake /etc/nixos"
+  c_dim "Update Edots: cd /etc/nixos && sudo nix --extra-experimental-features 'nix-command flakes' flake update edots"
   if [ "${EDOTS_NO_REBOOT:-0}" = "1" ]; then
     c_info "EDOTS_NO_REBOOT=1 — not rebooting."
     return 0
