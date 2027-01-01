@@ -6,7 +6,7 @@ import "root:/punktum"
 import QtQuick
 import QtQuick.Layouts
 
-// MediaTab — dux-style: розмита обкладинка на фоні, зліва синхронізовані тексти, справа плеєр.
+// MediaTab — розмита обкладинка на фоні, зліва синхронізовані тексти, справа плеєр.
 Item {
     id: root
 

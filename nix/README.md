@@ -77,16 +77,18 @@ nix eval .#nixosModules.edots --apply 'x: x ? config'   # швидкий sanity
 
 ## Інсталятор NixOS
 
-`./install.sh` використовує Dux Modular Shell як NixOS desktop shell. На
-встановленій системі він додає налаштування до `configuration.nix`, генерує
-flake лише для inputs/modules, перевіряє evaluation і тільки тоді запускає
-`nixos-rebuild switch`. Сторонній `flake.nix` не перезаписує.
+`./install.sh` встановлює власний Edots desktop: MangoWM як Wayland compositor
+і Quickshell для панелі та shell-компонентів. На встановленій системі налаштування
+додаються до `configuration.nix`, а згенерований flake лише підключає inputs і
+модулі. Інсталятор перевіряє evaluation до `nixos-rebuild switch` і не
+перезаписує сторонній `flake.nix`.
 
-У свіжому встановленні вибрані програми додаються до профілю користувача через
-`home.packages` у `configuration.nix`. Інсталятор запитує пароль приховано й
-зберігає лише hash у target-системі; відкритий пароль не потрапляє до
-конфігурації чи Nix store. Перед змінами створюється backup; невдала evaluation
-або rebuild на встановленій системі відновлює попередній конфіг.
+Вибрані програми й компоненти задаються опціями `edots.*` у
+`configuration.nix`; Edots-модуль перевіряє package mappings і додає програми
+до системного профілю. Інсталятор запитує пароль приховано й зберігає лише hash
+у target-системі; відкритий пароль не потрапляє до конфігурації чи Nix store.
+Перед змінами створюється backup; невдала evaluation або rebuild на
+встановленій системі відновлює попередній конфіг.
 
 Guided disk mode обмежений UEFI + GPT + EFI + ext4 через `nix-community/disko`.
 Інсталятор показує вибраний диск і вимагає точне підтвердження `ERASE /dev/...`.
@@ -95,13 +97,12 @@ Btrfs, LUKS, swap, dual-boot чи іншої розмітки вручну зм�
 і вибери встановлення на вже змонтований target.
 
 Джерела: [NixOS Installation Guide](https://wiki.nixos.org/wiki/NixOS_Installation_Guide),
-[disko quickstart](https://github.com/nix-community/disko/blob/master/docs/quickstart.md),
-[Dux Modular Shell for NixOS](https://duxlabs.dev/docs/2.0/dms/nixos-flake).
+[disko quickstart](https://github.com/nix-community/disko/blob/master/docs/quickstart.md).
 
-## Опційні Edots-модулі
+## Edots options
 
-`nix/module.nix` і `nix/home.nix` залишаються окремою інтеграцією MangoWM +
-Quickshell для тих, хто хоче саме Edots rice замість DMS. `edots.apps` підтримує
+`nix/module.nix` і `nix/home.nix` — системний та Home Manager модулі,
+які використовує інсталятор. `edots.apps` підтримує
 `fileManager` (`nautilus|dolphin|yazi|none`), `browser`
 (`firefox|chromium|brave|none`), `terminal` (`kitty|ghostty|alacritty|none`),
 `editor` (`neovim|vscode|zed|none`) і `media` (`vlc|mpv|none`). Вибраний пакет,

@@ -2,7 +2,7 @@ import "root:/theme"
 import QtQuick
 import QtQuick.Effects
 
-// ArtBackdrop — розмита обкладинка як фон картки (dux-style). Без обкладинки — порожньо.
+// ArtBackdrop — розмита обкладинка як фон картки. Без обкладинки — порожньо.
 Item {
     id: root
     property url source: ""

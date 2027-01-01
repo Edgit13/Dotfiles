@@ -10,8 +10,8 @@ import QtQuick.Effects
 // і level: 0 (без тіні) або вимикай shadowVisible.
 //
 // Тінь малюється SDF-шейдером RectangularShadow в один прохід — без layer.enabled +
-// MultiEffect. Це той самий підхід, що в dux-shell (elevation_rect.frag), але штатними
-// засобами Qt. На слабких GPU (Intel UHD 620) немає offscreen-текстури та повторного
+// MultiEffect. Шейдерна тінь рендериться штатними засобами Qt. На слабких GPU
+// (Intel UHD 620) немає offscreen-текстури та повторного
 // блюру на кожному кадрі морфу, тож немає «смуги блюру» й просідань під час анімації.
 Item {
     id: root

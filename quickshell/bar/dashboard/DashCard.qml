@@ -4,7 +4,7 @@ import "root:/punktum"
 import QtQuick
 import QtQuick.Layouts
 
-// DashCard — плоска тональна M3 Expressive картка (без тіні, як у dux-shell).
+// DashCard — плоска тональна M3 Expressive картка без тіні.
 // Linear: нейтральна панель, 1px контур, кутові засічки, моно-заголовок з індексом,
 // а колір картки лишається лише сигнальною смугою зверху (fill).
 // DashCard { title: "Погода"; fill: Theme.color.tertiaryContainer; content: [ ... ] }

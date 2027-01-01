@@ -67,7 +67,7 @@ Item {
     }
 
 
-    // Кольорові іконки сторінок (dux-style): тональні пари з теми, по колу за індексом
+    // Кольорові іконки сторінок: тональні пари з теми, по колу за індексом
     function accentBg(i) {
         const c = Theme.color
         return [c.primaryContainer, c.tertiaryContainer, c.successContainer, c.warningContainer, c.errorContainer][((i % 5) + 5) % 5]

@@ -720,7 +720,7 @@ pick_run_mode() {
 banner() {
   local mode="${RUN_MODE:-install}" flags="interactive" ai="local model: none fits" state_str="fresh install"
   local desktop_platform="Arch · Wayland · MangoWM · Quickshell"
-  [ "$OS" = nixos ] && desktop_platform="NixOS · Dux Modular Shell"
+  [ "$OS" = nixos ] && desktop_platform="NixOS · Edots"
   [ "$AUTO" -eq 1 ] && flags="auto"
   [ "$DRY" -eq 1 ] && flags="$flags · dry-run"
   [ "$MINIMAL" -eq 1 ] && flags="$flags · minimal"
@@ -1505,7 +1505,7 @@ ensure_git() {
 git_run() { git "$@"; }
 
 # ════════════════════════ NIXOS (declarative flake flow) ════════════════════════
-# Use the documented Dux Modular Shell flake inputs for NixOS.
+EDOTS_FLAKE_URL="${EDOTS_FLAKE_URL:-github:Edgit13/Dotfiles?dir=nix}"
 EDOTS_FLAKE_HOST="${EDOTS_FLAKE_HOST:-edots}"
 NIX_CONFIG_BACKUP=""
 NIX_FLAKE_BACKUP=""
@@ -1622,14 +1622,14 @@ nix_write_password_hash() {
   rm -f "$tmp"
 }
 
-nix_refresh_dms_input() {
+nix_refresh_edots_input() {
   local etc_dir="$1"
 
-  c_info "Updating Dux Modular Shell flake input..."
+  c_info "Updating Edots flake input..."
   if [ -f "$etc_dir/flake.lock" ] \
      && nix_root nix --extra-experimental-features 'nix-command flakes' \
-          flake update dms --flake "path:$etc_dir"; then
-    c_ok "Dux Modular Shell flake input is up to date"
+          flake update edots --flake "path:$etc_dir"; then
+    c_ok "Edots flake input is up to date"
     return 0
   fi
 
@@ -1671,94 +1671,79 @@ nix_flake_help() {
 ─────────────────────────────────────────────────────────────
 You already have a flake at /etc/nixos/flake.nix.
 
-Keep your flake and add Dux Modular Shell as an input and module:
+Keep your flake and add Edots as an input and module:
 
   # In inputs:
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
   inputs.home-manager.url = "github:nix-community/home-manager";
   inputs.home-manager.inputs.nixpkgs.follows = "nixpkgs";
-  inputs.dms.url = "github:duxlabs-dev/dux-shell/v2.0.0";
-  inputs.dms.inputs.nixpkgs.follows = "nixpkgs";
+  inputs.mango.url = "github:mangowm/mango";
+  inputs.mango.inputs.nixpkgs.follows = "nixpkgs";
+  inputs.edots.url = "$EDOTS_FLAKE_URL";
+  inputs.edots.inputs.nixpkgs.follows = "nixpkgs";
+  inputs.edots.inputs.home-manager.follows = "home-manager";
+  inputs.edots.inputs.mango.follows = "mango";
 
   # In nixosSystem.modules:
   inputs.home-manager.nixosModules.home-manager
-  inputs.dms.nixosModules.dank-material-shell
+  inputs.mango.nixosModules.mango
+  inputs.edots.nixosModules.edots
   ({ ... }: {
-    home-manager.sharedModules = [ inputs.dms.homeModules.dank-material-shell ];
+    home-manager.sharedModules = [ inputs.edots.homeManagerModules.edots ];
   })
 
 Then put these options in configuration.nix:
-  programs.dank-material-shell.enable = true;
-  home-manager.useUserPackages = true;
-  home-manager.useGlobalPkgs = true;
-  home-manager.users."$USER_NAME".programs.dank-material-shell.enable = true;
+
+  edots.enable = true;
+  edots.apps = {
+    fileManager = "${PICK_FM:-nautilus}";
+    browser = "${PICK_BROWSER:-firefox}";
+    terminal = "${PICK_TERM:-kitty}";
+    editor = "${PICK_IDE:-neovim}";
+    media = "${PICK_MEDIA:-vlc}";
+  };
+  programs.mango.enable = true;
+  home-manager.users."$USER_NAME" = { osConfig, lib, ... }: {
+    edots.home.enable = true;
+    edots.home.barStyle = "${PICK_BAR_STYLE:-full}";
+    home.stateVersion = lib.mkDefault osConfig.system.stateVersion;
+  };
 
 Update and rebuild:
-  sudo nix flake update dms --flake /etc/nixos
+  sudo nix flake update edots --flake /etc/nixos
   sudo nixos-rebuild switch --flake path:/etc/nixos#YOUR_HOST
 
-Docs: https://duxlabs.dev/docs/2.0/dms/nixos-flake
+Docs: https://ekhub.pp.ua
 ─────────────────────────────────────────────────────────────
 EOF
 }
 
-# Resolve the NixOS UI selections to packages that exist in the chosen nixpkgs.
-nix_selected_packages() {
-  local -a packages=()
-  case "${PICK_FM:-nautilus}" in
-    nautilus) packages+=(nautilus) ;;
-    dolphin) packages+=(kdePackages.dolphin) ;;
-    yazi) packages+=(yazi) ;;
-  esac
-  case "${PICK_BROWSER:-firefox}" in
-    firefox) packages+=(firefox) ;;
-    chromium) packages+=(chromium) ;;
-    brave) packages+=(brave) ;;
-  esac
-  case "${PICK_TERM:-kitty}" in
-    kitty) packages+=(kitty) ;;
-    ghostty) packages+=(ghostty) ;;
-    alacritty) packages+=(alacritty) ;;
-  esac
-  case "${PICK_IDE:-neovim}" in
-    neovim) packages+=(neovim) ;;
-    vscode) packages+=(vscode) ;;
-    zed) packages+=(zed-editor) ;;
-  esac
-  case "${PICK_MEDIA:-vlc}" in
-    vlc) packages+=(vlc) ;;
-    mpv) packages+=(mpv) ;;
-  esac
-  group_on terminals && packages+=(ghostty alacritty)
-  group_on shell && packages+=(starship tree)
-  group_on ai && packages+=(ollama)
-  printf '    %s\n' "${packages[@]}"
-}
-
 # Keep machine configuration in configuration.nix; the flake only wires inputs.
-nix_write_configuration() {
+nix_write_configuration_edots() {
   local etc_dir="$1" mode="${2:-existing}" disk="${3:-}"
-  local cfg="$etc_dir/configuration.nix" tmp clean closing backup packages_block
-  local disk_block="" user_block="" feature_block=""
+  local cfg="$etc_dir/configuration.nix" tmp clean closing backup
+  local disk_block="" user_block=""
+  local nix_extra_terminals="false" nix_shell_extras="false"
+  local nix_ai="false" nix_gaming="true" nix_flatpak="true" nix_bluetooth="true"
   NIX_CONFIG_BACKUP=""
   [ -f "$cfg" ] || return 1
+
+  group_on terminals && nix_extra_terminals="true"
+  group_on shell && nix_shell_extras="true"
+  group_on ai && nix_ai="true"
+  group_on gaming && nix_gaming="true" || nix_gaming="false"
+  group_on flatpak && nix_flatpak="true" || nix_flatpak="false"
+  group_on bluetooth && nix_bluetooth="true" || nix_bluetooth="false"
 
   if [ "$mode" = "fresh" ]; then
     user_block="  users.users.\"$USER_NAME\" = {
     isNormalUser = true;
     hashedPasswordFile = \"/etc/edots-password-hash\";
-    extraGroups = [ \"wheel\" \"networkmanager\" \"video\" \"audio\" \"input\" ];
+    extraGroups = [ \"wheel\" \"networkmanager\" \"video\" \"audio\" \"input\" \"libvirtd\" ];
   };
 
 "
   fi
-  [ "$nix_gaming" != "true" ] || feature_block+="  programs.steam.enable = lib.mkDefault true;
-"
-  [ "$nix_bluetooth" != "true" ] || feature_block+="  hardware.bluetooth.enable = lib.mkDefault true;
-"
-  [ "$nix_flatpak" != "true" ] || feature_block+="  services.flatpak.enable = lib.mkDefault true;
-"
-  packages_block="$(nix_selected_packages)"
 
   if [ -n "$disk" ]; then
     [[ "$disk" =~ ^/dev/[a-zA-Z0-9._/-]+$ ]] || {
@@ -1827,7 +1812,7 @@ nix_write_configuration() {
     *)
       rm -f "$clean" "$tmp"
       c_err "$cfg does not end with a plain NixOS module attrset; refusing to modify it."
-      c_info "Keep your configuration unchanged and add DMS manually using the integration guide."
+      c_info "Keep your configuration unchanged and add Edots manually using the integration guide."
       return 1 ;;
   esac
   if ! awk '
@@ -1847,16 +1832,36 @@ nix_write_configuration() {
   cat >> "$tmp" <<EOF
 
 # >>> EDOTS CONFIG BEGIN
-  programs.dank-material-shell.enable = true;
-  nixpkgs.config.allowUnfree = lib.mkDefault true;
-  nix.settings.experimental-features = [ "nix-command" "flakes" ];
-  $feature_block
+  edots.enable = true;
+  edots.apps = {
+    fileManager = "${PICK_FM:-nautilus}";
+    browser = "${PICK_BROWSER:-firefox}";
+    terminal = "${PICK_TERM:-kitty}";
+    editor = "${PICK_IDE:-neovim}";
+    media = "${PICK_MEDIA:-vlc}";
+  };
+  edots.components.extraTerminals = $nix_extra_terminals;
+  edots.components.shellExtras = $nix_shell_extras;
+  edots.components.ai = $nix_ai;
+  edots.components.gaming = $nix_gaming;
+  edots.bluetooth.enable = $nix_bluetooth;
+  edots.steam.enable = $nix_gaming;
+  edots.printing.enable = true;
+  edots.flatpak.enable = $nix_flatpak;
+
+  programs.mango.enable = true;
   home-manager.useUserPackages = true;
   home-manager.useGlobalPkgs = true;
-  home-manager.users."$USER_NAME" = { osConfig, lib, pkgs, ... }: {
-    programs.dank-material-shell.enable = true;
-    home.packages = with pkgs; [
-$packages_block    ];
+  home-manager.users."$USER_NAME" = { osConfig, lib, ... }: {
+    edots.home.enable = true;
+    edots.home.barStyle = "${PICK_BAR_STYLE:-full}";
+    edots.home.applications = {
+      fileManager = "${PICK_FM:-nautilus}";
+      browser = "${PICK_BROWSER:-firefox}";
+      terminal = "${PICK_TERM:-kitty}";
+      editor = "${PICK_IDE:-neovim}";
+      media = "${PICK_MEDIA:-vlc}";
+    };
     home.stateVersion = lib.mkDefault osConfig.system.stateVersion;
   };
 
@@ -1889,7 +1894,6 @@ EOF
 nix_write_flake() {
   local etc_dir="$1" mode="${2:-existing}" disk="${3:-}"
   local arch cfg tmp dest hw_import="" backup
-  local nix_gaming="true" nix_flatpak="true" nix_bluetooth="true"
   arch="$(nix_arch)"
   cfg="$etc_dir/configuration.nix"
   dest="$etc_dir/flake.nix"
@@ -1902,16 +1906,13 @@ nix_write_flake() {
   fi
 
   if [ -f "$dest" ] \
-     && ! grep -Eq 'Generated by Edots install\.sh|github:duxlabs-dev/dux-shell/v2\.0\.0' "$dest"; then
+     && ! grep -Fq 'Generated by Edots install.sh' "$dest" \
+     && ! grep -Fq "$EDOTS_FLAKE_URL" "$dest"; then
     c_err "$dest is not an installer-generated flake; it was left untouched."
     return 1
   fi
 
-  group_on gaming && nix_gaming="true" || nix_gaming="false"
-  group_on flatpak && nix_flatpak="true" || nix_flatpak="false"
-  group_on bluetooth && nix_bluetooth="true" || nix_bluetooth="false"
-
-  nix_write_configuration "$etc_dir" "$mode" "$disk" || return 1
+  nix_write_configuration_edots "$etc_dir" "$mode" "$disk" || return 1
 
   tmp="$(mktemp)"
   cat > "$tmp" <<EOF
@@ -1919,18 +1920,18 @@ nix_write_flake() {
 # Flake wires inputs/modules. Machine settings live in ./configuration.nix.
 # Rebuild:  sudo nixos-rebuild switch --flake path:$etc_dir#$EDOTS_FLAKE_HOST
 {
-  description = "NixOS configuration with Dux Modular Shell";
+  description = "Edots NixOS configuration";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
-
-    dms = {
-      url = "github:duxlabs-dev/dux-shell/v2.0.0";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     home-manager = {
       url = "github:nix-community/home-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    mango = {
+      url = "github:mangowm/mango";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -1938,9 +1939,16 @@ nix_write_flake() {
       url = "github:nix-community/disko/latest";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    edots = {
+      url = "$EDOTS_FLAKE_URL";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+      inputs.mango.follows = "mango";
+    };
   };
 
-  outputs = { self, nixpkgs, home-manager, dms, disko, ... }:
+  outputs = { self, nixpkgs, home-manager, mango, disko, edots, ... }:
   let
     system = "$arch";
   in {
@@ -1949,10 +1957,11 @@ nix_write_flake() {
       modules = [
 ${hw_import}        ./configuration.nix
         home-manager.nixosModules.home-manager
-        dms.nixosModules.dank-material-shell
+        mango.nixosModules.mango
         disko.nixosModules.disko
+        edots.nixosModules.edots
         ({ ... }: {
-          home-manager.sharedModules = [ dms.homeModules.dank-material-shell ];
+          home-manager.sharedModules = [ edots.homeManagerModules.edots ];
         })
       ];
     };
@@ -1981,12 +1990,12 @@ EOF
     return 1
   fi
   rm -f "$tmp"
-  c_ok "wrote $dest (Dux Modular Shell remote input)"
+    c_ok "wrote $dest (Edots desktop modules)"
 }
 
 nix_manual_steps() {
   cat <<EOF
-NixOS + Dux Modular Shell install choices:
+  NixOS + Edots install choices:
 
   Guided install uses nix-community/disko with a GPT + EFI + ext4 layout.
   The selected disk is erased only after an exact-path confirmation.
@@ -1999,7 +2008,7 @@ NixOS + Dux Modular Shell install choices:
 
 Alternative (already running NixOS):
   Follow the flake snippet printed by the installer help, or see:
-  Docs: https://duxlabs.dev/docs/2.0/dms/nixos-flake
+  Docs: https://ekhub.pp.ua
 EOF
 }
 
@@ -2050,13 +2059,13 @@ nixos_install_target() {
     nix_restore_after_failure "$etc"
     return 1
   }
-  nix_refresh_dms_input "$etc" || return 1
+  nix_refresh_edots_input "$etc" || return 1
   nix_check_config "path:$etc" || return 1
 
-  c_info "Installing NixOS with Dux Modular Shell..."
+  c_info "Installing NixOS with Edots..."
   c_dim "  config: path:$etc#$EDOTS_FLAKE_HOST"
   c_dim "  disk:   ${disk:-already mounted at /mnt}"
-  c_dim "  shell:  https://github.com/duxlabs-dev/dux-shell"
+  c_dim "  desktop: MangoWM + Quickshell (Edots)"
 
   if nix_root env NIX_CONFIG="$NIX_CONFIG" \
         nixos-install --flake "path:$etc#$EDOTS_FLAKE_HOST" --no-root-passwd; then
@@ -2070,10 +2079,10 @@ nixos_install_target() {
 
 nixos_reboot_prompt() {
   echo
-  c_ok "DONE. Reboot → display manager → Dux Shell session"
+  c_ok "DONE. Reboot → display manager → Edots MangoWM session"
   c_info "Login: $USER_NAME"
   c_info "Updates: sudo nixos-rebuild switch --flake path:/etc/nixos#$EDOTS_FLAKE_HOST"
-  c_dim "Update DMS: sudo nix --extra-experimental-features 'nix-command flakes' flake update dms --flake /etc/nixos"
+  c_dim "Update Edots: sudo nix --extra-experimental-features 'nix-command flakes' flake update edots --flake /etc/nixos"
   if [ "${EDOTS_NO_REBOOT:-0}" = "1" ]; then
     c_info "EDOTS_NO_REBOOT=1 — not rebooting."
     return 0
@@ -2248,7 +2257,7 @@ nixos_rebuild_current() {
     nix_restore_after_failure /etc/nixos
     return 1
   }
-  nix_refresh_dms_input /etc/nixos || {
+  nix_refresh_edots_input /etc/nixos || {
     nix_restore_after_failure /etc/nixos
     return 1
   }
@@ -2262,9 +2271,9 @@ nixos_rebuild_current() {
         nixos-rebuild switch --flake "path:/etc/nixos#$EDOTS_FLAKE_HOST"; then
     echo
     c_ok "nixos-rebuild: success"
-    c_ok "Dux Modular Shell is enabled; the selected applications are in the user profile."
+    c_ok "Edots MangoWM and Quickshell are enabled with your selected applications."
     c_info "Next updates: sudo nixos-rebuild switch --flake path:/etc/nixos#$EDOTS_FLAKE_HOST"
-    c_info "Docs: https://duxlabs.dev/docs/2.0/dms/nixos-flake"
+    c_info "Docs: https://ekhub.pp.ua"
     return 0
   fi
 
@@ -2326,7 +2335,7 @@ install_nixos() {
     else
       echo
       c_info "Installed NixOS detected."
-      echo "  [r] Add Dux Modular Shell and rebuild (default)"
+      echo "  [r] Add Edots desktop and rebuild (default)"
       echo "  [i] Fresh install to a disk (requires exact erase confirmation)"
       echo "  [m] Show manual install steps"
       echo "  [q] Quit"
