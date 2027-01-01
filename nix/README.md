@@ -77,56 +77,37 @@ nix eval .#nixosModules.edots --apply 'x: x ? config'   # швидкий sanity
 
 ## Інсталятор NixOS
 
-`./install.sh` розрізняє встановлену систему й live ISO. На встановленій системі
-додає Edots до `configuration.nix`, перевіряє evaluation, і лише потім запускає
-`nixos-rebuild switch`. Існуючий сторонній `flake.nix` не перезаписує: показує
-інструкції для ручної інтеграції.
+`./install.sh` використовує Dux Modular Shell як NixOS desktop shell. На
+встановленій системі він додає налаштування до `configuration.nix`, генерує
+flake лише для inputs/modules, перевіряє evaluation і тільки тоді запускає
+`nixos-rebuild switch`. Сторонній `flake.nix` не перезаписує.
 
-Для нового UEFI-інсталу guided mode використовує `nix-community/disko` з GPT,
-EFI та ext4. Перед форматуванням показує повний диск і вимагає ввести точний
-рядок `ERASE /dev/...`; `--auto` не обирає диск самостійно та вимагає явно
-передати `--disk=/dev/... --erase-disk`. Для BIOS, Btrfs, LUKS, dual-boot чи
-іншого custom layout вручну розміть і змонтуй розділи в `/mnt`, потім вибери
-встановлення на змонтований target.
+У свіжому встановленні вибрані програми додаються до профілю користувача через
+`home.packages` у `configuration.nix`. Інсталятор запитує пароль приховано й
+зберігає лише hash у target-системі; відкритий пароль не потрапляє до
+конфігурації чи Nix store. Перед змінами створюється backup; невдала evaluation
+або rebuild на встановленій системі відновлює попередній конфіг.
 
-У свіжому інсталі вибрані програми, компоненти, користувач, пароль-хеш і
-`disko.devices` записуються в `/mnt/etc/nixos/configuration.nix`. Пароль
-запитується приховано та зберігається окремо як hash у target-системі; він не
-потрапляє до Nix store. `/mnt/etc/nixos/flake.nix` лише підключає inputs і
-модулі. Конфіги перед оновленням зберігаються з timestamp backup; невдала
-evaluation або rebuild на встановленій системі повертає попередній конфіг.
+Guided disk mode обмежений UEFI + GPT + EFI + ext4 через `nix-community/disko`.
+Інсталятор показує вибраний диск і вимагає точне підтвердження `ERASE /dev/...`.
+`--auto` не вгадує диск: потрібні явні `--disk=/dev/... --erase-disk`. Для BIOS,
+Btrfs, LUKS, swap, dual-boot чи іншої розмітки вручну змонтуй систему в `/mnt`
+і вибери встановлення на вже змонтований target.
 
-Guided disk mode свідомо обмежений UEFI + ext4. Інші filesystem, шифрування,
-swap, BIOS та dual-boot мають пройти через ручне монтування — інсталятор не
-вгадує небезпечну або machine-specific розмітку.
-
-Цей потік спирається на стандартну послідовність NixOS `nixos-generate-config`
-→ `nixos-install` та на реальні шаблони `disko`:
-[NixOS Installation Guide](https://wiki.nixos.org/wiki/NixOS_Installation_Guide),
+Джерела: [NixOS Installation Guide](https://wiki.nixos.org/wiki/NixOS_Installation_Guide),
 [disko quickstart](https://github.com/nix-community/disko/blob/master/docs/quickstart.md),
-[disko templates](https://github.com/nix-community/disko-templates).
+[Dux Modular Shell for NixOS](https://duxlabs.dev/docs/2.0/dms/nixos-flake).
 
-Бар стартує systemd user-сервісом (`edots-bar`) з явним `-p` до вашого
-`shell.qml` + `Restart=on-failure` — після сліпу/падіння піднімається саме
-ваш конфіг, а не дефолтний.
+## Опційні Edots-модулі
 
-## Feature flags (module.nix)
+`nix/module.nix` і `nix/home.nix` залишаються окремою інтеграцією MangoWM +
+Quickshell для тих, хто хоче саме Edots rice замість DMS. `edots.apps` підтримує
+`fileManager` (`nautilus|dolphin|yazi|none`), `browser`
+(`firefox|chromium|brave|none`), `terminal` (`kitty|ghostty|alacritty|none`),
+`editor` (`neovim|vscode|zed|none`) і `media` (`vlc|mpv|none`). Вибраний пакет,
+якщо відсутній у nixpkgs, завершує evaluation з явною помилкою.
 
-`edots.bluetooth.enable` (true) · `edots.virtualization.enable` (true — libvirtd/QEMU/virt-manager,
-користувача додано в групу `libvirtd`) · `edots.vmGuest` (`none|virtualbox|vmware` — guest additions,
-якщо NixOS ВСЕРЕДИНІ ВМ) · `edots.steam.enable` · `edots.printing.enable` · `edots.flatpak.enable`.
-
-`edots.apps` повторює вибір normal-інсталлера:
-`fileManager` (`nautilus|dolphin|yazi|none`) ·
-`browser` (`firefox|chromium|brave|none`) ·
-`terminal` (`kitty|ghostty|alacritty|none`) ·
-`editor` (`neovim|vscode|zed|none`) ·
-`media` (`vlc|mpv|none`).
-
-Вибрані програми явно додаються в `environment.systemPackages`. Якщо вибраний
-пакет відсутній у nixpkgs, evaluation завершується з поясненням замість тихого
-пропуску. Zen Browser, Cursor та Edots Files не пропонуються NixOS UI: для них
-ще немає перевіреного package mapping, тож інсталятор не обіцяє їх встановити.
-
-Після першого входу пароль вже заданий під час встановлення; за потреби його
-можна змінити командою `passwd`.
+Модуль також надає `edots.bluetooth.enable`,
+`edots.virtualization.enable` (libvirt/QEMU/virt-manager),
+`edots.vmGuest` (`none|virtualbox|vmware`), `edots.steam.enable`,
+`edots.printing.enable` і `edots.flatpak.enable`.

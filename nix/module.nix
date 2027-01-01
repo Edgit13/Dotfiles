@@ -98,8 +98,6 @@ in
       fonts.packages = rice.fonts;
 
       networking.networkmanager.enable = true;
-      services.openssh.enable = lib.mkDefault true;
-      networking.firewall.allowedTCPPorts = lib.mkDefault [ 22 ];
 
       services.pipewire = {
         enable = true;

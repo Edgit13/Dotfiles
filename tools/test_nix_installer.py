@@ -66,16 +66,37 @@ class NixInstallerTests(unittest.TestCase):
         config = (self.config / "configuration.nix").read_text(encoding="utf-8")
         flake = (self.config / "flake.nix").read_text(encoding="utf-8")
         self.assertIn('networking.hostName = "kept-host";', config)
-        self.assertIn('fileManager = "nautilus";', config)
+        self.assertIn("programs.dank-material-shell.enable = true;", config)
+        self.assertIn("home.packages = with pkgs; [", config)
+        self.assertIn("nautilus", config)
+        self.assertIn("firefox", config)
         self.assertIn('hashedPasswordFile = "/etc/edots-password-hash";', config)
         self.assertIn('device = "/dev/vda";', config)
         self.assertNotIn("initialPassword", config)
         self.assertNotIn("never-write-this-password", config)
         self.assertEqual(config.count("# >>> EDOTS CONFIG BEGIN"), 1)
         self.assertEqual(config.count("# <<< EDOTS CONFIG END"), 1)
+        self.assertIn("dms.nixosModules.dank-material-shell", flake)
+        self.assertIn("dms.homeModules.dank-material-shell", flake)
         self.assertIn("disko.nixosModules.disko", flake)
         self.assertIn("./configuration.nix", flake)
         self.assertNotIn("nix.settings.trusted-users", config)
+        self.assertNotIn("inputs.", config)
+        self.assertNotIn("never-write-this-password", flake)
+        self.assertNotIn("initialPassword", flake)
+
+    def test_selected_nix_applications_map_to_installable_packages(self):
+        result = self.run_writer(
+            EDOTS_FM="dolphin",
+            EDOTS_BROWSER="brave",
+            EDOTS_TERM="alacritty",
+            EDOTS_IDE="zed",
+            EDOTS_MEDIA="mpv",
+        )
+        self.assertEqual(result.returncode, 0, result.stdout)
+        config = (self.config / "configuration.nix").read_text(encoding="utf-8")
+        for package in ("kdePackages.dolphin", "brave", "alacritty", "zed-editor", "mpv"):
+            self.assertIn(package, config)
 
     def test_writer_is_idempotent(self):
         first = self.run_writer()
@@ -97,6 +118,7 @@ class NixInstallerTests(unittest.TestCase):
         self.assertNotIn("disko.devices", config)
         self.assertNotIn("hashedPasswordFile", config)
         self.assertNotIn('users.users."testuser"', config)
+        self.assertIn("programs.dank-material-shell.enable = true;", config)
         self.assertIn('home-manager.users."testuser"', config)
 
     def test_writer_refuses_nonstandard_file_ending_without_changing_it(self):
@@ -111,9 +133,34 @@ class NixInstallerTests(unittest.TestCase):
         self.assertEqual(path.read_text(encoding="utf-8"), original)
         self.assertFalse((self.config / "flake.nix").exists())
 
+    def test_writer_leaves_a_user_managed_flake_and_config_untouched(self):
+        flake_path = self.config / "flake.nix"
+        flake_path.write_text("{ description = \"user flake\"; }\n", encoding="utf-8")
+        config_path = self.config / "configuration.nix"
+        original_config = config_path.read_text(encoding="utf-8")
+
+        result = self.run_writer()
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("left untouched", result.stdout)
+        self.assertEqual(flake_path.read_text(encoding="utf-8"), '{ description = "user flake"; }\n')
+        self.assertEqual(config_path.read_text(encoding="utf-8"), original_config)
+
     def test_writer_refuses_to_duplicate_user_managed_home_manager_options(self):
         path = self.config / "configuration.nix"
         original = '{ ... }: {\n  home-manager.users.alice = { };\n}\n'
+        path.write_text(original, encoding="utf-8")
+
+        result = self.run_writer()
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("already defines options", result.stdout)
+        self.assertEqual(path.read_text(encoding="utf-8"), original)
+        self.assertFalse((self.config / "flake.nix").exists())
+
+    def test_writer_refuses_to_duplicate_user_managed_nix_options(self):
+        path = self.config / "configuration.nix"
+        original = '{ ... }: {\n  hardware.bluetooth.enable = false;\n}\n'
         path.write_text(original, encoding="utf-8")
 
         result = self.run_writer()

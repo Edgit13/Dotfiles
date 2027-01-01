@@ -29,8 +29,9 @@
     pkgs.wlopm                  # swayidle / sessionidle DPMS
     pkgs.networkmanagerapplet   # nm-applet (tray)
     pkgs.blueman
+    pkgs.swaync
     pkgs.swayidle
-    pkgs.swaylock              # lock.sh / idle lock
+    pkgs.swaylock-effects
     pkgs.rofi
     pkgs.kitty                  # upkg / термінал у Task Manager
     pkgs.gammastep              # нічний режим (Night light)
@@ -51,9 +52,9 @@
     pkgs.fira-code
     pkgs.material-symbols        # Material Symbols (іконки бару)
     pkgs.noto-fonts
-    pkgs.noto-fonts-color-emoji
+    pkgs.noto-fonts-emoji
     pkgs.noto-fonts-cjk-sans
-    pkgs.dejavu_fonts
+    pkgs.ttf-dejavu
     # SF Pro Display / SF Mono — НЕ у вільних репозиторіях (Apple).
     # Покласти вручну: ~/.local/share/fonts/  (див. README «Відомі прогалини»)
   ];
