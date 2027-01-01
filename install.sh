@@ -1488,6 +1488,14 @@ nix_prepare() {
 }extra-experimental-features = nix-command flakes"
 }
 
+nix_flake_command_help() {
+  cat <<EOF
+  sudo nix --extra-experimental-features 'nix-command flakes' \\
+    flake update edots --flake /etc/nixos
+  sudo nixos-rebuild switch --flake path:/etc/nixos#edots
+EOF
+}
+
 nix_validate_choices() {
   local invalid=0
   case "${PICK_FM:-nautilus}" in
@@ -1611,7 +1619,9 @@ Add Edots the duxlabs way (remote input + modules):
   })
 
 Then:
-  sudo nixos-rebuild switch --flake /etc/nixos#YOUR_HOST
+  sudo nix --extra-experimental-features 'nix-command flakes' \
+    flake update edots --flake /etc/nixos
+  sudo nixos-rebuild switch --flake path:/etc/nixos#YOUR_HOST
 
 Docs: https://ekhub.pp.ua
 ─────────────────────────────────────────────────────────────
@@ -1797,6 +1807,8 @@ Manual NixOS + Edots (UEFI):
 Alternative (already running NixOS):
   Follow the flake snippet printed by the installer help, or see:
   Docs: https://ekhub.pp.ua
+  Update an existing Edots flake with:
+$(nix_flake_command_help)
 EOF
 }
 
@@ -1851,6 +1863,8 @@ nixos_reboot_prompt() {
   c_ok "DONE. Reboot → SDDM → MangoWM session"
   c_info "Login: $USER_NAME / $USER_PASS  → then run: passwd"
   c_info "Updates: sudo nixos-rebuild switch --flake path:/etc/nixos#$EDOTS_FLAKE_HOST"
+  c_dim "With flakes disabled in your shell:"
+  c_dim "  sudo nix --extra-experimental-features 'nix-command flakes' flake update edots --flake /etc/nixos"
   if [ "${EDOTS_NO_REBOOT:-0}" = "1" ]; then
     c_info "EDOTS_NO_REBOOT=1 — not rebooting."
     return 0
