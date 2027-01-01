@@ -1488,6 +1488,27 @@ nix_prepare() {
 }extra-experimental-features = nix-command flakes"
 }
 
+# Evaluate the final system derivation before nixos-rebuild/nixos-install.
+# This catches broken home-manager links and missing package/module attributes
+# early, while the current system is still untouched.
+nix_check_config() {
+  local flake_ref="$1"
+  local attr="nixosConfigurations.${EDOTS_FLAKE_HOST}.config.system.build.toplevel.drvPath"
+
+  c_info "Checking NixOS configuration..."
+  if nix --extra-experimental-features 'nix-command flakes' \
+      eval --impure --raw "${flake_ref}#${attr}" >/dev/null 2>&1; then
+    c_ok "NixOS configuration evaluates"
+    return 0
+  fi
+
+  c_err "NixOS configuration failed to evaluate."
+  nix --extra-experimental-features 'nix-command flakes' \
+    eval --impure --raw --show-trace "${flake_ref}#${attr}"
+  c_info "The current system was not changed."
+  return 1
+}
+
 # ── help text for users who already manage their own flake ──
 nix_flake_help() {
   cat <<EOF
@@ -1711,6 +1732,8 @@ nixos_install_target() {
 
   nix_write_flake "$etc" fresh || return 1
 
+  nix_check_config "path:$etc" || return 1
+
   c_info "Installing NixOS with Edots (Nix fetches remote flake inputs)..."
   c_dim "  flake: path:$etc#$EDOTS_FLAKE_HOST"
   c_dim "  edots: $EDOTS_FLAKE_URL"
@@ -1866,6 +1889,8 @@ nixos_rebuild_current() {
   fi
 
   nix_write_flake /etc/nixos existing || return 1
+
+  nix_check_config "path:/etc/nixos" || return 1
 
   c_info "Building: nixos-rebuild switch --flake path:/etc/nixos#$EDOTS_FLAKE_HOST"
   c_dim "  edots input: $EDOTS_FLAKE_URL  (remote — no local git required)"
