@@ -35,6 +35,8 @@ in
   config = lib.mkIf cfg.enable (lib.mkMerge [
     # ── Ядро rice ──
     {
+      nixpkgs.config.allowUnfree = lib.mkDefault true;
+
       environment.systemPackages =
         rice.mango ++ rice.shell ++ rice.capture ++ rice.barDeps ++ rice.cli ++ rice.terms;
 

@@ -1558,6 +1558,7 @@ Add Edots the duxlabs way (remote input + modules):
     edots.enable = true;
     programs.mango.enable = true;
     services.displayManager.defaultSession = lib.mkDefault "mango";
+    nixpkgs.config.allowUnfree = lib.mkDefault true;
     home-manager.useUserPackages = true;
     home-manager.useGlobalPkgs = true;
     home-manager.users."$USER_NAME" = { osConfig, lib, ... }: {
@@ -1652,6 +1653,8 @@ ${hw_import}        ./configuration.nix
           edots.enable = true;
           programs.mango.enable = true;
           services.displayManager.defaultSession = lib.mkDefault "mango";
+
+          nixpkgs.config.allowUnfree = lib.mkDefault true;
 
           home-manager.useUserPackages = true;
           home-manager.useGlobalPkgs = true;
