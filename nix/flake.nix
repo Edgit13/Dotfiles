@@ -7,13 +7,9 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    mango = {
-      url = "github:mangowm/mango";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
   };
 
-  outputs = inputs@{ self, nixpkgs, home-manager, mango, ... }:
+  outputs = inputs@{ self, nixpkgs, home-manager, ... }:
   let
     lib = nixpkgs.lib;
   in {
@@ -27,12 +23,9 @@
       modules = [
         ./host.nix
         home-manager.nixosModules.home-manager
-        mango.nixosModules.mango
         ./module.nix
         ({ ... }: {
           edots.enable = true;
-          programs.mango.enable = true;
-          services.displayManager.defaultSession = "mango";
           home-manager.useUserPackages = true;
           home-manager.useGlobalPkgs = true;
         })

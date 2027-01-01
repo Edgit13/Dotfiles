@@ -8,7 +8,7 @@
 
 | Файл | Призначення |
 |---|---|
-| `flake.nix` | inputs (nixpkgs-unstable, home-manager, офіційний `github:mangowm/mango`) + модулі |
+| `flake.nix` | inputs (nixpkgs-unstable, home-manager) + модулі |
 | `rice.nix` | пакетне ядро rice (shell/capture/barDeps/cli/terms/fonts) |
 | `module.nix` | NixOS: пакети, шрифти, pipewire/bluetooth/NetworkManager, портали |
 | `home.nix` | home-manager: symlink-конфіги з репо + user-пакети + session vars |
@@ -21,18 +21,12 @@
 {
   inputs.edots.url = "github:Edgit13/Dotfiles";   # або path:./Dotfiles
   inputs.edots.inputs.nixpkgs.follows = "nixpkgs";
-  inputs.mango.url = "github:mangowm/mango";
-  inputs.mango.inputs.nixpkgs.follows = "nixpkgs";
-
-  outputs = inputs@{ self, nixpkgs, home-manager, edots, mango, ... }: {
+  outputs = inputs@{ self, nixpkgs, home-manager, edots, ... }: {
     nixosConfigurations.HOST = nixpkgs.lib.nixosSystem {
       modules = [
         ./hardware-configuration.nix
         home-manager.nixosModules.home-manager
-        mango.nixosModules.mango          # programs.mango.enable = true
         edots.nixosModules.edots          # edots.enable = true
-        { programs.mango.enable = true;
-          services.displayManager.defaultSession = "mango"; }
       ];
     };
   };
@@ -63,9 +57,8 @@
 4. **CompositorFx** дописує `blur_layer` рядки в `mango/config.conf` — symlink
    пропускає запис у робочу копію репо (git diff після зміни blur — норма;
    альтернатива: тримати mango-config окремою копією, не symlink).
-5. **Сесія MangoWM**: з `mango.nixosModules.mango` — `programs.mango.enable` +
-   `services.displayManager.defaultSession = "mango"`. Без flake: nixpkgs
-   `pkgs.mangowc` + власний `share/wayland-sessions/mango.desktop`.
+5. **Сесія MangoWM**: інсталятор використовує звичайний nixpkgs-пакет
+   `pkgs.mangowc` і генерує `mango.desktop`; окремий Mango flake input не потрібен.
 6. **Драйвери/GPU, hostname, luks, swap** — machine-specific, поза scope rice.
 
 ## Перевірка
@@ -77,14 +70,16 @@ nix eval .#nixosModules.edots --apply 'x: x ? config'   # швидкий sanity
 
 ## Інсталятор NixOS
 
-`./install.sh` встановлює власний Edots desktop: MangoWM як Wayland compositor
-і Quickshell для панелі та shell-компонентів. На встановленій системі налаштування
-додаються до `configuration.nix`, а згенерований flake лише підключає inputs і
-модулі. Інсталятор перевіряє evaluation до `nixos-rebuild switch` і не
-перезаписує сторонній `flake.nix`.
+`./install.sh` встановлює власний Edots desktop: MangoWM із nixpkgs і Quickshell
+для панелі та shell-компонентів. На встановленій системі інсталятор зберігає
+чинні параметри `configuration.nix` і створює окремий `edots-installer.nix` модуль;
+flake підключає обидва файли та inputs. Так чинні налаштування користувача не
+перезаписуються й не блокують установку через дублювання атрибутів. Старий
+позначений блок інсталятора переноситься в новий файл із резервною копією.
+Інсталятор перевіряє evaluation до `nixos-rebuild switch` і не перезаписує сторонній flake.
 
 Вибрані програми й компоненти задаються опціями `edots.*` у
-`configuration.nix`; Edots-модуль перевіряє package mappings і додає програми
+`edots-installer.nix`; Edots-модуль перевіряє package mappings і додає програми
 до системного профілю. Інсталятор запитує пароль приховано й зберігає лише hash
 у target-системі; відкритий пароль не потрапляє до конфігурації чи Nix store.
 Перед змінами створюється backup; невдала evaluation або rebuild на

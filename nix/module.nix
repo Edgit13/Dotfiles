@@ -3,6 +3,19 @@
 
 let
   rice = import ./rice.nix { inherit pkgs; };
+  mangoSession = (pkgs.runCommand "mango-session" { } ''
+    mkdir -p "$out/share/wayland-sessions"
+    printf '%s\n' \
+      '[Desktop Entry]' \
+      'Name=Mango' \
+      'Comment=Mango Wayland Compositor' \
+      'Exec=${pkgs.mangowc}/bin/mango' \
+      'Type=Application' \
+      'DesktopNames=Mango' \
+      > "$out/share/wayland-sessions/mango.desktop"
+  '') // {
+    providedSessions = [ "mango" ];
+  };
   cfg = config.edots;
   requiredPackage = name:
     let package = lib.attrByPath (lib.splitString "." name) null pkgs;
@@ -97,22 +110,22 @@ in
 
       fonts.packages = rice.fonts;
 
-      networking.networkmanager.enable = true;
+      networking.networkmanager.enable = lib.mkDefault true;
 
       services.pipewire = {
-        enable = true;
-        alsa.enable = true;
-        alsa.support32Bit = true;
-        pulse.enable = true;
-        jack.enable = true;
+        enable = lib.mkDefault true;
+        alsa.enable = lib.mkDefault true;
+        alsa.support32Bit = lib.mkDefault true;
+        pulse.enable = lib.mkDefault true;
+        jack.enable = lib.mkDefault true;
       };
-      security.rtkit.enable = true;
+      security.rtkit.enable = lib.mkDefault true;
 
       services.power-profiles-daemon.enable = lib.mkDefault true;
       services.upower.enable = lib.mkDefault true;
 
       xdg.portal = {
-        enable = true;
+        enable = lib.mkDefault true;
         extraPortals = [
           pkgs.xdg-desktop-portal-wlr
           pkgs.xdg-desktop-portal-gtk
@@ -124,6 +137,7 @@ in
       services.displayManager.sddm.enable = lib.mkDefault true;
       services.displayManager.sddm.wayland.enable = lib.mkDefault true;
       services.displayManager.defaultSession = lib.mkDefault "mango";
+      services.displayManager.sessionPackages = [ mangoSession ];
 
       # Бар: systemd user-сервіс із явним -p (фікс «дефолтний конф після сліпу»).
       systemd.user.services.edots-bar = {
@@ -141,12 +155,12 @@ in
 
     # ── Фічі (кожна вимкнена — просто не оголошується) ──
     (lib.mkIf cfg.bluetooth.enable {
-      hardware.bluetooth.enable = true;
+      hardware.bluetooth.enable = lib.mkDefault true;
     })
 
     (lib.mkIf cfg.virtualization.enable {
-      virtualisation.libvirtd.enable = true;
-      virtualisation.spiceUSBRedirection.enable = true;
+      virtualisation.libvirtd.enable = lib.mkDefault true;
+      virtualisation.spiceUSBRedirection.enable = lib.mkDefault true;
       environment.systemPackages = [ pkgs.virt-manager pkgs.qemu_kvm ];
     })
 
@@ -158,15 +172,15 @@ in
     })
 
     (lib.mkIf cfg.steam.enable {
-      programs.steam.enable = true;
+      programs.steam.enable = lib.mkDefault true;
     })
 
     (lib.mkIf cfg.printing.enable {
-      services.printing.enable = true;
+      services.printing.enable = lib.mkDefault true;
     })
 
     (lib.mkIf cfg.flatpak.enable {
-      services.flatpak.enable = true;
+      services.flatpak.enable = lib.mkDefault true;
     })
   ]);
 }

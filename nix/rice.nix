@@ -4,7 +4,7 @@
 
 {
   # --- Композитор та shell ---
-  mango = [ pkgs.mangowc ];                 # або pkgs.mango-nightly через flake mango
+  mango = [ pkgs.mangowc ];
   shell = [ pkgs.quickshell ];              # nixpkgs-unstable; для git-версії — flake input
 
   # --- Capture / OCR / Lens / запис (screentool у bar shell) ---

@@ -59,34 +59,33 @@ class NixInstallerTests(unittest.TestCase):
             check=False,
         )
 
-    def test_writer_keeps_configuration_in_one_nix_file_and_wires_flake(self):
+    def test_writer_preserves_machine_config_and_wires_edots_module(self):
         result = self.run_writer()
         self.assertEqual(result.returncode, 0, result.stdout)
 
         config = (self.config / "configuration.nix").read_text(encoding="utf-8")
+        module = (self.config / "edots-installer.nix").read_text(encoding="utf-8")
         flake = (self.config / "flake.nix").read_text(encoding="utf-8")
         self.assertIn('networking.hostName = "kept-host";', config)
-        self.assertIn("edots.enable = true;", config)
-        self.assertIn('fileManager = "nautilus";', config)
-        self.assertIn('browser = "firefox";', config)
-        self.assertIn("edots.home.enable = true;", config)
-        self.assertIn("programs.mango.enable = true;", config)
-        self.assertIn('hashedPasswordFile = "/etc/edots-password-hash";', config)
-        self.assertIn('device = "/dev/vda";', config)
-        self.assertNotIn("initialPassword", config)
-        self.assertNotIn("never-write-this-password", config)
-        self.assertEqual(config.count("# >>> EDOTS CONFIG BEGIN"), 1)
-        self.assertEqual(config.count("# <<< EDOTS CONFIG END"), 1)
+        self.assertIn("edots.enable = lib.mkDefault true;", module)
+        self.assertIn('fileManager = "nautilus";', module)
+        self.assertIn('browser = "firefox";', module)
+        self.assertIn("edots.home.enable = lib.mkDefault true;", module)
+        self.assertIn('hashedPasswordFile = "/etc/edots-password-hash";', module)
+        self.assertIn('device = "/dev/vda";', module)
+        self.assertNotIn("initialPassword", module)
+        self.assertNotIn("never-write-this-password", module)
         self.assertIn("edots.nixosModules.edots", flake)
         self.assertIn("edots.homeManagerModules.edots", flake)
-        self.assertIn("mango.nixosModules.mango", flake)
+        self.assertIn("./edots-installer.nix", flake)
         self.assertIn("github:Edgit13/Dotfiles?dir=nix", flake)
         self.assertIn("disko.nixosModules.disko", flake)
+        self.assertNotIn("mango", flake.lower())
         self.assertNotIn("dms", flake.lower())
-        self.assertNotIn("dank-material-shell", config)
+        self.assertNotIn("dank-material-shell", module)
         self.assertIn("./configuration.nix", flake)
-        self.assertNotIn("nix.settings.trusted-users", config)
-        self.assertNotIn("inputs.", config)
+        self.assertNotIn("nix.settings.trusted-users", module)
+        self.assertNotIn("inputs.", module)
         self.assertNotIn("never-write-this-password", flake)
         self.assertNotIn("initialPassword", flake)
 
@@ -111,11 +110,15 @@ class NixInstallerTests(unittest.TestCase):
 
         self.assertEqual(result.returncode, 0, result.stdout)
         config = config_path.read_text(encoding="utf-8")
+        module = (self.config / "edots-installer.nix").read_text(encoding="utf-8")
         flake = (self.config / "flake.nix").read_text(encoding="utf-8")
-        self.assertIn("edots.enable = true;", config)
+        self.assertNotIn("# >>> EDOTS CONFIG BEGIN", config)
+        self.assertIn('networking.hostName = "kept-host";', config)
         self.assertNotIn("dank-material-shell", config)
+        self.assertIn("edots.enable = lib.mkDefault true;", module)
+        self.assertNotIn("dank-material-shell", module)
         self.assertNotIn("dms", flake.lower())
-        self.assertIn("edots.nixosModules.edots", flake)
+        self.assertIn("./edots-installer.nix", flake)
 
     def test_selected_nix_applications_are_written_to_edots_options(self):
         result = self.run_writer(
@@ -126,7 +129,7 @@ class NixInstallerTests(unittest.TestCase):
             EDOTS_MEDIA="mpv",
         )
         self.assertEqual(result.returncode, 0, result.stdout)
-        config = (self.config / "configuration.nix").read_text(encoding="utf-8")
+        module = (self.config / "edots-installer.nix").read_text(encoding="utf-8")
         for selected in (
             'fileManager = "dolphin";',
             'browser = "brave";',
@@ -134,7 +137,7 @@ class NixInstallerTests(unittest.TestCase):
             'editor = "zed";',
             'media = "mpv";',
         ):
-            self.assertIn(selected, config)
+            self.assertIn(selected, module)
 
     def test_writer_is_idempotent(self):
         first = self.run_writer()
@@ -142,8 +145,8 @@ class NixInstallerTests(unittest.TestCase):
         self.assertEqual(first.returncode, 0, first.stdout)
         self.assertEqual(second.returncode, 0, second.stdout)
         config = (self.config / "configuration.nix").read_text(encoding="utf-8")
-        self.assertEqual(config.count("# >>> EDOTS CONFIG BEGIN"), 1)
-        self.assertEqual(config.count("# <<< EDOTS CONFIG END"), 1)
+        module = (self.config / "edots-installer.nix").read_text(encoding="utf-8")
+        self.assertEqual(module.count("edots.enable = lib.mkDefault true;"), 1)
         self.assertEqual(config.count('networking.hostName = "kept-host";'), 1)
 
     def test_existing_system_mode_does_not_add_user_or_disk_destructive_settings(self):
@@ -153,24 +156,24 @@ class NixInstallerTests(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stdout)
         config = (self.config / "configuration.nix").read_text(encoding="utf-8")
-        self.assertNotIn("disko.devices", config)
-        self.assertNotIn("hashedPasswordFile", config)
-        self.assertNotIn('users.users."testuser"', config)
-        self.assertIn("edots.enable = true;", config)
-        self.assertIn("edots.home.enable = true;", config)
-        self.assertIn('home-manager.users."testuser"', config)
+        module = (self.config / "edots-installer.nix").read_text(encoding="utf-8")
+        self.assertNotIn("disko.devices", module)
+        self.assertNotIn("hashedPasswordFile", module)
+        self.assertNotIn('users.users."testuser"', module)
+        self.assertIn("edots.enable = lib.mkDefault true;", module)
+        self.assertIn("edots.home.enable = lib.mkDefault true;", module)
+        self.assertIn('home-manager.users."testuser"', module)
 
-    def test_writer_refuses_nonstandard_file_ending_without_changing_it(self):
+    def test_writer_preserves_configuration_with_trailing_comment(self):
         path = self.config / "configuration.nix"
         original = path.read_text(encoding="utf-8") + "# trailing comment\n"
         path.write_text(original, encoding="utf-8")
 
         result = self.run_writer()
 
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("refusing to modify", result.stdout)
+        self.assertEqual(result.returncode, 0, result.stdout)
         self.assertEqual(path.read_text(encoding="utf-8"), original)
-        self.assertFalse((self.config / "flake.nix").exists())
+        self.assertTrue((self.config / "edots-installer.nix").exists())
 
     def test_writer_leaves_a_user_managed_flake_and_config_untouched(self):
         flake_path = self.config / "flake.nix"
@@ -184,30 +187,60 @@ class NixInstallerTests(unittest.TestCase):
         self.assertIn("left untouched", result.stdout)
         self.assertEqual(flake_path.read_text(encoding="utf-8"), '{ description = "user flake"; }\n')
         self.assertEqual(config_path.read_text(encoding="utf-8"), original_config)
+        self.assertFalse((self.config / "edots-installer.nix").exists())
 
-    def test_writer_refuses_to_duplicate_user_managed_home_manager_options(self):
-        path = self.config / "configuration.nix"
-        original = '{ ... }: {\n  home-manager.users.alice = { };\n}\n'
-        path.write_text(original, encoding="utf-8")
-
-        result = self.run_writer()
-
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("already defines options", result.stdout)
-        self.assertEqual(path.read_text(encoding="utf-8"), original)
-        self.assertFalse((self.config / "flake.nix").exists())
-
-    def test_writer_refuses_to_duplicate_user_managed_nix_options(self):
-        path = self.config / "configuration.nix"
-        original = '{ ... }: {\n  hardware.bluetooth.enable = false;\n}\n'
-        path.write_text(original, encoding="utf-8")
+    def test_writer_leaves_an_unowned_installer_module_untouched(self):
+        module_path = self.config / "edots-installer.nix"
+        original_module = '{ ... }: { environment.systemPackages = [ ]; }\n'
+        module_path.write_text(original_module, encoding="utf-8")
+        config_path = self.config / "configuration.nix"
+        original_config = config_path.read_text(encoding="utf-8")
 
         result = self.run_writer()
 
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("already defines options", result.stdout)
-        self.assertEqual(path.read_text(encoding="utf-8"), original)
+        self.assertIn("not installer-generated", result.stdout)
+        self.assertEqual(module_path.read_text(encoding="utf-8"), original_module)
+        self.assertEqual(config_path.read_text(encoding="utf-8"), original_config)
         self.assertFalse((self.config / "flake.nix").exists())
+
+    def test_writer_preserves_existing_home_manager_and_nix_settings(self):
+        path = self.config / "configuration.nix"
+        original = (
+            '{ ... }: {\n'
+            '  home-manager.users.alice = { };\n'
+            '  nix.settings.experimental-features = [ "nix-command" "flakes" ];\n'
+            '  nixpkgs.config.allowUnfree = true;\n'
+            '}\n'
+        )
+        path.write_text(original, encoding="utf-8")
+
+        result = self.run_writer()
+
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertEqual(path.read_text(encoding="utf-8"), original)
+        module = (self.config / "edots-installer.nix").read_text(encoding="utf-8")
+        flake = (self.config / "flake.nix").read_text(encoding="utf-8")
+        self.assertIn("home-manager.users.alice", original)
+        self.assertIn('home-manager.users."testuser"', module)
+        self.assertIn("./edots-installer.nix", flake)
+
+    def test_writer_preserves_common_system_options(self):
+        path = self.config / "configuration.nix"
+        original = (
+            '{ ... }: {\n'
+            '  hardware.bluetooth.enable = true;\n'
+            '  services.flatpak.enable = true;\n'
+            '  programs.steam.enable = true;\n'
+            '}\n'
+        )
+        path.write_text(original, encoding="utf-8")
+
+        result = self.run_writer()
+
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertEqual(path.read_text(encoding="utf-8"), original)
+        self.assertTrue((self.config / "edots-installer.nix").exists())
 
     def test_nix_apps_fail_loudly_instead_of_silently_skipping_missing_attrs(self):
         module = (REPO / "nix" / "module.nix").read_text(encoding="utf-8")
@@ -217,6 +250,13 @@ class NixInstallerTests(unittest.TestCase):
         self.assertIn('selectedPackage cfg.apps.editor "zed" "zed-editor"', module)
         self.assertNotIn("optionalPackage", module)
         self.assertNotIn("rice.terms", module)
+        self.assertIn("pkgs.mangowc", module)
+        self.assertIn("services.displayManager.sessionPackages = [ mangoSession ];", module)
+        self.assertNotIn("programs.mango.enable", module)
+
+        flake = (REPO / "nix" / "flake.nix").read_text(encoding="utf-8")
+        self.assertNotIn("github:mangowm/mango", flake)
+        self.assertNotIn("mango.nixosModules", flake)
 
     def test_generated_and_repository_nix_files_parse_when_nix_is_available(self):
         parser = shutil.which("nix-instantiate")
@@ -226,6 +266,7 @@ class NixInstallerTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout)
         paths = [
             self.config / "configuration.nix",
+            self.config / "edots-installer.nix",
             self.config / "flake.nix",
             REPO / "nix" / "module.nix",
             REPO / "nix" / "home.nix",
