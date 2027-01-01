@@ -106,6 +106,32 @@ class NixInstallerTests(unittest.TestCase):
         self.assertIn("flake update edots", nix_args)
         self.assertNotIn("--flake", nix_args)
 
+    def test_failed_existing_lock_update_does_not_fall_back_to_lock_creation(self):
+        bin_dir = self.root / "bin"
+        bin_dir.mkdir()
+        args_log = self.root / "nix-args.txt"
+        (self.config / "flake.lock").write_text("{}", encoding="utf-8")
+        nix_stub = bin_dir / "nix"
+        nix_stub.write_text(
+            '#!/bin/sh\n'
+            'printf "%s|%s\\n" "$PWD" "$*" >> "$EDOTS_NIX_ARGS_LOG"\n'
+            'exit 1\n',
+            encoding="utf-8",
+        )
+        nix_stub.chmod(0o755)
+
+        result = self.run_writer(
+            EDOTS_NIX_TEST_REFRESH="1",
+            EDOTS_NIX_ARGS_LOG=str(args_log),
+            PATH=f"{bin_dir}:{os.environ['PATH']}",
+        )
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("refusing to continue with a stale input", result.stdout)
+        nix_args = args_log.read_text(encoding="utf-8")
+        self.assertIn("flake update edots", nix_args)
+        self.assertNotIn("flake lock", nix_args)
+
     def test_writer_preserves_machine_config_and_wires_edots_module(self):
         result = self.run_writer()
         self.assertEqual(result.returncode, 0, result.stdout)
@@ -300,6 +326,14 @@ class NixInstallerTests(unittest.TestCase):
         self.assertIn("pkgs.mangowc", module)
         self.assertIn("services.displayManager.sessionPackages = [ mangoSession ];", module)
         self.assertNotIn("programs.mango.enable", module)
+
+        rice = (REPO / "nix" / "rice.nix").read_text(encoding="utf-8")
+        self.assertIn("pkgs.swaynotificationcenter", rice)
+        self.assertNotIn("pkgs.swaync", rice)
+        self.assertIn("pkgs.noto-fonts-color-emoji", rice)
+        self.assertNotIn("pkgs.noto-fonts-emoji", rice)
+        self.assertIn("pkgs.dejavu_fonts", rice)
+        self.assertNotIn("pkgs.ttf-dejavu", rice)
 
         flake = (REPO / "nix" / "flake.nix").read_text(encoding="utf-8")
         self.assertNotIn("github:mangowm/mango", flake)

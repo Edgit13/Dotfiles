@@ -1628,11 +1628,15 @@ nix_refresh_edots_input() {
   local etc_dir="$1"
 
   c_info "Updating Edots flake input..."
-  if [ -f "$etc_dir/flake.lock" ] \
-     && (cd "$etc_dir" && nix_root nix --extra-experimental-features \
-          'nix-command flakes' flake update edots); then
-    c_ok "Edots flake input is up to date"
-    return 0
+  if [ -f "$etc_dir/flake.lock" ]; then
+    if (cd "$etc_dir" && nix_root nix --extra-experimental-features \
+        'nix-command flakes' flake update edots); then
+      c_ok "Edots flake input is up to date"
+      return 0
+    fi
+
+    c_err "Could not update the existing Edots flake lock; refusing to continue with a stale input."
+    return 1
   fi
 
   c_info "Creating the flake lock file..."
