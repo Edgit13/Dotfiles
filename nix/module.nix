@@ -14,6 +14,8 @@ let
     ++ (lib.optionals (cfg.apps.fileManager == "yazi") [ pkgs.yazi ])
     ++ (lib.optionals (cfg.apps.browser == "firefox") [ pkgs.firefox ])
     ++ (lib.optionals (cfg.apps.browser == "chromium") [ pkgs.chromium ])
+    ++ (lib.optionals (cfg.apps.browser == "zen") (optionalPackages [ "zen-browser" ]))
+    ++ (lib.optionals (cfg.apps.browser == "brave") (optionalPackages [ "brave" ]))
     ++ (lib.optionals (cfg.apps.terminal == "ghostty") (optionalPackages [ "ghostty" ]))
     ++ (lib.optionals (cfg.apps.terminal == "alacritty") [ pkgs.alacritty ])
     ++ (lib.optionals (cfg.apps.editor == "vscode") (optionalPackages [ "vscode" ]))
@@ -94,6 +96,8 @@ in
       fonts.packages = rice.fonts;
 
       networking.networkmanager.enable = true;
+      services.openssh.enable = lib.mkDefault true;
+      networking.firewall.allowedTCPPorts = lib.mkDefault [ 22 ];
 
       services.pipewire = {
         enable = true;

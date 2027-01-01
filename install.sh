@@ -1601,8 +1601,6 @@ Add Edots the duxlabs way (remote input + modules):
     programs.mango.enable = true;
     services.displayManager.defaultSession = lib.mkDefault "mango";
     nixpkgs.config.allowUnfree = lib.mkDefault true;
-    home-manager.useUserPackages = true;
-    home-manager.useGlobalPkgs = true;
     home-manager.users."$USER_NAME" = { osConfig, lib, ... }: {
       imports = [ inputs.edots.homeManagerModules.edots ];
       edots.home.enable = true;
@@ -1628,26 +1626,155 @@ Docs: https://ekhub.pp.ua
 EOF
 }
 
-# Write a minimal, pure flake that only needs local hardware-configuration.nix.
-# The edots/mango/hm inputs are always remote — no local git, no dirty tree.
+# Write configuration.nix as the canonical machine configuration.
+# flake.nix only provides inputs, modules and the nixosConfigurations entry.
+nix_write_configuration_edots() {
+  local etc_dir="$1" mode="${2:-existing}"
+  local cfg="$etc_dir/configuration.nix"
+  local tmp clean boot_block="" user_block="" package_list=""
+  local pass_esc="${USER_PASS//\\/\\\\}"
+  pass_esc="${pass_esc//\"/\\\"}"
+  [ -f "$cfg" ] || return 1
+
+  case "${PICK_FM:-nautilus}" in
+    nautilus) package_list+=" pkgs.nautilus" ;;
+    dolphin) package_list+=" pkgs.dolphin" ;;
+    yazi) package_list+=" pkgs.yazi" ;;
+  esac
+  case "${PICK_BROWSER:-firefox}" in
+    firefox) package_list+=" pkgs.firefox" ;;
+    chromium) package_list+=" pkgs.chromium" ;;
+  esac
+  case "${PICK_TERM:-kitty}" in
+    kitty) package_list+=" pkgs.kitty" ;;
+    ghostty) package_list+=" pkgs.ghostty" ;;
+    alacritty) package_list+=" pkgs.alacritty" ;;
+  esac
+  case "${PICK_IDE:-neovim}" in
+    neovim) package_list+=" pkgs.neovim" ;;
+    zed) package_list+=" pkgs.zed-editor" ;;
+  esac
+  case "${PICK_MEDIA:-vlc}" in
+    vlc) package_list+=" pkgs.vlc" ;;
+    mpv) package_list+=" pkgs.mpv" ;;
+  esac
+
+  if [ "$mode" = "fresh" ]; then
+    boot_block="  boot.loader.systemd-boot.enable = true;
+  boot.loader.efi.canTouchEfiVariables = true;
+
+"
+    user_block="  users.users.\"$USER_NAME\" = {
+    isNormalUser = true;
+    initialPassword = \"$pass_esc\";
+    extraGroups = [ \"wheel\" \"networkmanager\" \"video\" \"audio\" \"input\" ];
+  };
+  security.sudo.wheelNeedsPassword = false;
+
+"
+  fi
+
+  clean="$(mktemp)"
+  awk '
+    BEGIN { skip=0; signature=0 }
+    /^# >>> EDOTS CONFIG BEGIN/ { skip=1; next }
+    /^# <<< EDOTS CONFIG END/ { skip=0; next }
+    !skip {
+      if (!signature && $0 ~ /^\{.*\.\.\..*\}:$/) {
+        if ($0 !~ /inputs/) sub(/\.\.\./, "inputs, ...")
+        signature=1
+      }
+      print
+    }
+  ' "$cfg" > "$clean"
+
+  tmp="$(mktemp)"
+  awk '{
+    lines[NR]=$0
+  }
+  END {
+    i=NR
+    while (i > 0 && lines[i] ~ /^[[:space:]]*$/) i--
+    if (i > 0 && lines[i] ~ /^[[:space:]]*}[[:space:]]*$/) i--
+    for (j=1; j<=i; j++) print lines[j]
+  }' "$clean" > "$tmp"
+
+  cat >> "$tmp" <<EOF
+
+# >>> EDOTS CONFIG BEGIN
+  edots.enable = true;
+  edots.apps = {
+    fileManager = "${PICK_FM:-nautilus}";
+    browser = "${PICK_BROWSER:-firefox}";
+    terminal = "${PICK_TERM:-kitty}";
+    editor = "${PICK_IDE:-neovim}";
+    media = "${PICK_MEDIA:-vlc}";
+  };
+  edots.components.extraTerminals = $nix_extra_terminals;
+  edots.components.shellExtras = $nix_shell_extras;
+  edots.components.ai = $nix_ai;
+  edots.components.gaming = $nix_gaming;
+  edots.bluetooth.enable = $nix_bluetooth;
+  edots.steam.enable = $nix_gaming;
+  edots.printing.enable = true;
+  edots.flatpak.enable = $nix_flatpak;
+
+  nixpkgs.config.allowUnfree = true;
+  networking.networkmanager.enable = true;
+  programs.mango.enable = true;
+  services.displayManager.defaultSession = "mango";
+
+  services.openssh.enable = true;
+  networking.firewall.allowedTCPPorts = [ 22 ];
+
+$boot_block$user_block
+  nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  nix.settings.trusted-users = [ "root" "$USER_NAME" ];
+
+  home-manager.extraSpecialArgs = { inherit inputs; };
+  home-manager.useUserPackages = true;
+  home-manager.useGlobalPkgs = true;
+
+  environment.systemPackages = lib.mkAfter (with pkgs; [${package_list}
+  ]);
+
+  home-manager.users."$USER_NAME" = { osConfig, lib, ... }: {
+    imports = [ inputs.edots.homeManagerModules.edots ];
+    edots.home.enable = true;
+    edots.home.barStyle = "${PICK_BAR_STYLE:-full}";
+    edots.home.applications = {
+      fileManager = "${PICK_FM:-nautilus}";
+      browser = "${PICK_BROWSER:-firefox}";
+      terminal = "${PICK_TERM:-kitty}";
+      editor = "${PICK_IDE:-neovim}";
+      media = "${PICK_MEDIA:-vlc}";
+    };
+    home.stateVersion = lib.mkDefault osConfig.system.stateVersion;
+  };
+# <<< EDOTS CONFIG END
+}
+EOF
+
+  nix_root mv "$tmp" "$cfg"
+  nix_root chmod 644 "$cfg"
+  rm -f "$clean"
+  c_ok "updated $cfg (canonical machine configuration)"
+}
+
+# Write a minimal flake that imports the canonical configuration.nix.
 nix_write_flake() {
   local etc_dir="$1" mode="${2:-existing}"
-  local arch cfg hw_import="" boot_block="" user_block="" pass_esc tmp dest
+  local arch cfg tmp dest hw_import=""
   local nix_extra_terminals="false" nix_shell_extras="false"
   local nix_ai="false" nix_gaming="true" nix_flatpak="true" nix_bluetooth="true"
   arch="$(nix_arch)"
   cfg="$etc_dir/configuration.nix"
   dest="$etc_dir/flake.nix"
 
-  if [ -f "$etc_dir/hardware-configuration.nix" ]; then
+  if [ -f "$etc_dir/hardware-configuration.nix" ] \
+     && ! grep -q 'hardware-configuration\.nix' "$cfg" 2>/dev/null; then
     hw_import="        ./hardware-configuration.nix"$'\n'
-  elif [ -f "$cfg" ] && grep -qE 'hardware-configuration\.nix' "$cfg" 2>/dev/null; then
-    # configuration.nix already imports it — don't duplicate
-    hw_import=""
   fi
-
-  pass_esc="${USER_PASS//\\/\\\\}"
-  pass_esc="${pass_esc//\"/\\\"}"
 
   group_on terminals && nix_extra_terminals="true"
   group_on shell && nix_shell_extras="true"
@@ -1656,23 +1783,12 @@ nix_write_flake() {
   group_on flatpak && nix_flatpak="true" || nix_flatpak="false"
   group_on bluetooth && nix_bluetooth="true" || nix_bluetooth="false"
 
-  if [ "$mode" = "fresh" ]; then
-    boot_block="          boot.loader.systemd-boot.enable = lib.mkDefault true;
-          boot.loader.efi.canTouchEfiVariables = lib.mkDefault true;
-"
-    user_block="          users.users.\"$USER_NAME\" = {
-            isNormalUser = lib.mkDefault true;
-            initialPassword = lib.mkDefault \"$pass_esc\";
-            extraGroups = [ \"wheel\" \"networkmanager\" \"video\" \"audio\" \"input\" ];
-          };
-          security.sudo.wheelNeedsPassword = lib.mkDefault false;
-"
-  fi
+  nix_write_configuration_edots "$etc_dir" "$mode" || return 1
 
   tmp="$(mktemp)"
   cat > "$tmp" <<EOF
 # Generated by Edots install.sh
-# Edots source is always the remote flake — never a local path.
+# Flake only connects inputs/modules. Machine settings live in ./configuration.nix.
 # Rebuild:  sudo nixos-rebuild switch --flake path:$etc_dir#$EDOTS_FLAKE_HOST
 {
   description = "Edots NixOS configuration";
@@ -1710,49 +1826,6 @@ ${hw_import}        ./configuration.nix
         home-manager.nixosModules.home-manager
         mango.nixosModules.mango
         edots.nixosModules.edots
-        ({ config, lib, pkgs, ... }: {
-          edots.enable = true;
-          edots.apps = {
-            fileManager = "${PICK_FM:-nautilus}";
-            browser = "${PICK_BROWSER:-firefox}";
-            terminal = "${PICK_TERM:-kitty}";
-            editor = "${PICK_IDE:-neovim}";
-            media = "${PICK_MEDIA:-vlc}";
-          };
-          edots.components.extraTerminals = $nix_extra_terminals;
-          edots.components.shellExtras = $nix_shell_extras;
-          edots.components.ai = $nix_ai;
-          edots.components.gaming = $nix_gaming;
-          edots.bluetooth.enable = $nix_bluetooth;
-          edots.steam.enable = $nix_gaming;
-          edots.flatpak.enable = $nix_flatpak;
-          programs.mango.enable = true;
-          services.displayManager.defaultSession = lib.mkDefault "mango";
-
-          nixpkgs.config.allowUnfree = lib.mkDefault true;
-
-          home-manager.useUserPackages = true;
-          home-manager.useGlobalPkgs = true;
-          home-manager.extraSpecialArgs = { inherit inputs; };
-
-          nix.settings.experimental-features = [ "nix-command" "flakes" ];
-          nix.settings.trusted-users = [ "root" "$USER_NAME" ];
-
-$boot_block$user_block
-          home-manager.users."$USER_NAME" = { osConfig, lib, ... }: {
-            imports = [ edots.homeManagerModules.edots ];
-            edots.home.enable = true;
-            edots.home.barStyle = "${PICK_BAR_STYLE:-full}";
-            edots.home.applications = {
-              fileManager = "${PICK_FM:-nautilus}";
-              browser = "${PICK_BROWSER:-firefox}";
-              terminal = "${PICK_TERM:-kitty}";
-              editor = "${PICK_IDE:-neovim}";
-              media = "${PICK_MEDIA:-vlc}";
-            };
-            home.stateVersion = lib.mkDefault osConfig.system.stateVersion;
-          };
-        })
       ];
     };
   };
