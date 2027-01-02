@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 #
-# install.sh — повний бутстрап Dotfiles.
+# install.sh — complete Dotfiles bootstrap.
 #
 # Adaptive to the OS:
-#   * NixOS                  -> native flake installer: live ISO (partition + nixos-install)
-#                               or installed system (generate /etc/nixos/flake.nix + nixos-rebuild).
+#   * NixOS                  -> English guided TUI (auto-launched; arrow keys only), native flake
+#                               installer: live ISO (partition + nixos-install) or installed
+#                               system (generate /etc/nixos/flake.nix + nixos-rebuild).
 #   * Arch-based (Arch/EndeavourOS/Manjaro/CachyOS/...) -> pacman + yay + sync.sh.
 #   * Debian/Ubuntu, Fedora, openSUSE, Gentoo -> generic path: packages are installed ONE BY ONE,
 #     whatever is missing from the distro repos (quickshell, MangoWM, awww, matugen...) is listed
@@ -92,6 +93,7 @@ Usage: $0 [--auto|--quickstart] [--fix|--update|--reinstall] [--minimal] [--no-d
           [--password=pass]
 
   --auto           skip prompts; disk install still needs --disk and --erase-disk
+                   (interactive NixOS runs launch the English guided TUI automatically)
   --fix, --resume  repair/resume: install missing/failed items and re-sync configs
   --update         pull latest Dotfiles, update system + AUR packages, re-sync configs
   --reinstall      run full fresh installation even if already installed
@@ -367,7 +369,7 @@ if [ "$DRY" = 1 ]; then
   c_warn "dry-run: nothing will be changed"
 fi
 
-MANUAL=()   # пакети, яких нема в репозиторіях дистрибутива — користувач ставить вручну
+MANUAL=()   # packages missing from distro repos — installed manually by the user
 
 # ── Conflict resolution: [S]kip / [A]ppend / [O]verwrite ──
 ask_conflict() {
@@ -1731,10 +1733,10 @@ EOF
 
 # Generate Edots settings separately so existing NixOS options remain untouched.
 nix_write_configuration_edots() {
-  local etc_dir="$1" mode="${2:-existing}" disk="${3:-}"
+  local etc_dir="$1" mode="${2:-existing}" disk="${3:-}" layout="${4:-auto}"
   local cfg="$etc_dir/configuration.nix" module="$etc_dir/edots-installer.nix"
   local tmp clean cfg_new backup cfg_backup
-  local disk_block="" user_block=""
+  local disk_block="" user_block="" boot_block=""
   local nix_extra_terminals="false" nix_shell_extras="false"
   local nix_ai="false" nix_gaming="true" nix_flatpak="true" nix_bluetooth="true"
   NIX_CONFIG_BACKUP=""
@@ -1748,6 +1750,14 @@ nix_write_configuration_edots() {
     c_err "$module is not installer-generated; it was left untouched."
     return 1
   fi
+
+  if [ "$layout" = auto ]; then
+    if [ -d /sys/firmware/efi ]; then layout="uefi"; else layout="bios"; fi
+  fi
+  case "$layout" in
+    uefi|bios) ;;
+    *) c_err "Unsupported NixOS firmware layout: $layout"; return 1 ;;
+  esac
 
   group_on terminals && nix_extra_terminals="true"
   group_on shell && nix_shell_extras="true"
@@ -1771,7 +1781,8 @@ nix_write_configuration_edots() {
       c_err "Invalid disk path for the generated NixOS configuration: $disk"
       return 1
     }
-    disk_block="  disko.devices.disk.main = {
+    if [ "$layout" = uefi ]; then
+      disk_block="  disko.devices.disk.main = {
     type = \"disk\";
     device = \"$disk\";
     content = {
@@ -1800,6 +1811,45 @@ nix_write_configuration_edots() {
   };
 
 "
+    else
+      disk_block="  disko.devices.disk.main = {
+    type = \"disk\";
+    device = \"$disk\";
+    content = {
+      type = \"gpt\";
+      partitions = {
+        BIOS = {
+          type = \"EF02\";
+          size = \"1M\";
+        };
+        root = {
+          size = \"100%\";
+          content = {
+            type = \"filesystem\";
+            format = \"ext4\";
+            mountpoint = \"/\";
+          };
+        };
+      };
+    };
+  };
+
+"
+    fi
+  fi
+
+  if [ "$mode" = "fresh" ] && [ -n "$disk" ]; then
+    if [ "$layout" = uefi ]; then
+      boot_block="  boot.loader.systemd-boot.enable = lib.mkDefault true;
+  boot.loader.efi.canTouchEfiVariables = lib.mkDefault true;
+
+"
+    else
+      boot_block="  boot.loader.grub.enable = lib.mkDefault true;
+  boot.loader.grub.device = lib.mkDefault \"$disk\";
+
+"
+    fi
   fi
 
   clean="$(mktemp)"
@@ -1853,7 +1903,7 @@ nix_write_configuration_edots() {
     home.stateVersion = lib.mkDefault osConfig.system.stateVersion;
   };
 
-$disk_block$user_block
+$boot_block$disk_block$user_block
 }
 EOF
 
@@ -1900,7 +1950,7 @@ EOF
 
 # Write a minimal flake that imports the canonical configuration.nix.
 nix_write_flake() {
-  local etc_dir="$1" mode="${2:-existing}" disk="${3:-}"
+  local etc_dir="$1" mode="${2:-existing}" disk="${3:-}" layout="${4:-${EDOTS_NIX_LAYOUT:-auto}}"
   local arch cfg tmp dest hw_import="" backup
   arch="$(nix_arch)"
   cfg="$etc_dir/configuration.nix"
@@ -1920,7 +1970,7 @@ nix_write_flake() {
     return 1
   fi
 
-  nix_write_configuration_edots "$etc_dir" "$mode" "$disk" || return 1
+  nix_write_configuration_edots "$etc_dir" "$mode" "$disk" "$layout" || return 1
 
   tmp="$(mktemp)"
   cat > "$tmp" <<EOF
@@ -2000,10 +2050,10 @@ nix_manual_steps() {
   cat <<EOF
   NixOS + Edots install choices:
 
-  Guided install uses nix-community/disko with a GPT + EFI + ext4 layout.
-  The selected disk is erased only after an exact-path confirmation.
-  Use the mounted-target option for Btrfs, LUKS, swap, dual-boot, BIOS or
-  any custom partition layout; mount the target at /mnt first.
+  Guided install supports UEFI (systemd-boot) and BIOS (GRUB) with a GPT +
+  ext4 layout via nix-community/disko. The selected disk is erased only after
+  confirmation. For Btrfs, LUKS, swap, dual-boot or any custom layout, mount
+  the target at /mnt manually and use the mounted-target option.
 
   You can inspect disks with: lsblk -f
   Official NixOS guide: https://wiki.nixos.org/wiki/NixOS_Installation_Guide
@@ -2029,7 +2079,7 @@ nixos_install_target() {
     return 1
   }
 
-  local etc="/mnt/etc/nixos" disk="${1:-}"
+  local etc="/mnt/etc/nixos" disk="${1:-}" layout="${2:-auto}"
   if [ ! -f "$etc/configuration.nix" ]; then
     c_info "Generating a base NixOS configuration under $etc..."
     if [ -n "$disk" ]; then
@@ -2058,7 +2108,7 @@ nixos_install_target() {
     return 1
   fi
 
-  nix_write_flake "$etc" fresh "$disk" || {
+  nix_write_flake "$etc" fresh "$disk" "$layout" || {
     nix_restore_after_failure "$etc"
     return 1
   }
@@ -2108,16 +2158,13 @@ nixos_auto_install() {
   echo
   c_warn "Guided install will erase every partition on the selected disk."
 
-  if [ ! -d /sys/firmware/efi ]; then
-    c_err "This guided layout requires UEFI. For BIOS or custom layouts, mount partitions under /mnt and use the mounted-target option."
-    return 1
-  fi
   if [ "$AUTO" = 1 ] && { [ -z "$DISK_ARG" ] || [ "$ERASE_DISK" != 1 ]; }; then
     c_err "--auto will not guess or erase a disk. Specify both --disk=/dev/... and --erase-disk."
     return 1
   fi
 
-  local disk="${DISK_ARG:-}" disk_type mounted confirmation disk_config
+  local disk="${DISK_ARG:-}" disk_type mounted confirmation disk_config layout
+  if [ -d /sys/firmware/efi ]; then layout="uefi"; else layout="bios"; fi
   if [ -z "$disk" ]; then
     echo
     lsblk -dnpo NAME,TYPE,SIZE,MODEL | awk '$2=="disk"{printf "  %-22s %8s  %s\n",$1,$3,$4}'
@@ -2170,7 +2217,8 @@ nixos_auto_install() {
   command -v nixos-install >/dev/null 2>&1 || { c_err "nixos-install is missing."; return 1; }
 
   disk_config="$(mktemp)" || return 1
-  cat > "$disk_config" <<EOF
+  if [ "$layout" = uefi ]; then
+    cat > "$disk_config" <<EOF
 {
   disko.devices.disk.main = {
     type = "disk";
@@ -2201,8 +2249,35 @@ nixos_auto_install() {
   };
 }
 EOF
+  else
+    cat > "$disk_config" <<EOF
+{
+  disko.devices.disk.main = {
+    type = "disk";
+    device = "$disk";
+    content = {
+      type = "gpt";
+      partitions = {
+        BIOS = {
+          type = "EF02";
+          size = "1M";
+        };
+        root = {
+          size = "100%";
+          content = {
+            type = "filesystem";
+            format = "ext4";
+            mountpoint = "/";
+          };
+        };
+      };
+    };
+  };
+}
+EOF
+  fi
 
-  c_info "Partitioning and formatting with nix-community/disko..."
+  c_info "Partitioning and formatting with nix-community/disko ($layout)..."
   if ! nix_root env NIX_CONFIG="$NIX_CONFIG" \
       nix run github:nix-community/disko/latest -- \
         --mode destroy,format,mount "$disk_config"; then
@@ -2215,7 +2290,7 @@ EOF
     c_err "Disko completed but /mnt is not mounted; refusing to continue."
     return 1
   }
-  nixos_install_target "$disk" || return 1
+  nixos_install_target "$disk" "$layout" || return 1
   nixos_reboot_prompt
 }
 
@@ -2290,6 +2365,38 @@ nixos_rebuild_current() {
   return 1
 }
 
+nix_try_tui() {
+  local self="${BASH_SOURCE[0]:-}" dir="" tui="" tmp=""
+  if [ -n "$self" ] && [ -f "$self" ]; then
+    dir="$(cd "$(dirname "$self")" 2>/dev/null && pwd)"
+    if [ -n "$dir" ] && [ -f "$dir/nix/tui.sh" ]; then
+      tui="$dir/nix/tui.sh"
+    fi
+  fi
+  if [ -z "$tui" ]; then
+    if command -v curl >/dev/null 2>&1; then
+      tmp="$(mktemp)" || return 1
+      if ! curl -fsSL "https://raw.githubusercontent.com/Edgit13/Dotfiles/master/nix/tui.sh" -o "$tmp"; then
+        rm -f "$tmp"
+        return 1
+      fi
+    elif command -v wget >/dev/null 2>&1; then
+      tmp="$(mktemp)" || return 1
+      if ! wget -qO "$tmp" "https://raw.githubusercontent.com/Edgit13/Dotfiles/master/nix/tui.sh"; then
+        rm -f "$tmp"
+        return 1
+      fi
+    else
+      return 1
+    fi
+    tui="$tmp"
+  fi
+  EDOTS_NIX_TUI_CHILD=1 bash "$tui"
+  local status=$?
+  [ -n "$tmp" ] && rm -f "$tmp"
+  exit "$status"
+}
+
 install_nixos() {
   [ "$DRY" = 1 ] && {
     c_err "--dry-run is not supported on NixOS yet."
@@ -2302,6 +2409,12 @@ install_nixos() {
   if [ "$AUTO" != 1 ] && [ "$UI_TTY" != 1 ]; then
     c_err "The NixOS installer needs a terminal. Re-run in a terminal or use --auto with explicit disk authorization."
     exit 1
+  fi
+  if [ "${EDOTS_NIX_TUI_CHILD:-0}" != 1 ] && [ "$AUTO" != 1 ] \
+     && [ -r /dev/tty ] && [ -z "$DISK_ARG" ] && [ "$ERASE_DISK" != 1 ] \
+     && [ -z "$RUN_MODE" ] \
+     && [ -z "$PICK_FM$PICK_BROWSER$PICK_TERM$PICK_IDE$PICK_MEDIA$PICK_BAR_STYLE$WITH_LIST$WITHOUT_LIST" ]; then
+    nix_try_tui || c_warn "Guided TUI unavailable; continuing with the basic prompts."
   fi
   sudo_keepalive
   nix_prepare
@@ -2397,7 +2510,7 @@ if [ "${EDOTS_NIX_TEST_MODE:-0}" = "1" ]; then
   PICK_BAR_STYLE="${EDOTS_BAR_STYLE:-full}"
   GRP_SEL=(1 1 1 1 1 1 0 1)
   if nix_write_flake "$EDOTS_NIX_TEST_DIR" "${EDOTS_NIX_TEST_KIND:-fresh}" \
-      "${EDOTS_NIX_TEST_DISK:-}"; then
+      "${EDOTS_NIX_TEST_DISK:-}" "${EDOTS_NIX_TEST_LAYOUT:-auto}"; then
     if [ "${EDOTS_NIX_TEST_REFRESH:-0}" = "1" ]; then
       nix_refresh_edots_input "$EDOTS_NIX_TEST_DIR" || exit 1
     fi
@@ -2860,7 +2973,7 @@ install_arch() {
 
 
 # ════════════════════════ DEBIAN / FEDORA / openSUSE / GENTOO ════════════════════════
-# Логічна назва → пакет дистрибутива. «a|b» = пробувати по черзі. Порожньо = нема в репозиторіях → вручну.
+# Logical name -> distro package. "a|b" = try in order. Empty = not in repos -> manual.
 pkgname() {
   local k="$1" hw
   hw="$(hw_pkgname "$k")"                # hardware keys live above (see choose_hw_pkgs_generic)
@@ -2883,7 +2996,7 @@ pkgname() {
     gentoo:gcc) echo sys-devel/gcc ;;
     debian:fonts-mono) echo fonts-jetbrains-mono ;; fedora:fonts-mono) echo jetbrains-mono-fonts-all ;; suse:fonts-mono) echo jetbrains-mono-fonts ;;
     fedora:rofi) echo "rofi-wayland|rofi" ;;
-    fedora:quickshell) echo "quickshell" ;;       # потребує COPR (див. install_generic)
+    fedora:quickshell) echo "quickshell" ;;       # needs COPR (see install_generic)
     debian:quickshell|suse:quickshell|gentoo:quickshell) echo "" ;;
     *:mangowm|*:awww|*:matugen|*:fonts-icons) echo "" ;;
     gentoo:brightnessctl) echo app-misc/brightnessctl ;;   gentoo:cliphist) echo gui-apps/cliphist ;;
@@ -2899,7 +3012,7 @@ pkgname() {
     gentoo:fastfetch) echo app-misc/fastfetch ;;           gentoo:curl) echo net-misc/curl ;;
     gentoo:*) echo "" ;;
     *:ppd) echo power-profiles-daemon ;;
-    *) echo "$k" ;;                                        # однакова назва (kitty, grim, slurp, jq, fish, ...)
+    *) echo "$k" ;;                                        # same name (kitty, grim, slurp, jq, fish, ...)
   esac
 }
 
@@ -2961,7 +3074,7 @@ install_generic() {
   pkg_end
   c_ok "Installed ${#PKG_INSTALLED[@]}; ${#MANUAL[@]} not in the distro repos (listed at the end)."
 
-  # matugen є в crates.io
+  # matugen is available on crates.io
   if [[ " ${MANUAL[*]} " == *" matugen "* ]] && command -v cargo >/dev/null 2>&1; then
     if run_spin "matugen via cargo" cargo install matugen; then MANUAL=("${MANUAL[@]/matugen}"); fi
   fi

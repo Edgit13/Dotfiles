@@ -2,6 +2,7 @@
 """Tests for the NixOS configuration writer embedded in install.sh."""
 
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -212,6 +213,38 @@ class NixInstallerTests(unittest.TestCase):
         ):
             self.assertIn(selected, module)
 
+    def test_fresh_uefi_layout_enables_systemd_boot_and_esp(self):
+        result = self.run_writer(EDOTS_NIX_TEST_LAYOUT="uefi")
+        self.assertEqual(result.returncode, 0, result.stdout)
+        module = (self.config / "edots-installer.nix").read_text(encoding="utf-8")
+        self.assertIn("boot.loader.systemd-boot.enable = lib.mkDefault true;", module)
+        self.assertIn("boot.loader.efi.canTouchEfiVariables = lib.mkDefault true;", module)
+        self.assertIn('type = "EF00";', module)
+        self.assertIn('mountpoint = "/boot";', module)
+        self.assertIn('device = "/dev/vda";', module)
+
+    def test_fresh_bios_layout_enables_grub_and_bios_partition(self):
+        result = self.run_writer(EDOTS_NIX_TEST_LAYOUT="bios")
+        self.assertEqual(result.returncode, 0, result.stdout)
+        module = (self.config / "edots-installer.nix").read_text(encoding="utf-8")
+        self.assertIn("boot.loader.grub.enable = lib.mkDefault true;", module)
+        self.assertIn('boot.loader.grub.device = lib.mkDefault "/dev/vda";', module)
+        self.assertIn('type = "EF02";', module)
+        self.assertIn('mountpoint = "/";', module)
+
+    def test_tui_installer_is_english_and_guided(self):
+        tui = (REPO / "nix" / "tui.sh").read_text(encoding="utf-8")
+        self.assertIsNone(re.search(r"[А-Яа-яІіЇїЄєҐґ]", tui))
+        self.assertIn("Confirm disk erase", tui)
+        self.assertNotIn("ERASE $DISK", tui)
+        self.assertIn("--erase-disk", tui)
+        self.assertIn("--reinstall", tui)
+        self.assertIn("exec 3</dev/tty", tui)
+        self.assertNotIn("exec </dev/tty", tui)
+        installer = INSTALLER.read_text(encoding="utf-8")
+        self.assertIn("nix_try_tui", installer)
+        self.assertIn("EDOTS_NIX_TUI_CHILD", installer)
+
     def test_writer_is_idempotent(self):
         first = self.run_writer()
         second = self.run_writer()
@@ -323,9 +356,9 @@ class NixInstallerTests(unittest.TestCase):
         self.assertIn('selectedPackage cfg.apps.editor "zed" "zed-editor"', module)
         self.assertNotIn("optionalPackage", module)
         self.assertNotIn("rice.terms", module)
-        self.assertIn("pkgs.mangowc", module)
-        self.assertIn("services.displayManager.sessionPackages = [ mangoSession ];", module)
-        self.assertNotIn("programs.mango.enable", module)
+        self.assertIn("programs.mango.enable = lib.mkDefault true;", module)
+        self.assertNotIn("pkgs.mangowc", module)
+        self.assertNotIn("mangoSession", module)
 
         rice = (REPO / "nix" / "rice.nix").read_text(encoding="utf-8")
         self.assertIn("pkgs.swaynotificationcenter", rice)
@@ -341,45 +374,43 @@ class NixInstallerTests(unittest.TestCase):
 
     def test_home_manager_activation_recovers_from_dangling_quickshell_symlink(self):
         home = (REPO / "nix" / "home.nix").read_text(encoding="utf-8")
-        self.assertIn('if [ -L "$qs_config_home" ] && [ ! -e "$qs_config_home" ]; then', home)
-        self.assertIn('rm -f -- "$qs_config_home"', home)
-        self.assertIn('mkdir -p "$qs_config_home/config"', home)
+        self.assertIn('if [ -L "$cfg/quickshell" ]; then run rm -f -- "$cfg/quickshell"; fi', home)
+        self.assertIn('run mkdir -p "$cfg/quickshell/config"', home)
+        self.assertIn('copy ${repo + "/quickshell/bar"} "$cfg/quickshell/bar"', home)
 
     def test_home_manager_covers_sync_managed_dotfiles_and_user_tools(self):
         home = (REPO / "nix" / "home.nix").read_text(encoding="utf-8")
+        for path in ("mango", "quickshell/bar", "quickshell/scripts", "edots"):
+            self.assertIn(f'repo + "/{path}"', home)
+        self.assertIn(
+            "for d in swaync rofi kitty alacritty ghostty fish nvim fastfetch gtk-3.0 gtk-4.0; do",
+            home,
+        )
+        self.assertIn('copy ${repo}/$d "$cfg/$d"', home)
+        self.assertIn("for f in kdeglobals dolphinrc; do", home)
+        self.assertIn('run install -m644 ${repo}/$f "$cfg/$f"', home)
         for path in (
-            "alacritty",
-            "dolphinrc",
-            "edots",
-            "fish",
-            "ghostty",
-            "gtk-3.0",
-            "gtk-4.0",
-            "kdeglobals",
-            "kitty",
-            "mango",
-            "nvim",
-            "quickshell/bar",
-            "quickshell/scripts",
-            "rofi",
-            "swaync",
             "xdg-desktop-portal/portals.conf",
             "xdg-desktop-portal-wlr/config",
-            "systemd/swayidle.service",
-            "edots/tool-manager/upkg",
-            "edots/tool-manager/utimer",
-            "edots/gtk-reload/gtk-reload",
-        ):
-            self.assertIn(f'repo + "/{path}"', home)
-        for path in (
             "xdg-desktop-portal/edots.portal",
             "xdg-desktop-portal/edots-portal.service",
             "edots/edots-picker.desktop",
             "docs/assets/img/products/edots.svg",
         ):
             self.assertIn(f'repo + "/{path}"', home)
-        self.assertIn("rice.mango ++ rice.shell ++ rice.capture ++ rice.barDeps", home)
-        self.assertIn("rice.cli ++ rice.fonts", home)
+        for path in (
+            "edots/bin/edots",
+            "quickshell/bar/portal/edots-portal",
+            "quickshell/bar/portal/edots-portal-chooser",
+            "edots/tool-manager/upkg",
+            "edots/tool-manager/utimer",
+            "edots/gtk-reload/gtk-reload",
+        ):
+            self.assertIn(f'repo + "/{path}"', home)
+        self.assertIn("rice.shell ++ rice.capture ++ rice.barDeps ++ rice.cli ++ rice.fonts", home)
+        module = (REPO / "nix" / "module.nix").read_text(encoding="utf-8")
+        self.assertIn("systemd.user.services.edots-swayidle", module)
+        self.assertIn("systemd.user.services.edots-bar", module)
 
     def test_fish_browser_default_uses_path_instead_of_usr_bin(self):
         fish = (REPO / "fish" / "config.fish").read_text(encoding="utf-8")

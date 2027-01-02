@@ -94,7 +94,7 @@ cd ~/Dotfiles
         <h3>Flags</h3>
         <table>
           <tr><th>Flag</th><th>What it does</th></tr>
-          <tr><td><code>--auto</code></td><td>No questions. Aliases: <code>--quickstart</code>, <code>--yes</code>.</td></tr>
+          <tr><td><code>--auto</code></td><td>Skip prompts. Aliases: <code>--quickstart</code>, <code>--yes</code>. On NixOS, live-media installs still require <code>--disk=</code> and <code>--erase-disk</code>.</td></tr>
           <tr><td><code>--minimal</code></td><td>Skip optional apps (vlc, nautilus, dolphin, firefox, flatpak, …).</td></tr>
           <tr><td><code>--no-deps</code></td><td>Skip packages and only deploy configs plus the finishing steps.</td></tr>
           <tr><td><code>--dry-run</code></td><td>Print the plan and change nothing. Not available for the NixOS path.</td></tr>
@@ -103,7 +103,8 @@ cd ~/Dotfiles
           <tr><td><code>--nvidia=open|proprietary|none</code></td><td>NVIDIA driver. Default in <code>--auto</code>: <code>open</code> (Turing or newer); <code>--no-nvidia</code> is a shortcut for <code>none</code>.</td></tr>
           <tr><td><code>--no-tweaks</code></td><td>Skip zram, sysctl, I/O scheduler, TRIM, power-profiles-daemon and Bluetooth tuning.</td></tr>
           <tr><td><code>--with=a,b</code>, <code>--without=a,b</code></td><td>Enable or disable optional groups: files, browsers, media, terminals, shell, gaming, flatpak, bluetooth, ocr, ai.</td></tr>
-          <tr><td><code>--disk=</code>, <code>--user=</code>, <code>--password=</code></td><td>NixOS auto-installer only.</td></tr>
+          <tr><td><code>--disk=</code>, <code>--erase-disk</code></td><td>NixOS live-media auto-install: explicit target disk and erase authorization.</td></tr>
+          <tr><td><code>--user=</code>, <code>--password=</code></td><td>NixOS initial user name and password.</td></tr>
         </table>
 
         <h3>What the installer does</h3>
@@ -241,12 +242,16 @@ edots pkg remove nook-toolbox  # symlinks unlinked, copies moved to state</code>
         <p>The <code>nix/</code> folder has modules for NixOS plus home-manager, including the
           MangoWM flake, Quickshell and the capture stack. See
           <a href="https://github.com/Edgit13/Dotfiles/blob/master/nix/README.md">nix/README.md</a>.</p>
-        <p><code>install.sh</code> has a native NixOS flow: on a live ISO it can partition,
-          mount, generate <code>/mnt/etc/nixos/flake.nix</code> and run
-          <code>nixos-install --flake path:/mnt/etc/nixos#edots</code>; on an installed system it
-          generates <code>/etc/nixos/flake.nix</code> (or prints the snippet if one already exists)
-          and runs <code>nixos-rebuild switch --flake path:/etc/nixos#edots</code>. Flake inputs
-          are fetched by Nix itself, so no system <code>git</code> is required.</p>
+        <p>On NixOS, one command launches an English, arrow-key guided installer:</p>
+        <pre><code>curl -fsSL https://raw.githubusercontent.com/Edgit13/Dotfiles/master/install.sh | bash</code></pre>
+        <p>Pick the target disk, account, apps and optional components from menus — no other
+          commands are needed. On a live ISO it supports UEFI (systemd-boot) and BIOS (GRUB),
+          partitions GPT + ext4 with <code>nix-community/disko</code>, generates
+          <code>/mnt/etc/nixos/flake.nix</code> and runs
+          <code>nixos-install --flake path:/mnt/etc/nixos#edots</code>. On an installed system it
+          preserves <code>configuration.nix</code>, creates <code>edots-installer.nix</code> and
+          runs <code>nixos-rebuild switch --flake path:/etc/nixos#edots</code>. Flake inputs are
+          fetched by Nix itself, so no system <code>git</code> is required.</p>
       </div>
     </div>
   </section>

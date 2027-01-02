@@ -1,14 +1,20 @@
 #!/usr/bin/env bash
-# Edots TUI installer для NixOS (стиль Ryoku / Omarchy).
+# Edots guided installer (TUI) for NixOS.
+#
+# Recommended one-command install (launches this TUI automatically on NixOS):
+#   curl -fsSL https://raw.githubusercontent.com/Edgit13/Dotfiles/master/install.sh | bash
+#
+# Run the TUI directly:
 #   curl -fsSL https://raw.githubusercontent.com/Edgit13/Dotfiles/master/nix/tui.sh | bash
-# EDOTS_TUI_DRY=1 — лише показати команду. Встановлення виконує ../install.sh.
+#
+# EDOTS_TUI_DRY=1 prints the install.sh command instead of installing.
 set -uo pipefail
 case "${LC_ALL:-${LANG:-}}" in *[Uu][Tt][Ff]*) ;; *) export LC_ALL=C.UTF-8 ;; esac
-[ -t 0 ] || exec </dev/tty || { echo "Потрібен термінал." >&2; exit 1; }
+INSTALL_URL="${EDOTS_INSTALLER_URL:-https://raw.githubusercontent.com/Edgit13/Dotfiles/master/install.sh}"
+exec 3</dev/tty || { echo "A terminal is required." >&2; exit 1; }
 
-RAW="https://raw.githubusercontent.com/Edgit13/Dotfiles/master/install.sh"
 E=$'\e'; R="$E[0m"; B="$E[1m"
-if [[ "${TERM:-}" == *256* || "${COLORTERM:-}" ]]; then
+if [[ "${TERM:-}" == *256* || -n "${COLORTERM:-}" ]]; then
   AC="$E[38;5;141m"; BL="$E[38;5;111m"; GR="$E[38;5;114m"; RD="$E[38;5;203m"; DM="$E[38;5;244m"
 else
   AC="$E[35m"; BL="$E[34m"; GR="$E[32m"; RD="$E[31m"; DM="$E[2m"
@@ -26,17 +32,21 @@ LOGO=(
 )
 
 LIVE=0
-case "$(findmnt -n -o FSTYPE / 2>/dev/null)" in tmpfs|overlay|squashfs|ramfs|iso9660) LIVE=1 ;; esac
+case "$(findmnt -n -o FSTYPE / 2>/dev/null || true)" in
+  tmpfs|overlay|squashfs|ramfs|iso9660) LIVE=1 ;;
+esac
 if [ "$LIVE" = 1 ]; then STEPS=(welcome disk account apps extras review)
 else STEPS=(welcome apps extras review); fi
+if [ -d /sys/firmware/efi ]; then FIRMWARE="UEFI"; else FIRMWARE="BIOS"; fi
 STEP=0
 
 rep() { local s; printf -v s '%*s' "$2" ''; printf '%s' "${s// /$1}"; }
 
-# draw "Заголовок" "підказки" ; рядки панелі — в масивах TXT[] та COL[]
+# draw <title> <hint> ; panel lines live in TXT[] and COL[]
 draw() {
   local title="$1" hint="$2" cols lines w side=0 i n pad t m row
-  cols=$(tput cols 2>/dev/null || echo 80); lines=$(tput lines 2>/dev/null || echo 24)
+  cols=$(tput cols 2>/dev/null || echo 80); case "$cols" in ''|*[!0-9]*) cols=80 ;; esac
+  lines=$(tput lines 2>/dev/null || echo 24); case "$lines" in ''|*[!0-9]*) lines=24 ;; esac
   [ "$cols" -ge 74 ] && side=16
   w=$(( cols - side - 6 )); [ "$w" -gt 60 ] && w=60
   pad=$(( (cols - side - w - 2) / 2 )); [ "$pad" -lt 0 ] && pad=0
@@ -69,9 +79,9 @@ draw() {
 
 key() {
   local k r
-  IFS= read -rsn1 k || exit 1
+  IFS= read -rsn1 k <&3 || exit 1
   if [ "$k" = "$E" ]; then
-    IFS= read -rsn2 -t 0.05 r || r=""
+    IFS= read -rsn2 -t 0.1 r <&3 || r=""
     case "$r" in '[A') KEY=up ;; '[B') KEY=down ;; '[D') KEY=back ;; '[C') KEY=enter ;; *) KEY=back ;; esac
   else
     case "$k" in '') KEY=enter ;; ' ') KEY=space ;; k) KEY=up ;; j) KEY=down ;; q) KEY=quit ;; *) KEY=other ;; esac
@@ -79,9 +89,10 @@ key() {
   [ "$KEY" = quit ] && exit 0
 }
 
-# menu VAR "Заголовок" "значення:опис" ...
+# menu <var> <title> <value:description> ...
 menu() {
-  local var="$1" title="$2" cur=0 i v d; shift 2
+  local var="$1" title="$2" cur=0 i v d t
+  shift 2
   local items=("$@")
   for i in "${!items[@]}"; do [ "${items[$i]%%:*}" = "${!var:-}" ] && cur=$i; done
   while :; do
@@ -92,7 +103,7 @@ menu() {
       TXT+=("$t"); COL+=("$([ "$i" = "$cur" ] && echo "$AC$B")")
     done
     TXT+=("")
-    draw "$title" "↑↓ вибір · Enter далі · ← назад · q вихід"
+    draw "$title" "↑/↓ select · Enter confirm · ← back · q quit"
     key
     case "$KEY" in
       up) cur=$(( (cur + ${#items[@]} - 1) % ${#items[@]} )) ;;
@@ -116,63 +127,83 @@ checklist() {
       TXT+=("$t"); COL+=("$([ "$i" = "$cur" ] && echo "$AC$B")")
     done
     TXT+=("")
-    draw "Додатково" "Space увімк/вимк · Enter далі · ← назад"
+    draw "Optional components" "Space toggle · Enter continue · ← back · q quit"
     key
     case "$KEY" in
       up) cur=$(( (cur + ${#GK[@]} - 1) % ${#GK[@]} )) ;;
       down) cur=$(( (cur + 1) % ${#GK[@]} )) ;;
-      space) GS[$cur]=$(( 1 - GS[cur] )) ;;
+      space) GS[$cur]=$(( 1 - GS[$cur] )) ;;
+      a) for ((i = 0; i < ${#GK[@]}; i++)); do GS[$i]=1; done ;;
+      n) for ((i = 0; i < ${#GK[@]}; i++)); do GS[$i]=0; done ;;
       enter) return 0 ;;
       back) return 1 ;;
     esac
   done
 }
 
-# ask VAR "Заголовок" "Підпис" [secret] ["повідомлення про помилку"]
+# ask <var> <title> <label> [secret] [error] [default]
 ask() {
-  local var="$1" val=""
-  TXT=("" "$3" "" "${5:-}" ""); COL=("" "$B" "" "$RD" "")
-  draw "$2" "Enter підтвердити · порожньо = назад"
+  local var="$1" val="" prompt="$3" secret="${4:-}" message="${5:-}" default="${6:-}"
+  local hint="Enter confirm · empty = back"
+  [ -n "$default" ] && hint="Enter confirm · empty = $default"
+  TXT=("" "$prompt" "" "$message" ""); COL=("" "$B" "" "$RD" "")
+  draw "$2" "$hint"
   printf '%s  > ' "$E[?25h"
-  if [ "${4:-}" = secret ]; then IFS= read -rs val; else IFS= read -r val; fi
+  if [ "$secret" = secret ]; then
+    IFS= read -rs val <&3 || { printf '%s' "$E[?25l"; return 1; }
+    printf '\n'
+  else
+    IFS= read -r val <&3 || { printf '%s' "$E[?25l"; return 1; }
+  fi
   printf '%s' "$E[?25l"
-  printf -v "$var" '%s' "$val"; [ -n "$val" ]
+  [ -n "$val" ] || val="$default"
+  [ -n "$val" ] || return 1
+  printf -v "$var" '%s' "$val"
+  return 0
 }
 
 page_welcome() {
-  local mode="Встановлена NixOS: додамо Edots і зробимо rebuild"
-  [ "$LIVE" = 1 ] && mode="Live ISO: встановлення на диск (UEFI)"
-  TXT=("" "Вітаю в Edots!" "" "$mode" "Нічого не зміниться до екрана review." "" "Enter — почати" "")
+  local mode="Installed NixOS: add Edots to your current setup"
+  [ "$LIVE" = 1 ] && mode="Live NixOS: guided disk install ($FIRMWARE)"
+  TXT=("" "Welcome to the Edots installer." "" "$mode" "" "Nothing changes until the final Review screen." "" "Use the arrow keys and Enter to continue." "")
   COL=("" "$AC$B" "" "" "$DM" "" "$GR" "")
-  while :; do draw "Welcome" "Enter далі · q вихід"; key; [ "$KEY" = enter ] && return 0; done
+  while :; do draw "Welcome" "Enter start · q quit"; key; [ "$KEY" = enter ] && return 0; done
 }
 
 page_disk() {
-  local d=() name size model
-  if [ ! -d /sys/firmware/efi ]; then
-    TXT=("" "Потрібен UEFI. Для BIOS — ./install.sh, режим [i]." ""); COL=("" "$RD" "")
-    draw "Disk" "будь-яка клавіша — вихід"; key; exit 1
+  local d=() name size model mounted
+  while read -r name size model; do
+    [ -n "$name" ] || continue
+    mounted="$(lsblk -nrpo MOUNTPOINTS "$name" 2>/dev/null | tr -d '[:space:]' || true)"
+    [ -n "$mounted" ] && continue
+    d+=("$name:$size $model")
+  done < <(lsblk -dnpo NAME,SIZE,MODEL,TYPE 2>/dev/null | awk '$NF=="disk"{NF--; print}')
+  if [ "${#d[@]}" -eq 0 ]; then
+    TXT=("" "No unused whole disks found." "" "Detach disks with mounted filesystems or use a custom install." ""); COL=("" "$RD" "" "$DM" "")
+    draw "Disk" "Press any key to exit"; key; exit 1
   fi
-  while read -r name size model; do d+=("$name:$size $model"); done \
-    < <(lsblk -dnpo NAME,SIZE,MODEL,TYPE | awk '$NF=="disk"{NF--; print}')
-  [ "${#d[@]}" -gt 0 ] || { restore; echo "Дисків не знайдено." >&2; exit 1; }
-  menu DISK "Disk (буде СТЕРТО повністю)" "${d[@]}"
+  menu DISK "Select target disk ($FIRMWARE) — WILL BE ERASED" "${d[@]}" || return 1
 }
 
 page_account() {
   local p2 err=""
+  if [ -z "${USERNAME:-}" ]; then USERNAME="user"; fi
   while :; do
-    ask USERNAME "Account" "Ім'я користувача (латиницею, малими)" "" "$err" || return 1
+    ask USERNAME "Account" "Username (lowercase, digits, _ or -)" "" "$err" "$USERNAME" || return 1
     [[ "$USERNAME" =~ ^[a-z_][a-z0-9_-]*$ && "$USERNAME" != root ]] && break
-    err="Лише a-z, 0-9, _ та -, не root."
+    err="Use lowercase letters, digits, _ or - (not root)."
   done
   err=""
   while :; do
-    ask PASS "Account" "Пароль (від 8 символів)" secret "$err" || return 1
-    [ "${#PASS}" -ge 8 ] || { err="Закороткий."; continue; }
-    ask p2 "Account" "Повтори пароль" secret || return 1
+    ask PASS "Account" "Password (minimum 8 characters)" secret "$err" || return 1
+    [ "${#PASS}" -ge 8 ] && break
+    err="Password is too short (minimum 8 characters)."
+  done
+  err=""
+  while :; do
+    ask p2 "Account" "Confirm password" secret "$err" || return 1
     [ "$PASS" = "$p2" ] && return 0
-    err="Паролі не збігаються."
+    err="Passwords do not match."
   done
 }
 
@@ -180,34 +211,46 @@ page_apps() {
   local i=0
   while (( i >= 0 && i < 6 )); do
     case $i in
-      0) menu FM "Файловий менеджер" "nautilus:GNOME Files" "dolphin:KDE" "yazi:у терміналі" "none:пропустити" ;;
-      1) menu BROWSER "Браузер" "firefox:" "chromium:" "brave:" "none:пропустити" ;;
-      2) menu TERMINAL "Термінал" "kitty:типовий" "ghostty:" "alacritty:" "none:пропустити" ;;
-      3) menu EDITOR_APP "Редактор" "neovim:з конфігом Edots" "vscode:" "zed:" "none:пропустити" ;;
-      4) menu MEDIA "Медіаплеєр" "vlc:" "mpv:" "none:пропустити" ;;
-      5) menu BAR "Стиль бару" "full:на всю ширину" "pill:капсула" "islands:три острови" "nothing:dot-matrix" "punktum:крапки" ;;
+      0) menu FM "File manager" "nautilus:GNOME Files" "dolphin:KDE Dolphin" "yazi:Terminal file manager" "none:Skip" ;;
+      1) menu BROWSER "Web browser" "firefox:Mozilla Firefox" "chromium:Chromium" "brave:Brave" "none:Skip" ;;
+      2) menu TERMINAL "Terminal" "kitty:Kitty (default)" "ghostty:Ghostty" "alacritty:Alacritty" "none:Skip" ;;
+      3) menu EDITOR_APP "Editor" "neovim:Neovim with Edots config" "vscode:Visual Studio Code" "zed:Zed" "none:Skip" ;;
+      4) menu MEDIA "Media player" "vlc:VLC" "mpv:mpv" "none:Skip" ;;
+      5) menu BAR "Bar style" "full:Full-width bar" "pill:Floating capsule" "islands:Three floating islands" "nothing:Dot-matrix minimal" "punktum:Dotted graphite accent" ;;
     esac && i=$((i + 1)) || i=$((i - 1))
   done
   (( i == 6 ))
 }
 
 page_review() {
-  local i on=""
+  local i on="" confirm=""
   for i in "${!GK[@]}"; do [ "${GS[$i]}" = 1 ] && on+="${GK[$i]} "; done
-  TXT=(""); COL=("")
-  [ "$LIVE" = 1 ] && { TXT+=("disk      $DISK  (СТИРАЄТЬСЯ)" "user      $USERNAME"); COL+=("$RD$B" ""); }
-  TXT+=("files     $FM" "browser   $BROWSER" "terminal  $TERMINAL" "editor    $EDITOR_APP"
-        "media     $MEDIA" "bar       $BAR" "extras    ${on:--}" "")
-  while (( ${#COL[@]} < ${#TXT[@]} )); do COL+=(""); done
-  TXT+=("Enter — встановити" ""); COL+=("$GR$B" "")
   while :; do
-    draw "Review" "Enter встановити · ← назад · q вихід"; key
-    case "$KEY" in enter) break ;; back) return 1 ;; esac
+    TXT=(""); COL=("")
+    if [ "$LIVE" = 1 ]; then
+      TXT+=("mode      fresh install ($FIRMWARE)" "disk      $DISK  (WILL BE ERASED)" "user      $USERNAME")
+      COL+=("" "$RD$B" "")
+    else
+      TXT+=("mode      rebuild existing NixOS")
+      COL+=("")
+    fi
+    TXT+=("files     $FM" "browser   $BROWSER" "terminal  $TERMINAL" "editor    $EDITOR_APP"
+          "media     $MEDIA" "bar       $BAR" "extras    ${on:--}" "")
+    while (( ${#COL[@]} < ${#TXT[@]} )); do COL+=(""); done
+    TXT+=("Enter — continue" ""); COL+=("$GR$B" "")
+    draw "Review" "Enter continue · ← back · q quit"; key
+    case "$KEY" in
+      back) return 1 ;;
+      enter) ;;
+      *) continue ;;
+    esac
+    [ "$LIVE" = 1 ] || return 0
+    if menu confirm "Confirm disk erase" \
+        "back:Back to review" \
+        "install:Erase disk and install Edots"; then
+      [ "$confirm" = "install" ] && return 0
+    fi
   done
-  [ "$LIVE" = 0 ] && return 0
-  local c
-  ask c "Підтвердження" "Введи:  ERASE $DISK" || return 1
-  [ "$c" = "ERASE $DISK" ]
 }
 
 DISK="" USERNAME="" PASS="" FM=nautilus BROWSER=firefox TERMINAL=kitty EDITOR_APP=neovim MEDIA=vlc BAR=full
@@ -228,17 +271,37 @@ args=(--auto "--fm=$FM" "--browser=$BROWSER" "--term=$TERMINAL" "--ide=$EDITOR_A
 [ -n "$without" ] && args+=("--without=$without")
 [ "$LIVE" = 1 ] && args+=("--reinstall" "--disk=$DISK" "--erase-disk" "--user=$USERNAME")
 
-if [ "${EDOTS_TUI_DRY:-0}" = 1 ]; then echo "install.sh ${args[*]}"; exit 0; fi
+if [ "${EDOTS_TUI_DRY:-0}" = 1 ]; then printf 'install.sh %s\n' "${args[*]}"; exit 0; fi
 
 self="${BASH_SOURCE[0]:-}"
-if [ -n "$self" ] && [ -f "$(dirname "$self")/../install.sh" ]; then
-  script="$(dirname "$self")/../install.sh"
-else
-  script="$(mktemp)"
-  curl -fsSL "$RAW" -o "$script" || { echo "Не вдалося завантажити install.sh" >&2; exit 1; }
+script=""; tmp_script=""
+if [ -n "$self" ] && [ -f "$self" ]; then
+  candidate="$(dirname "$self")/../install.sh"
+  [ -f "$candidate" ] && script="$candidate"
 fi
-[ "$LIVE" = 1 ] && export EDOTS_PASSWORD="$PASS"
-EDOTS_NO_REBOOT=1 bash "$script" "${args[@]}" || { echo "Встановлення не вдалося, дивись лог вище."; exit 1; }
-printf '\n%s%sГотово.%s Перезавантажити зараз? [y/N] ' "$GR" "$B" "$R"
-read -r a
-[[ "$a" == [Yy]* ]] && { [ "$EUID" = 0 ] && reboot || sudo reboot; }
+if [ -z "$script" ]; then
+  tmp_script="$(mktemp)" || { echo "Could not create a temporary file." >&2; exit 1; }
+  script="$tmp_script"
+  if command -v curl >/dev/null 2>&1; then
+    curl -fsSL "$INSTALL_URL" -o "$script" || { rm -f "$script"; echo "Failed to download install.sh." >&2; exit 1; }
+  elif command -v wget >/dev/null 2>&1; then
+    wget -qO "$script" "$INSTALL_URL" || { rm -f "$script"; echo "Failed to download install.sh." >&2; exit 1; }
+  else
+    rm -f "$script"; echo "curl or wget is required to download install.sh." >&2; exit 1
+  fi
+fi
+
+status=0
+if [ "$LIVE" = 1 ]; then
+  EDOTS_PASSWORD="$PASS" EDOTS_NO_REBOOT=1 bash "$script" "${args[@]}" </dev/tty || status=$?
+else
+  EDOTS_NO_REBOOT=1 bash "$script" "${args[@]}" </dev/tty || status=$?
+fi
+[ -n "$tmp_script" ] && rm -f "$tmp_script"
+if [ "$status" -ne 0 ]; then
+  printf '\nInstallation failed (exit %s). Review the output above and try again.\n' "$status" >&2
+  exit "$status"
+fi
+printf '\n%s%sDone.%s Reboot now to start Edots? [y/N] ' "$GR" "$B" "$R"
+read -r a <&3 || a=""
+[[ "$a" == [Yy]* ]] && { [ "$EUID" -eq 0 ] && reboot || sudo reboot; }
