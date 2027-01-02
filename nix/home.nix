@@ -9,6 +9,15 @@ let
   rice = import ./rice.nix { inherit pkgs; };
   # Шлях до кореня репозиторію (цей файл лежить у <repo>/nix/)
   repo = ../.;
+  # Бінарник pam-auth з репо зібраний під Arch — на NixOS збираємо свій
+  pamAuth = pkgs.runCommandCC "edots-pam-auth" { buildInputs = [ pkgs.pam ]; } ''
+    mkdir -p $out/bin
+    $CC -O2 -o $out/bin/pam-auth ${../quickshell/bar/lockscreen/pam-auth.c} -lpam
+  '';
+  configDirs = [
+    "mango" "quickshell/bar" "quickshell/scripts" "swaync" "rofi" "kitty" "alacritty"
+    "ghostty" "fish" "nvim" "fastfetch" "gtk-3.0" "gtk-4.0" "firefox/chrome"
+  ];
   barStyle = {
     full = { bar = "full"; theme = "material"; };
     pill = { bar = "pill"; theme = "material"; };
@@ -47,7 +56,7 @@ in
 
   config = lib.mkIf config.edots.home.enable {
     home.packages =
-      rice.mango ++ rice.shell ++ rice.capture ++ rice.barDeps ++ rice.cli ++ rice.fonts;
+      rice.shell ++ rice.capture ++ rice.barDeps ++ rice.cli ++ rice.fonts;
     fonts.fontconfig.enable = true;
 
     xdg.mimeApps.enable = true;
@@ -90,24 +99,72 @@ in
           "audio/mpeg" = [ (desktopFor config.edots.home.applications.media) ];
         };
 
-    home.activation.edotsPreferences = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-      qs_config_home="$HOME/.config/quickshell"
-      if [ -L "$qs_config_home" ] && [ ! -e "$qs_config_home" ]; then
-        rm -f -- "$qs_config_home"
-      fi
-      mkdir -p "$qs_config_home/config"
-      ${pkgs.jq}/bin/jq -n \
-        --arg style "${barStyle.bar}" \
-        '{style: $style}' > "$qs_config_home/config/bar.json"
-      ${pkgs.jq}/bin/jq -n \
-        --arg design "${barStyle.theme}" \
-        '{design: $design}' > "$qs_config_home/config/theme.json"
-    '';
+    # Конфіги КОПІЮЮТЬСЯ, а не лінкуються з read-only /nix/store: shell,
+    # wallcolors.py та fish пишуть у ці теки. Згенеровані файли переживають rebuild.
+    home.activation.edotsConfigs = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+      cfg="$HOME/.config"
+      copy() { # copy <src> <dst> [rsync-флаги]
+        src="$1"; dst="$2"; shift 2
+        if [ -L "$dst" ]; then run rm -f -- "$dst"; fi
+        run mkdir -p "$dst"
+        # 1) усе, крім згенерованих кольорів; 2) кольори — тільки якщо їх ще нема
+        gen=""
+        for g in colors.rasi colors.css gtk-colors.css fish-colors.fish kitty-colors.conf \
+                 ghostty-colors.conf colors.toml colors.conf colors-wallpaper.json \
+                 colors-wallpaper-light.json fish_variables; do
+          gen="$gen --exclude=$g"
+        done
+        run ${pkgs.rsync}/bin/rsync -rE --chmod=u+rwX "$@" $gen "$src/" "$dst/"
+        run ${pkgs.rsync}/bin/rsync -rE --chmod=u+rwX "$@" --ignore-existing "$src/" "$dst/"
+      }
 
-    # --- Quickshell (бар + Settings/Dashboard/TaskManager) ---
-    xdg.configFile."quickshell/bar".source = repo + "/quickshell/bar";
-    xdg.configFile."quickshell/scripts".source = repo + "/quickshell/scripts";
-    # colors.json / settings.json / tasks.json / config/ — НЕ керуємо (runtime).
+      if [ -L "$cfg/quickshell" ]; then run rm -f -- "$cfg/quickshell"; fi
+
+      # перший запуск: бекап наявних конфігів
+      if [ ! -e "$HOME/.local/state/edots/nix-installed" ]; then
+        bak="$HOME/.config-backup-$(date +%Y%m%d-%H%M%S)"
+        for d in ${lib.concatStringsSep " " configDirs}; do
+          if [ -e "$cfg/$d" ]; then
+            run mkdir -p "$bak/$(dirname "$d")"
+            run cp -a "$cfg/$d" "$bak/$d"
+          fi
+        done
+        run mkdir -p "$HOME/.local/state/edots"
+        run touch "$HOME/.local/state/edots/nix-installed"
+      fi
+
+      # ці файли змінює користувач / Settings — не перетираємо
+      keep="monitors.conf layout.conf swayidle.conf wallcolors-mode"
+      excludes=""
+      for f in $keep; do excludes="$excludes --exclude=/$f"; done
+      copy ${repo + "/mango"} "$cfg/mango" $excludes
+      for f in $keep; do
+        if [ ! -e "$cfg/mango/$f" ]; then run install -m644 ${repo + "/mango"}/$f "$cfg/mango/$f"; fi
+      done
+
+      copy ${repo + "/quickshell/bar"} "$cfg/quickshell/bar" --exclude=/lockscreen/pam-auth
+      copy ${repo + "/quickshell/scripts"} "$cfg/quickshell/scripts"
+      run install -m755 ${pamAuth}/bin/pam-auth "$cfg/quickshell/bar/lockscreen/pam-auth"
+
+      for d in swaync rofi kitty alacritty ghostty fish nvim fastfetch gtk-3.0 gtk-4.0; do
+        copy ${repo}/$d "$cfg/$d"
+      done
+      copy ${repo + "/firefox/chrome"} "$cfg/firefox/chrome"
+      copy ${repo + "/edots"} "$HOME/edots"
+      for f in kdeglobals dolphinrc; do
+        if [ ! -e "$cfg/$f" ]; then run install -m644 ${repo}/$f "$cfg/$f"; fi
+      done
+
+      # стиль бару — лише при першому встановленні, далі керує Settings
+      run mkdir -p "$cfg/quickshell/config"
+      if [ ! -e "$cfg/quickshell/config/bar.json" ]; then
+        run install -m644 ${pkgs.writeText "bar.json" (builtins.toJSON { style = barStyle.bar; })} "$cfg/quickshell/config/bar.json"
+      fi
+      if [ ! -e "$cfg/quickshell/config/theme.json" ]; then
+        run install -m644 ${pkgs.writeText "theme.json" (builtins.toJSON { design = barStyle.theme; })} "$cfg/quickshell/config/theme.json"
+      fi
+      run ${pkgs.python3}/bin/python3 ${repo + "/edots/bin/genconfig.py"} generate --quiet || true
+    '';
 
     # Mirror sync.sh's portal configuration while keeping the files in the repo.
     xdg.configFile."xdg-desktop-portal/portals.conf".source =
@@ -120,33 +177,6 @@ in
       repo + "/xdg-desktop-portal/portals.conf";
     xdg.configFile."xdg-desktop-portal-wlr/config".source =
       repo + "/xdg-desktop-portal-wlr/config";
-    xdg.configFile."systemd/user/swayidle.service".source = pkgs.writeText
-      "edots-swayidle.service"
-      (builtins.replaceStrings
-        [ "/usr/bin/swayidle" ]
-        [ "${pkgs.swayidle}/bin/swayidle" ]
-        (builtins.readFile (repo + "/systemd/swayidle.service")));
-
-    # --- MangoWM (усі conf; blur-рядки дописує CompositorFx — див. README) ---
-    xdg.configFile."mango".source = repo + "/mango";
-
-    # --- Решта конфігів rice ---
-    xdg.configFile."swaync".source = repo + "/swaync";
-    xdg.configFile."rofi".source = repo + "/rofi";
-    xdg.configFile."kitty".source = repo + "/kitty";
-    xdg.configFile."alacritty".source = repo + "/alacritty";
-    xdg.configFile."ghostty".source = repo + "/ghostty";
-    xdg.configFile."fish".source = repo + "/fish";
-    xdg.configFile."nvim".source = repo + "/nvim";
-    xdg.configFile."fastfetch".source = repo + "/fastfetch";
-    xdg.configFile."gtk-3.0".source = repo + "/gtk-3.0";
-    xdg.configFile."gtk-4.0".source = repo + "/gtk-4.0";
-    xdg.configFile."firefox/chrome".source = repo + "/firefox/chrome";
-
-    home.file.".config/kdeglobals".source = repo + "/kdeglobals";
-    home.file.".config/dolphinrc".source = repo + "/dolphinrc";
-    home.file."edots".source = repo + "/edots";   # CLI-утиліти (utimer/upkg/task-manager)
-
     # --- edots-portal (FileChooser) + CLI bin links ---
     xdg.dataFile."xdg-desktop-portal/portals/edots.portal".source = repo + "/xdg-desktop-portal/edots.portal";
     xdg.dataFile."dbus-1/services/org.freedesktop.impl.portal.desktop.edots.service".source = repo + "/xdg-desktop-portal/edots-portal.service";

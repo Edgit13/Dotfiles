@@ -1,4 +1,5 @@
-# local-user.nix — ГЕНЕРУЄТЬСЯ install.sh автоматично, НЕ КОМІТИТИ.
+# local-user.nix — приклад локального файлу (не комітити).
+# Новий install.sh генерує /etc/nixos/flake.nix; цей файл — для ручного nix/flake.
 # Користувач (з групами для віртуалок/мережі) + home-manager модуль rice.
 { osConfig, lib, ... }:
 {

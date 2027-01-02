@@ -1706,6 +1706,7 @@ Then put these options in configuration.nix:
   };
   home-manager.useUserPackages = true;
   home-manager.useGlobalPkgs = true;
+  home-manager.backupFileExtension = "edots-bak";
   home-manager.users."$USER_NAME" = { osConfig, lib, ... }: {
     edots.home.enable = true;
     edots.home.barStyle = "${PICK_BAR_STYLE:-full}";
@@ -1838,6 +1839,7 @@ nix_write_configuration_edots() {
 
   home-manager.useUserPackages = lib.mkDefault true;
   home-manager.useGlobalPkgs = lib.mkDefault true;
+  home-manager.backupFileExtension = lib.mkDefault "edots-bak";
   home-manager.users."$USER_NAME" = { osConfig, lib, ... }: {
     edots.home.enable = lib.mkDefault true;
     edots.home.barStyle = lib.mkDefault "${PICK_BAR_STYLE:-full}";

@@ -16,8 +16,8 @@
     nixosModules.edots = import ./module.nix;
     homeManagerModules.edots = import ./home.nix;
 
-    # ── Авто-конфігурація для install.sh: імпортує існуючий /etc/nixos ──
-    # local-user.nix генерує install.sh (не комітити) — підключення HM для юзера.
+    # ── Локальний хелпер: імпортує існуючий /etc/nixos ──
+    # local-user.nix — опційний локальний файл (не комітити) для ручного запуску.
     nixosConfigurations.edots = nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
       modules = [

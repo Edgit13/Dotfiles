@@ -19,8 +19,12 @@
 ```nix
 # flake.nix користувача
 {
-  inputs.edots.url = "github:Edgit13/Dotfiles";   # або path:./Dotfiles
+  inputs.edots.url = "github:Edgit13/Dotfiles?dir=nix";   # локально: path:./Dotfiles/nix
   inputs.edots.inputs.nixpkgs.follows = "nixpkgs";
+  inputs.edots.inputs.home-manager.follows = "home-manager";
+  inputs.home-manager.url = "github:nix-community/home-manager";
+  inputs.home-manager.inputs.nixpkgs.follows = "nixpkgs";
+
   outputs = inputs@{ self, nixpkgs, home-manager, edots, ... }: {
     nixosConfigurations.HOST = nixpkgs.lib.nixosSystem {
       modules = [
@@ -62,7 +66,7 @@
    пропускає запис у робочу копію репо (git diff після зміни blur — норма;
    альтернатива: тримати mango-config окремою копією, не symlink).
 5. **Сесія MangoWM**: інсталятор використовує звичайний nixpkgs-пакет
-   `pkgs.mangowc` і генерує `mango.desktop`; окремий Mango flake input не потрібен.
+   `pkgs.mango` через модуль `programs.mango`; окремий Mango flake input не потрібен.
 6. **Драйвери/GPU, hostname, luks, swap** — machine-specific, поза scope rice.
 
 ## Перевірка

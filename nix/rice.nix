@@ -4,7 +4,7 @@
 
 {
   # --- Композитор та shell ---
-  mango = [ pkgs.mangowc ];
+  mango = [ pkgs.mango ];             # mangowc — застарілий аліас
   shell = [ pkgs.quickshell ];              # nixpkgs-unstable; для git-версії — flake input
 
   # --- Capture / OCR / Lens / запис (screentool у bar shell) ---
@@ -16,6 +16,18 @@
     pkgs.wf-recorder
     (pkgs.tesseract.override { enableLanguages = [ "eng" "ukr" "rus" ]; })
     pkgs.libnotify              # notify-send
+    pkgs.ffmpeg                 # конвертація, запис, прев'ю
+    pkgs.pulseaudio             # pactl, paplay (сервер — pipewire)
+    pkgs.zenity                 # діалоги edots-portal
+    pkgs.glib                   # gsettings, gio
+    pkgs.gsettings-desktop-schemas
+    pkgs.gtk3                   # gtk-launch
+    pkgs.pciutils               # lspci (hardware.py)
+    pkgs.lm_sensors             # sensors (genconfig.py)
+    pkgs.file
+    pkgs.zip
+    pkgs.kdePackages.breeze     # QT_STYLE_OVERRIDE=breeze з mango/env.conf
+    pkgs.kdePackages.plasma-integration # QT_QPA_PLATFORMTHEME=kde
     pkgs.wlrctl                 # optional browser sidebar actions
     pkgs.wtype
   ];
@@ -46,7 +58,7 @@
     pkgs.eza pkgs.bat pkgs.fzf pkgs.ripgrep pkgs.jq
     pkgs.git pkgs.gh pkgs.curl pkgs.wget pkgs.bc pkgs.unzip
     pkgs.xdg-utils
-    (pkgs.python3.withPackages (ps: [ ps.pillow ps.pygobject3 ]))
+    (pkgs.python3.withPackages (ps: [ ps.pillow ps.pygobject3 ps.numpy ps.opencv4 ]))
   ];
 
   # --- Шрифти ---

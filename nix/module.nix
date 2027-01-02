@@ -3,19 +3,8 @@
 
 let
   rice = import ./rice.nix { inherit pkgs; };
-  mangoSession = (pkgs.runCommand "mango-session" { } ''
-    mkdir -p "$out/share/wayland-sessions"
-    printf '%s\n' \
-      '[Desktop Entry]' \
-      'Name=Mango' \
-      'Comment=Mango Wayland Compositor' \
-      'Exec=${pkgs.mangowc}/bin/mango' \
-      'Type=Application' \
-      'DesktopNames=Mango' \
-      > "$out/share/wayland-sessions/mango.desktop"
-  '') // {
-    providedSessions = [ "mango" ];
-  };
+  # PATH для user-сервісів: без нього бар і swayidle не знаходять команди
+  userPath = "/run/wrappers/bin:/etc/profiles/per-user/%u/bin:/run/current-system/sw/bin:%h/.local/bin";
   cfg = config.edots;
   requiredPackage = name:
     let package = lib.attrByPath (lib.splitString "." name) null pkgs;
@@ -41,7 +30,7 @@ let
     ++ lib.optionals cfg.components.extraTerminals
       [ (requiredPackage "ghostty") (requiredPackage "alacritty") ]
     ++ lib.optionals cfg.components.shellExtras
-      [ (requiredPackage "starship") (requiredPackage "tree") ]
+      [ (requiredPackage "starship") (requiredPackage "tree") (requiredPackage "figlet") ]
     ++ lib.optionals cfg.components.ai
       [ (requiredPackage "ollama") ];
 in
@@ -106,9 +95,36 @@ in
       nixpkgs.config.allowUnfree = lib.mkDefault true;
 
       environment.systemPackages =
-        rice.mango ++ rice.shell ++ rice.capture ++ rice.barDeps ++ rice.cli ++ appPackages;
+        rice.shell ++ rice.capture ++ rice.barDeps ++ rice.cli ++ appPackages;
 
       fonts.packages = rice.fonts;
+
+      # Пакет, сесія для DM, xwayland/портали — офіційний модуль nixpkgs
+      programs.mango.enable = lib.mkDefault true;
+      security.polkit.enable = lib.mkDefault true;
+      hardware.graphics.enable = lib.mkDefault true;
+      programs.dconf.enable = lib.mkDefault true;
+
+      # Lock screen: без цих PAM-сервісів пароль не приймається
+      security.pam.services.quickshell-lock = { };
+      security.pam.services.swaylock = { };
+
+      # typelib-и для python-gobject (edots-portal)
+      environment.pathsToLink = [ "/lib/girepository-1.0" ];
+      environment.sessionVariables.GI_TYPELIB_PATH = [ "/run/current-system/sw/lib/girepository-1.0" ];
+
+      systemd.user.services.edots-swayidle = {
+        description = "Edots idle manager";
+        wantedBy = [ "graphical-session.target" ];
+        partOf = [ "graphical-session.target" ];
+        after = [ "graphical-session.target" ];
+        environment.PATH = lib.mkForce userPath;
+        serviceConfig = {
+          ExecStart = "${pkgs.swayidle}/bin/swayidle -w -C %h/.config/mango/swayidle.conf";
+          Restart = "on-failure";
+          RestartSec = 2;
+        };
+      };
 
       networking.networkmanager.enable = lib.mkDefault true;
 
@@ -117,7 +133,6 @@ in
         alsa.enable = lib.mkDefault true;
         alsa.support32Bit = lib.mkDefault true;
         pulse.enable = lib.mkDefault true;
-        jack.enable = lib.mkDefault true;
       };
       security.rtkit.enable = lib.mkDefault true;
 
@@ -137,7 +152,6 @@ in
       services.displayManager.sddm.enable = lib.mkDefault true;
       services.displayManager.sddm.wayland.enable = lib.mkDefault true;
       services.displayManager.defaultSession = lib.mkDefault "mango";
-      services.displayManager.sessionPackages = [ mangoSession ];
 
       # Бар: systemd user-сервіс із явним -p (фікс «дефолтний конф після сліпу»).
       systemd.user.services.edots-bar = {
@@ -145,6 +159,7 @@ in
         wantedBy = [ "graphical-session.target" ];
         partOf = [ "graphical-session.target" ];
         after = [ "graphical-session.target" ];
+        environment.PATH = lib.mkForce userPath;
         serviceConfig = {
           ExecStart = "${pkgs.quickshell}/bin/qs -p %h/.config/quickshell/bar/shell.qml";
           Restart = "on-failure";
@@ -169,6 +184,10 @@ in
     })
     (lib.mkIf (cfg.vmGuest == "vmware") {
       virtualisation.vmware.guest.enable = true;
+    })
+
+    (lib.mkIf cfg.components.gaming {
+      programs.gamemode.enable = lib.mkDefault true;
     })
 
     (lib.mkIf cfg.steam.enable {

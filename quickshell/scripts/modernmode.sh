@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # modernmode.sh - toggle a local visual mode flag for Quickshell
 
 STATE_DIR="$HOME/.cache/quickshell"

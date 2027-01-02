@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # pilldesign.sh - toggle "Pill" bar design (hover-grow + glow, натхненний
 # github.com/Gakuseei/Ricelin) проти дефолтного Notch-вигляду.
 #

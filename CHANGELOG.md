@@ -10,6 +10,13 @@ Releases are tagged `vX.Y.Z`. Run `./tools/release.sh X.Y.Z` to cut one.
 
 ### Added
 
+- **Fish completions for `edots`**: every subcommand, action, app role and flag
+  completes from `fish/completions/edots.fish`, with file completion kept for
+  path-taking commands (`open`, `files`, `term`, `convert`, `backup`).
+- **Translation guard**: `tools/test_lang.py` (run by `tools/lint.sh`) checks
+  that every literal `Lang.t` / `Lang.tn` key exists in both Ukrainian and
+  English, that no dictionary key is duplicated, and that the partial Pl/De/Es
+  packs only use keys known to `Lang.qml`.
 - **Workspaces settings** (*Settings → Workspaces*): set the MangoWM tag count
   (`workspaces.tagCount`, 1–31, default 9), gather occupied tags
   (`workspaces.tagGather`), mark persistent tags that stay visible when empty
@@ -235,6 +242,20 @@ Releases are tagged `vX.Y.Z`. Run `./tools/release.sh X.Y.Z` to cut one.
 
 ### Fixed
 
+- `edots backup` works again. `edots/backup.sh` shipped and advertised the
+  command, but the dispatch table had lost its `backup` case, so the CLI
+  answered `unknown command: backup`. It now forwards `--full`, `--faceid`,
+  `--help` and a destination directory to the helper. The `edots help` text also
+  lists the current design cycle (including Punktum and Punktum extended) and
+  the backup command.
+- The obsolete `~/edots/run.sh` autostart watcher is gone. It watched
+  `gtk-colors.css` and unconditionally quit Nautilus, bypassing the
+  *Settings → Appearance → GTK apps after colour change* choice
+  (`restart` / `notify` / `off`) that `wallcolors.py` already implements. The
+  legacy `run.sh` and `update.sh` scripts were removed with it.
+- English (and every partial language falling back to English) now has the two
+  Punktum band-wallpaper strings (`pk.bandWallpaper` / `pk.bandWallpaperDesc`)
+  instead of showing raw translation keys in *Settings → Punktum*.
 - The installer now actually switches the login shell to `fish`. Before, the
   package and its config were installed but `chsh` was never run, so terminals
   kept opening in bash — the shell was installed, not active. It adds the

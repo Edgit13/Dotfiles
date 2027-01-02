@@ -18,13 +18,13 @@ Item {
     Component.onCompleted: PerformanceService.subscribe()
     Component.onDestruction: PerformanceService.unsubscribe()
 
-    property int tab: 0           // 0 — огляд, 1 — монітор процесів
+    property int tab: 0           // 0 — огляд, 1 — монітор процесів, 2 — графік
     property var cpuHist: []
     property var ramHist: []
     Timer {
         interval: 1000
         repeat: true
-        running: true
+        running: root.tab === 0
         triggeredOnStart: true
         onTriggered: {
             const c = root.cpuHist.concat([PerformanceService.cpuPercent])
@@ -54,7 +54,11 @@ Item {
             spacing: Theme.space.md
 
             MaterialSegmented {
-                options: [{ label: Lang.t("ui.res.tabOverview") }, { label: Lang.t("ui.res.tabMonitor") }]
+                options: [
+                    { label: Lang.t("ui.res.tabOverview") },
+                    { label: Lang.t("ui.res.tabMonitor") },
+                    { label: Lang.t("ui.res.tabGraph") }
+                ]
                 selectedIndex: root.tab
                 onSelected: index => root.tab = index
             }
@@ -268,6 +272,12 @@ Item {
             }
 
             ProcessMonitorTab { visible: root.tab === 1 }
+
+            SmartGraphTab {
+                visible: root.tab === 2
+                active: root.tab === 2
+                Layout.fillWidth: true
+            }
         }
     }
 }

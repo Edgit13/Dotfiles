@@ -63,7 +63,7 @@ Singleton {
 
     Process {
         id: listProc
-        command: ["nmcli", "-t", "-f", "SSID,SIGNAL,SECURITY,IN-USE", "device", "wifi", "list"]
+        command: ["nmcli", "-t", "-f", "SSID,SIGNAL,SECURITY,IN-USE,CHAN", "device", "wifi", "list"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const parsed = []
@@ -78,17 +78,24 @@ Singleton {
                     const signal = parseInt(parts[1], 10) || 0
                     const security = (parts[2] || "").trim()
                     const inUse = (parts[3] || "").trim() === "*"
+                    const channel = parseInt(parts[4], 10) || 0
 
-                    // Уникаємо дублікатів (та сама мережа з кількох BSSID)
-                    if (parsed.some(n => n.ssid === ssid)) continue
-
-                    parsed.push({
+                    // Уникаємо дублікатів (та сама мережа з кількох BSSID),
+                    // але активне підключення завжди має пріоритет над іншими точками.
+                    const dupIdx = parsed.findIndex(n => n.ssid === ssid)
+                    const entry = {
                         ssid: ssid,
                         signal: signal,
                         security: security,
                         secured: security !== "" && security !== "--",
-                        inUse: inUse
-                    })
+                        inUse: inUse,
+                        channel: channel
+                    }
+                    if (dupIdx >= 0) {
+                        if (inUse && !parsed[dupIdx].inUse) parsed[dupIdx] = entry
+                        continue
+                    }
+                    parsed.push(entry)
                 }
                 parsed.sort((a, b) => b.signal - a.signal)
                 root.networks = parsed
