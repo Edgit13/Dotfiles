@@ -13,15 +13,15 @@ case "${LC_ALL:-${LANG:-}}" in *[Uu][Tt][Ff]*) ;; *) export LC_ALL=C.UTF-8 ;; es
 INSTALL_URL="${EDOTS_INSTALLER_URL:-https://raw.githubusercontent.com/Edgit13/Dotfiles/master/install.sh}"
 exec 3</dev/tty || { echo "A terminal is required." >&2; exit 1; }
 
-E=$'\e'; R="$E[0m"; B="$E[1m"
+E=$'\e'; R="${E}[0m"; B="${E}[1m"
 if [[ "${TERM:-}" == *256* || -n "${COLORTERM:-}" ]]; then
-  AC="$E[38;5;141m"; BL="$E[38;5;111m"; GR="$E[38;5;114m"; RD="$E[38;5;203m"; DM="$E[38;5;244m"
+  AC="${E}[38;5;141m"; BL="${E}[38;5;111m"; GR="${E}[38;5;114m"; RD="${E}[38;5;203m"; DM="${E}[38;5;244m"
 else
-  AC="$E[35m"; BL="$E[34m"; GR="$E[32m"; RD="$E[31m"; DM="$E[2m"
+  AC="${E}[35m"; BL="${E}[34m"; GR="${E}[32m"; RD="${E}[31m"; DM="${E}[2m"
 fi
-restore() { printf '%s' "$R$E[?25h$E[?1049l"; }
+restore() { printf '%s' "$R${E}[?25h${E}[?1049l"; }
 trap restore EXIT; trap 'exit 130' INT TERM
-printf '%s' "$E[?1049h$E[?25l"
+printf '%s' "${E}[?1049h${E}[?25l"
 
 LOGO=(
 "███████ ██████   ██████  ████████ ███████"
@@ -50,7 +50,7 @@ draw() {
   [ "$cols" -ge 74 ] && side=16
   w=$(( cols - side - 6 )); [ "$w" -gt 60 ] && w=60
   pad=$(( (cols - side - w - 2) / 2 )); [ "$pad" -lt 0 ] && pad=0
-  printf '%s' "$E[H$E[2J"
+  printf '%s' "${E}[H${E}[2J"
   if [ "$lines" -ge 24 ] && [ "$cols" -ge 44 ]; then
     echo; for t in "${LOGO[@]}"; do printf '%*s%s%s%s\n' $(( (cols - 41) / 2 )) '' "$AC$B" "$t" "$R"; done
     t="NixOS · MangoWM · Quickshell"; printf '%*s%s%s%s\n\n' $(( (cols - ${#t}) / 2 )) '' "$DM" "$t" "$R"
@@ -148,14 +148,14 @@ ask() {
   [ -n "$default" ] && hint="Enter confirm · empty = $default"
   TXT=("" "$prompt" "" "$message" ""); COL=("" "$B" "" "$RD" "")
   draw "$2" "$hint"
-  printf '%s  > ' "$E[?25h"
+  printf '%s  > ' "${E}[?25h"
   if [ "$secret" = secret ]; then
-    IFS= read -rs val <&3 || { printf '%s' "$E[?25l"; return 1; }
+    IFS= read -rs val <&3 || { printf '%s' "${E}[?25l"; return 1; }
     printf '\n'
   else
-    IFS= read -r val <&3 || { printf '%s' "$E[?25l"; return 1; }
+    IFS= read -r val <&3 || { printf '%s' "${E}[?25l"; return 1; }
   fi
-  printf '%s' "$E[?25l"
+  printf '%s' "${E}[?25l"
   [ -n "$val" ] || val="$default"
   [ -n "$val" ] || return 1
   printf -v "$var" '%s' "$val"

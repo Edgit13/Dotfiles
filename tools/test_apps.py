@@ -215,6 +215,27 @@ class ApplyTests(Sandbox):
 
 
 class LauncherTests(Sandbox):
+    def test_open_falls_back_to_mime_default_when_edots_files_is_missing(self):
+        (self.config / "mimeapps.list").write_text(
+            "[Default Applications]\ninode/directory=fake-files.desktop\n",
+            encoding="utf-8",
+        )
+        original_ready = apps.FILES_APP_READY
+        original_binary = apps.files_binary_path
+        original_run = apps._run
+        apps.files_binary_path = lambda: None
+        apps._run = lambda argv, workdir="": 4242
+        try:
+            code, out = run(["open", str(self.tmp), "--json"])
+        finally:
+            apps.files_binary_path = original_binary
+            apps.FILES_APP_READY = original_ready
+            apps._run = original_run
+        self.assertEqual(code, 0, out)
+        data = json.loads(out)
+        self.assertEqual(data.get("fallback"), "mimeapps")
+        self.assertEqual(data["entry"]["desktop"], "fake-files.desktop")
+
     def test_files_opens_the_edots_window(self):
         calls = []
         original = apps.launch_files_app

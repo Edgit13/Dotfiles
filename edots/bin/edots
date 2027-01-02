@@ -13,7 +13,7 @@
 set -uo pipefail
 
 SELF="$(readlink -f "${BASH_SOURCE[0]}")"
-REPO_DIR="$(cd -- "$(dirname -- "$SELF")/../.." && pwd)"
+REPO_DIR="${EDOTS_REPO_DIR:-$(cd -- "$(dirname -- "$SELF")/../.." && pwd)}"
 SHELL_QML="${EDOTS_SHELL:-$HOME/.config/quickshell/bar/shell.qml}"
 QS="${EDOTS_QS:-qs}"
 RELOAD_SH="$HOME/.config/quickshell/bar/reload.sh"

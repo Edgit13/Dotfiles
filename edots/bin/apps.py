@@ -304,6 +304,11 @@ def desktop_dirs() -> list[Path]:
         if base:
             dirs.append(Path(base) / "applications")
     dirs += [
+        # NixOS system/user profiles are not always present in XDG_DATA_DIRS
+        # in graphical sessions started by a display manager.
+        Path("/run/current-system/sw/share/applications"),
+        Path("/etc/profiles/per-user") / HOME.name / "share" / "applications",
+        HOME / ".nix-profile" / "share" / "applications",
         Path("/var/lib/flatpak/exports/share/applications"),
         Path("/var/lib/snapd/desktop/applications"),
     ]
@@ -1288,11 +1293,12 @@ def cmd_open(args) -> int:
     entry = _entry_for_role(data, index, role) if role else None
     if entry:
         # Never recurse through Edots Files itself while the app is absent.
-        if (entry.get("desktop") == "edots-files.desktop"
-                and os.environ.get("EDOTS_APPS_NO_EDOTS_FILES") == "1"):
+        edots_files_entry = entry.get("desktop") == "edots-files.desktop"
+        edots_files_missing = FILES_APP_READY and files_binary_path() is None
+        if edots_files_entry and (os.environ.get("EDOTS_APPS_NO_EDOTS_FILES") == "1"
+                                  or edots_files_missing):
             entry = None
-        elif (entry.get("desktop") == "edots-files.desktop"
-                and FILES_APP_READY and not is_url):
+        elif edots_files_entry and FILES_APP_READY and not is_url:
             pid = launch_files_app(target)
             if args.json:
                 print(json.dumps({"ok": pid > 0, "role": role, "entry": entry,

@@ -3,6 +3,13 @@
 
 let
   rice = import ./rice.nix { inherit pkgs; };
+  repo = ../.;
+  # Expose edots in the system profile: MangoWM is started by the display
+  # manager with a minimal PATH that does not include ~/.local/bin.
+  edotsCli = pkgs.writeShellScriptBin "edots" ''
+    export EDOTS_REPO_DIR=${lib.escapeShellArg (toString repo)}
+    exec ${pkgs.bash}/bin/bash ${repo + "/edots/bin/edots"} "$@"
+  '';
   # PATH для user-сервісів: без нього бар і swayidle не знаходять команди
   userPath = "/run/wrappers/bin:/etc/profiles/per-user/%u/bin:/run/current-system/sw/bin:%h/.local/bin";
   cfg = config.edots;
@@ -95,7 +102,8 @@ in
       nixpkgs.config.allowUnfree = lib.mkDefault true;
 
       environment.systemPackages =
-        rice.shell ++ rice.capture ++ rice.barDeps ++ rice.cli ++ appPackages;
+        rice.shell ++ rice.capture ++ rice.barDeps ++ rice.cli ++ appPackages
+        ++ [ edotsCli ];
 
       fonts.packages = rice.fonts;
 

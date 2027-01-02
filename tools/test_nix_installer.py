@@ -412,6 +412,18 @@ class NixInstallerTests(unittest.TestCase):
         self.assertIn("systemd.user.services.edots-swayidle", module)
         self.assertIn("systemd.user.services.edots-bar", module)
 
+    def test_nixos_module_installs_edots_cli_and_mango_config_is_supported(self):
+        module = (REPO / "nix" / "module.nix").read_text(encoding="utf-8")
+        self.assertIn('pkgs.writeShellScriptBin "edots"', module)
+        self.assertIn("EDOTS_REPO_DIR", module)
+        self.assertIn("++ [ edotsCli ]", module)
+
+        edots = (REPO / "edots" / "bin" / "edots").read_text(encoding="utf-8")
+        self.assertIn('REPO_DIR="${EDOTS_REPO_DIR:-', edots)
+
+        decorations = (REPO / "mango" / "decorations.conf").read_text(encoding="utf-8")
+        self.assertNotIn("drag_tile_small", decorations)
+
     def test_fish_browser_default_uses_path_instead_of_usr_bin(self):
         fish = (REPO / "fish" / "config.fish").read_text(encoding="utf-8")
         self.assertNotIn("/usr/bin/firefox", fish)

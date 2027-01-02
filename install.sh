@@ -1495,7 +1495,7 @@ detect_os() {
 }
 OS="$(detect_os)"
 
-if [ "$EUID" -eq 0 ] && [ "$OS" != nixos ]; then
+if [ "$EUID" -eq 0 ] && [ "$OS" != nixos ] && [ "${EDOTS_NIX_TEST_MODE:-0}" != "1" ]; then
   c_err "Do not run as root — the script will ask for sudo when it needs it."
   exit 1
 fi
